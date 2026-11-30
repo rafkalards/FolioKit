@@ -2818,7 +2818,7 @@ html.nofx .rv, html.calm .rv { opacity: 1 !important; transform: none !important
   0% { transform: rotate(-90deg) scale(0.6); }
 }
 .sh.radial .shb { position: absolute; inset: 0px; padding: 0px; overflow: visible; }
-.rad { --r: min(136px, calc(50vw - 50px), calc(50dvh - 70px)); position: absolute; left: 50%; top: 50%; width: 0px; height: 0px; }
+.rad { --r: min(136px, calc(50vw - 50px), calc(50vh - 70px)); position: absolute; left: 50%; top: 50%; width: 0px; height: 0px; }
 .radi { position: absolute; left: 0px; top: 0px; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 5px; transform: translate(calc(-50% + var(--cx) * var(--r)), calc(-28px + var(--cy) * var(--r))); animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); animation-iteration-count: 1; animation-direction: normal; animation-fill-mode: both; animation-play-state: running; animation-name: radin; animation-timeline: auto; animation-range: normal; animation-delay: calc(var(--i) * 28ms); }
 @keyframes radin { 
   0% { transform: translate(-50%, -28px) scale(0.3); opacity: 0; }
@@ -2935,3 +2935,44 @@ html.calm .scr[data-r="home"] .hello .btn:not(.g), html.calm .op.ok, html.calm #
 }
 html.lite .hsp, html.lite .mnd.on button::after, html.lite .hb-dot::after, html.lite .btn:not(.g)::after, html.lite .scr[data-r="home"] .hello .btn:not(.g) { animation-iteration-count: 2 !important; }
 html.lite .js .ji { animation: auto ease 0s 1 normal none running none !important; }
+#tx.in .tb i { animation-duration: 0.17s; animation-delay: calc(var(--d) * 0.55); }
+#tx.out .tb i { animation-duration: 0.18s; animation-delay: calc(var(--e) * 0.55); }
+#tx.in .tp i { animation-duration: 0.19s; animation-delay: calc(var(--d) * 0.55); }
+#tx.out .tp i { animation-duration: 0.19s; animation-delay: calc(var(--e) * 0.55); }
+#tx.in .td i { animation-duration: 0.27s; animation-delay: calc(var(--d) * 0.55); }
+#tx.out .td i { animation-duration: 0.24s; animation-delay: calc(var(--e) * 0.55); }
+#tx.in .tl { animation-duration: 0.2s; animation-delay: 0.1s; }
+#tx.out .tl { animation-duration: 0.14s; }
+#tx.out { pointer-events: none; }
+html[data-fs] #sh { zoom: 1 !important; }
+html[data-fs="sm"] #sh:not(.radial) > * { zoom: 0.92; }
+html[data-fs="lg"] #sh:not(.radial) > * { zoom: 1.1; }
+html[data-fs="xl"] #sh:not(.radial) > * { zoom: 1.22; }
+html[data-fs="lg"] main#view, html[data-fs="xl"] main#view { overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 600px) {
+  html[data-fs="lg"] .top .ring, html[data-fs="xl"] .top .ring { display: none; }
+}
+.wtop .tag { white-space: normal; text-align: center; max-width: 100%; }
+@supports (height: 100dvh) {
+  .rad { --r: min(136px, calc(50vw - 50px), calc(50dvh - 70px)); }
+}
+html, body { overscroll-behavior: none; }
+button, a, label, summary, input, select, textarea, [role="button"], [onclick] { touch-action: manipulation; }
+.screrr .pb { text-align: center; padding: 40px 20px; }
+.screrr .ic { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--wal); color: var(--wa); margin-bottom: 12px; }
+.screrr .ic .i { width: 26px; height: 26px; }
+.screrr h2 { margin-bottom: 6px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .top { height: 48px; }
+  .scr { padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .pane { overflow-y: auto; overscroll-behavior: contain; }
+  .pane > .pb { flex: 0 0 auto; min-height: auto; overflow: visible; }
+  .pane > .pb.sl-wrap { height: max(230px, -150px + 100vh); }
+  .pane > .ph { padding-top: 12px; padding-bottom: 10px; }
+  .pane > .pf { position: sticky; bottom: 0px; z-index: 3; padding-top: 8px; padding-bottom: 8px; background: var(--card); }
+}
+@media (pointer: coarse) {
+  .setseg button, .chip, .pvtag { min-height: 36px; }
+  .dotsl { padding-top: 6px; padding-bottom: 6px; }
+  .dotsl i { height: 8px; }
+}

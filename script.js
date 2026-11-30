@@ -496,7 +496,10 @@ const ls = {
   s: (k, v) => {
     try {
       localStorage.setItem(k, v);
-    } catch (e) {}
+      return true;
+    } catch (e) {
+      return false;
+    }
   },
   r: (k) => {
     try {
@@ -552,7 +555,15 @@ const save = () => {
   try {
     badgeChk();
   } catch (e) {}
-  ls.s(KEY + ':' + UID, JSON.stringify(S));
+  if (!ls.s(KEY + ':' + UID, JSON.stringify(S)) && !save.warned) {
+    // penyimpanan browser penuh atau diblokir (misalnya mode penyamaran tertentu)
+    save.warned = 1;
+    setTimeout(() => {
+      try {
+        toast('Progres nggak bisa disimpan di browser ini. Coba hapus beberapa foto di Studio, atau cadangkan progres di Pengaturan.', 'warn');
+      } catch (e) {}
+    }, 300);
+  }
   try {
     pushLater();
   } catch (e) {}
@@ -856,13 +867,24 @@ function go(r, i = 0, dir) {
     const V = document.getElementById('view'),
       keep = same ? (V.querySelector('.pb.scroll') || {}).scrollTop || 0 : 0;
     cur = { r, i };
-    V.innerHTML = `<section class="scr${same ? ' still' : ''}" data-r="${r}"><div class="wrap">${SCR[r](i)}</div></section>`;
+    let body;
+    try {
+      body = SCR[r](i);
+    } catch (err) {
+      console.error(err);
+      body = scrErr();
+    }
+    V.innerHTML = `<section class="scr${same ? ' still' : ''}" data-r="${r}"><div class="wrap">${body}</div></section>`;
     if (same) {
       const pb = V.querySelector('.pb.scroll');
       if (pb) pb.scrollTop = keep;
     }
     hdr();
-    if (AFT[r]) AFT[r](i);
+    try {
+      if (AFT[r]) AFT[r](i);
+    } catch (err) {
+      console.error(err);
+    }
   } finally {
     INGO = 0;
   }
@@ -2076,8 +2098,9 @@ function txGo(run) {
   }
   txBusy = true;
   const st = TXS[txi++ % TXS.length],
-    inT = st == 'diamond' ? 600 : 470,
-    outT = st == 'diamond' ? 560 : 480;
+    // dipercepat: layar cuma tertutup sekitar 0,3 detik, dan saat penutup membuka klik sudah langsung bisa
+    inT = st == 'diamond' ? 350 : 290,
+    outT = st == 'diamond' ? 330 : 290;
   document.documentElement.classList.add('tx');
   el.className = 'on ' + st + ' in';
   setTimeout(() => {
@@ -3799,6 +3822,7 @@ function tourStart(k, force) {
   TR = { k, st, i: 0, o };
   o.querySelector('.tsk').onclick = () => tourEnd();
   o.querySelector('.tnx').onclick = () => {
+    if (!TR) return; // tur sudah ditutup (misalnya tombol kepencet dua kali)
     TR.i++;
     if (TR.i >= TR.st.length) tourEnd();
     else tourShow();
@@ -6433,6 +6457,7 @@ function stCopy() {
     .catch(() => toast('Browser ini nggak bisa nyalin otomatis. Salin manual aja ya.'));
 }
 function stPrint() {
+  if (INAPP) return toast('Simpan PDF nggak jalan di browser bawaan aplikasi ini. Buka link FolioKit di Chrome atau Safari, lalu coba lagi.', 'warn');
   const d = stD(),
     box = document.createElement('div');
   box.id = 'stprint';
@@ -7527,7 +7552,8 @@ function calmLoops() {
       el = a.effect && a.effect.target;
     if (!t || t.iterations !== Infinity || a.playState != 'running' || !el || !el.closest) return;
     if (el.closest('#splash,.dots3,.dots,.eq,.run,.ldb,#ldb,.sh.radial')) return;
-    a.pause();
+    // dilepas (bukan sekadar dijeda) supaya lapisan grafisnya ikut dibuang; elemen kembali ke tampilan diamnya
+    a.cancel();
   });
 }
 {
@@ -7549,4 +7575,39 @@ function calmLoops() {
     return o;
   };
   later();
+}
+
+/* ===== Kesiapan uji coba: pengaman umum =====
+   INAPP: dibuka dari browser bawaan aplikasi (Instagram, Facebook, TikTok, LINE, dll.) yang sering tidak bisa cetak/unduh.
+   scrErr(): isi pengganti kalau satu layar gagal dibuat. Error tak terduga dicatat (maks 10) di localStorage pdc_err
+   supaya bisa dilihat saat uji coba, dan pengguna diberi saran muat ulang (paling sering sekali per 30 detik). */
+const INAPP = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Snapchat|Twitter/i.test(navigator.userAgent);
+function scrErr() {
+  return `<article class="card pane screrr"><div class="pb"><span class="ic">${I('warn')}</span><h2>Bagian ini gagal dibuka</h2><p>Coba buka lagi. Kalau masih gagal, muat ulang halaman. Progresmu aman.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn g" onclick="location.reload()">${I('rst')} Muat ulang</button><button class="btn" onclick="go('home')">${I('home')} Ke Beranda</button></div></div></article>`;
+}
+{
+  let lastT = 0;
+  const note = (msg, src) => {
+    try {
+      const L = JSON.parse(localStorage.getItem('pdc_err') || '[]');
+      L.push({ t: new Date().toISOString(), m: String(msg).slice(0, 200), s: String(src || '').slice(-60), r: cur && cur.r });
+      localStorage.setItem('pdc_err', JSON.stringify(L.slice(-10)));
+    } catch (e) {}
+    if (Date.now() - lastT > 30000) {
+      lastT = Date.now();
+      try {
+        toast('Ada bagian yang nggak jalan. Kalau tampilan aneh, muat ulang halaman ya.', 'warn');
+      } catch (e) {}
+    }
+  };
+  addEventListener('error', (e) => {
+    // hanya error dari kode FolioKit sendiri (bukan ekstensi browser atau video YouTube)
+    if (!e.filename || !/\/script\.js/.test(e.filename)) return;
+    note(e.message, e.filename + ':' + e.lineno);
+  });
+  addEventListener('unhandledrejection', (e) => {
+    const s = String((e.reason && e.reason.stack) || '');
+    if (!/\/script\.js/.test(s)) return;
+    note(e.reason && e.reason.message, s.split('\n')[1]);
+  });
 }

@@ -1,12 +1,14 @@
 /* Service worker: menyimpan semua file web di browser supaya tetap bisa dibuka tanpa internet.
-   Cara kerja: file diambil dari simpanan dulu (cepat dan jalan offline), lalu diperbarui diam-diam
-   dari internet kalau sedang online. Versi baru terpakai saat halaman dibuka berikutnya.
+   Cara kerja:
+   - File inti (halaman, script.js, style.css, manifest) diambil dari internet dulu supaya selalu versi terbaru.
+     Kalau offline atau internet lambat (lebih dari 3 detik), dipakai salinan yang tersimpan.
+   - File lain (huruf, ikon, video, Three.js) diambil dari simpanan dulu, lalu diperbarui diam-diam saat online.
    Ganti VER kalau daftar FILES berubah. */
-const VER = 'foliokit-v4';
+const VER = 'foliokit-v5';
+const CORE = /\.(html|js|css|json)$/;
 const FILES = [
   'index.html',
   'style.css',
-  'style-dark.css',
   'script.js',
   'manifest.json',
   'intro.mp4',
@@ -84,16 +86,28 @@ self.addEventListener('fetch', (e) => {
 
   // Halaman utama disimpan dengan satu kunci saja, apa pun alamat yang dipakai untuk membukanya.
   const key = req.mode === 'navigate' ? 'index.html' : url.origin + url.pathname;
+  const core = req.mode === 'navigate' || CORE.test(url.pathname);
   e.respondWith(
     caches.open(VER).then(async (c) => {
       const hit = await c.match(key);
-      const net = fetch(req)
+      // file inti: minta server memastikan versinya masih terbaru (no-cache = cek ulang, tetap hemat kalau tidak berubah)
+      const net = fetch(core ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : req)
         .then((res) => {
-          // Simpan hanya file yang memang ada di daftar, dan hanya kalau jawabannya berhasil.
-          if (res.ok && res.type === 'basic' && !res.redirected && hit) c.put(key, res.clone());
+          // Simpan hanya kalau jawabannya berhasil, dan hanya file yang memang disimpan (ada di daftar atau file inti).
+          if (res.ok && res.type === 'basic' && !res.redirected && (hit || core)) c.put(key, res.clone());
           return res;
         })
         .catch(() => undefined);
+      if (core) {
+        const slow = new Promise((ok) => setTimeout(ok, 3000));
+        const res = await Promise.race([net, slow]);
+        if (res && res.ok) return res;
+        if (hit) {
+          e.waitUntil(net);
+          return hit;
+        }
+        return res || (await net) || Response.error();
+      }
       if (hit) {
         e.waitUntil(net);
         return hit;

@@ -14,9 +14,10 @@ Web multimedia pembelajaran "Pembelajaran Portofolio Digital Menggunakan Canva" 
 - Palet biru muda (v8) sebagai bawaan (tema Terang). Pengaturan punya pilihan Tema: Terang, Gelap, Ikuti perangkat (permintaan pemilik). Tidak ada tema warna lain.
 - Teks bahasa Indonesia santai dan manusiawi, tanpa kalimat yang tidak perlu.
 - Isi dibuka lewat klik. Aktivitas terkunci sampai semua materi selesai, lalu praktik, evaluasi, dan refleksi berurutan (`lock()`).
-- Animasi banyak tapi ringan. Hormati `prefers-reduced-motion`, kelas `.lite` (perangkat lemah), dan `.hid` (tab tersembunyi). **Animasi yang berulang terus wajib pakai transform/opacity saja** (jangan left/top/width, box-shadow, background-position, atau properti kustom seperti --ang), karena yang lain memaksa hitung ulang tiap frame walau halaman diam. Di `.lite`, `calmLoops()` menjeda animasi hiasan tak berujung 5 detik setelah halaman/jendela dibuka, kartu miring (`fx()`) dan cahaya mendekat dimatikan, dan titik-titik halaman awal berhenti setelah 6 detik.
+- Animasi banyak tapi ringan. Hormati `prefers-reduced-motion`, kelas `.lite` (perangkat lemah), dan `.hid` (tab tersembunyi). **Animasi yang berulang terus wajib pakai transform/opacity saja** (jangan left/top/width, box-shadow, background-position, atau properti kustom seperti --ang), karena yang lain memaksa hitung ulang tiap frame walau halaman diam. Di `.lite`, `calmLoops()` melepas (cancel) animasi hiasan tak berujung 5 detik setelah halaman/jendela dibuka supaya lapisan grafisnya ikut dibuang, kartu miring (`fx()`) dan cahaya mendekat dimatikan, dan titik-titik halaman awal berhenti setelah 6 detik.
 - Login sudah dihapus. Akses pemilik dan pengguna dibedakan lewat peran artifact (`ROLE`).
 - Jangan mengubah fungsi yang tidak diminta.
+- Kesiapan semua perangkat (wajib dijaga): setiap `dvh` didahului cadangan `vh` untuk browser lama; `html, body` memakai `overscroll-behavior: none` (tarik layar tidak memuat ulang); layar sentuh punya `touch-action: manipulation` dan tombol kecil minimal 36px; layar pendek lanskap (tinggi ≤ 520px) membuat kartu `.pane` digulir utuh dengan `.pf` menempel di bawah; ukuran teks besar memperbesar isi jendela (`#sh > *`), bukan kotaknya, dan `main#view` boleh digulir. `go()` menangkap error layar (`scrErr()`), error tak terduga dicatat di localStorage `pdc_err` (10 terakhir) dan memberi saran muat ulang, `save()` memberi tahu sekali kalau penyimpanan penuh, dan `INAPP` (browser bawaan Instagram/TikTok/dll.) memberi pesan saat simpan PDF.
 
 ## Struktur kode
 
@@ -41,8 +42,9 @@ Web multimedia pembelajaran "Pembelajaran Portofolio Digital Menggunakan Canva" 
   - Mode offline ada di paling akhir file: pendaftaran `sw.js` (ditunda sampai halaman tenang) dan pesan "butuh internet" untuk YouTube, Canva, dan tautan luar.
 - `vendor/three-folio.min.js`: Three.js (MIT) berisi bagian yang dipakai `w3dRun()` saja, dimuat hanya di halaman awal lewat http/https. Dibuat dari `vendor/three-folio.entry.js` dengan `npx esbuild vendor/three-folio.entry.js --bundle --minify --format=esm --legal-comments=inline --outfile=vendor/three-folio.min.js` (butuh `npm install three esbuild`). Kalau `w3dRun()` memakai kelas Three.js baru, tambahkan ke file entry lalu buat ulang.
 - `intro.mp4` dan `intro-poster.jpg`: video intro. Alamat `/_blob/...` hanya ada di claude.ai, di hosting lain otomatis memakai file lokal.
-- `sw.js` (service worker) dan `manifest.json`: mode offline dan install sebagai aplikasi (PWA). File disajikan dari simpanan dulu, lalu diperbarui diam-diam saat online.
+- `sw.js` (service worker) dan `manifest.json`: mode offline dan install sebagai aplikasi (PWA). File inti (halaman, .js, .css, .json) diambil dari internet dulu dengan `cache: no-cache` supaya pengguna selalu dapat versi terbaru tanpa Ctrl+Shift+R; kalau offline atau lebih dari 3 detik, dipakai salinan tersimpan. File lain (huruf, ikon, video, Three.js) dari simpanan dulu. `manifest.json` hanya dipasang saat dibuka lewat http/https (dari file, Safari menolaknya).
   - **Kalau menambah, menghapus, atau mengganti nama file yang dipakai web, perbarui daftar `FILES` dan naikkan `VER` di `sw.js`.**
+- `og.jpg` (1200x630) dan tag `og:*` di `index.html`: gambar dan judul pratinjau saat link dibagikan (WhatsApp dll.). Buat ulang dari halaman awal kalau tampilannya berubah banyak.
 - `fonts/`: Poppins dan Inter (subset latin) disimpan lokal lewat `fonts/fonts.css`, supaya tampilan sama saat offline. Jangan kembali ke Google Fonts.
 - `icons/`: ikon aplikasi untuk manifest dan layar utama HP.
 

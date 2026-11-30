@@ -118,6 +118,7 @@ svg.i {
 }
 
 #app {
+  height: 100vh;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -1887,6 +1888,7 @@ textarea.inp {
   right: 16px;
   top: 70px;
   width: min(400px, calc(100vw - 32px));
+  max-height: calc(100vh - 86px);
   max-height: calc(100dvh - 86px);
   display: flex;
   flex-direction: column;
@@ -10645,6 +10647,7 @@ canvas#cf.on {
   bottom: 0;
   width: min(330px, 86vw);
   max-height: none;
+  height: 100vh;
   height: 100dvh;
   border-radius: 0 24px 24px 0;
   border-left: 0;
@@ -10690,7 +10693,9 @@ canvas#cf.on {
 /* Sidebar dikunci setinggi layar, menunya digulir di dalam (mode ramping tidak lagi membuat halaman ter-scroll) */
 @media (min-width: 900px) {
   .side {
+    height: 100vh;
     height: 100dvh;
+    max-height: 100vh;
     max-height: 100dvh;
   }
   .snav {
@@ -12856,25 +12861,34 @@ html.hc .card {
 }
 /* layar tetap pas satu layar walau teks diperbesar/diperkecil */
 html[data-fs='sm'] #app {
+  height: calc(100vh / 0.92);
   height: calc(100dvh / 0.92);
 }
 html[data-fs='lg'] #app {
+  height: calc(100vh / 1.1);
   height: calc(100dvh / 1.1);
 }
 html[data-fs='xl'] #app {
+  height: calc(100vh / 1.22);
   height: calc(100dvh / 1.22);
 }
 @media (min-width: 900px) {
   html[data-fs='sm'] .side {
+    height: calc(100vh / 0.92);
     height: calc(100dvh / 0.92);
+    max-height: calc(100vh / 0.92);
     max-height: calc(100dvh / 0.92);
   }
   html[data-fs='lg'] .side {
+    height: calc(100vh / 1.1);
     height: calc(100dvh / 1.1);
+    max-height: calc(100vh / 1.1);
     max-height: calc(100dvh / 1.1);
   }
   html[data-fs='xl'] .side {
+    height: calc(100vh / 1.22);
     height: calc(100dvh / 1.22);
+    max-height: calc(100vh / 1.22);
     max-height: calc(100dvh / 1.22);
   }
   .hqk .qk {
@@ -13426,6 +13440,7 @@ html.calm .rv {
 .sh.radial {
   inset: 0 !important;
   width: 100% !important;
+  height: 100vh !important;
   height: 100dvh !important;
   max-height: none !important;
   border: 0 !important;
@@ -13482,7 +13497,7 @@ html.calm .rv {
   overflow: visible;
 }
 .rad {
-  --r: min(136px, calc(50vw - 50px), calc(50dvh - 70px));
+  --r: min(136px, calc(50vw - 50px), calc(50vh - 70px));
   position: absolute;
   left: 50%;
   top: 50%;
@@ -13931,4 +13946,170 @@ html.lite .scr[data-r='home'] .hello .btn:not(.g) {
 /* perangkat lemah: denyut ikon tahap belajar di halaman awal (bayangan berdenyut) dimatikan */
 html.lite .js .ji {
   animation: none !important;
+}
+
+/* ===== Transisi antarhalaman dipercepat (gaya sama, durasi kira-kira separuh) ===== */
+#tx.in .tb i {
+  animation-duration: 0.17s;
+  animation-delay: calc(var(--d) * 0.55);
+}
+#tx.out .tb i {
+  animation-duration: 0.18s;
+  animation-delay: calc(var(--e) * 0.55);
+}
+#tx.in .tp i {
+  animation-duration: 0.19s;
+  animation-delay: calc(var(--d) * 0.55);
+}
+#tx.out .tp i {
+  animation-duration: 0.19s;
+  animation-delay: calc(var(--e) * 0.55);
+}
+#tx.in .td i {
+  animation-duration: 0.27s;
+  animation-delay: calc(var(--d) * 0.55);
+}
+#tx.out .td i {
+  animation-duration: 0.24s;
+  animation-delay: calc(var(--e) * 0.55);
+}
+#tx.in .tl {
+  animation-duration: 0.2s;
+  animation-delay: 0.1s;
+}
+#tx.out .tl {
+  animation-duration: 0.14s;
+}
+/* saat penutup sedang membuka, klik langsung diteruskan ke halaman baru */
+#tx.out {
+  pointer-events: none;
+}
+
+/* ===== Ukuran teks besar: aman di semua layar =====
+   Kotak jendela (sheet) tetap seukuran layar, yang diperbesar isinya saja, supaya tidak keluar layar dan tombol Tutup terjangkau.
+   Kalau isi halaman jadi lebih tinggi dari layar, halaman boleh digulir (hanya saat teks diperbesar). */
+html[data-fs] #sh {
+  zoom: 1 !important;
+}
+html[data-fs='sm'] #sh:not(.radial) > * {
+  zoom: 0.92;
+}
+html[data-fs='lg'] #sh:not(.radial) > * {
+  zoom: 1.1;
+}
+html[data-fs='xl'] #sh:not(.radial) > * {
+  zoom: 1.22;
+}
+html[data-fs='lg'] main#view,
+html[data-fs='xl'] main#view {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 600px) {
+  html[data-fs='lg'] .top .ring,
+  html[data-fs='xl'] .top .ring {
+    display: none;
+  }
+}
+/* label kecil di halaman awal boleh turun baris di layar sempit */
+.wtop .tag {
+  white-space: normal;
+  text-align: center;
+  max-width: 100%;
+}
+
+/* ===== Kesiapan uji coba ===== */
+@supports (height: 100dvh) {
+  .rad {
+    --r: min(136px, calc(50vw - 50px), calc(50dvh - 70px));
+  }
+}
+/* tarik layar ke bawah tidak memuat ulang halaman (progres aktivitas yang belum disimpan tidak hilang) */
+html,
+body {
+  overscroll-behavior: none;
+}
+/* ketuk cepat dua kali di HP tidak memperbesar layar, dan tombol tidak menunggu jeda ketuk */
+button,
+a,
+label,
+summary,
+input,
+select,
+textarea,
+[role='button'],
+[onclick] {
+  touch-action: manipulation;
+}
+.screrr .pb {
+  text-align: center;
+  padding: 40px 20px;
+}
+.screrr .ic {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--wal);
+  color: var(--wa);
+  margin-bottom: 12px;
+}
+.screrr .ic .i {
+  width: 26px;
+  height: 26px;
+}
+.screrr h2 {
+  margin-bottom: 6px;
+}
+/* ===== Layar pendek (HP dimiringkan, laptop dengan zoom besar) =====
+   Kartu isi digulir utuh: judul ikut tergulir ke atas, tombol bawah tetap menempel di bawah,
+   jadi area baca tidak tinggal secuil. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .top {
+    height: 48px;
+  }
+  .scr {
+    padding-top: 8px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .pane {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .pane > .pb {
+    flex: none;
+    min-height: auto;
+    overflow: visible;
+  }
+  .pane > .pb.sl-wrap {
+    height: max(230px, calc(100vh - 150px));
+  }
+  .pane > .ph {
+    padding-top: 12px;
+    padding-bottom: 10px;
+  }
+  .pane > .pf {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    background: var(--card);
+  }
+}
+/* layar sentuh: tombol kecil dibuat lebih mudah diketuk */
+@media (pointer: coarse) {
+  .setseg button,
+  .chip,
+  .pvtag {
+    min-height: 36px;
+  }
+  .dotsl {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .dotsl i {
+    height: 8px;
+  }
 }
