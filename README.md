@@ -4,7 +4,7 @@ Media belajar bikin portofolio digital pakai Canva, buat teman-teman fresh gradu
 
 Buka di sini: https://rafkalards.github.io/FolioKit/
 
-<img src="docs/preview/welcome.png" alt="Halaman awal FolioKit" width="900">
+<img src="docs/preview/welcome.jpg" alt="Halaman awal FolioKit" width="900">
 
 ## Tentang
 
@@ -95,30 +95,30 @@ Di tiap materi ada gambaran singkat, contoh, kartu bolak-balik, video, dan satu 
 
 | Beranda | Materi |
 | --- | --- |
-| <img src="docs/preview/home.png" alt="Beranda"> | <img src="docs/preview/materi.png" alt="Materi"> |
+| <img src="docs/preview/home.jpg" alt="Beranda"> | <img src="docs/preview/materi.jpg" alt="Materi"> |
 
 | Peta konsep | Aktivitas |
 | --- | --- |
-| <img src="docs/preview/konsep.png" alt="Peta konsep"> | <img src="docs/preview/aktivitas.png" alt="Aktivitas"> |
+| <img src="docs/preview/konsep.jpg" alt="Peta konsep"> | <img src="docs/preview/aktivitas.jpg" alt="Aktivitas"> |
 
 | Contoh aktivitas | Praktik di Canva |
 | --- | --- |
-| <img src="docs/preview/aktivitas-contoh.png" alt="Contoh aktivitas"> | <img src="docs/preview/praktik.png" alt="Praktik"> |
+| <img src="docs/preview/aktivitas-contoh.jpg" alt="Contoh aktivitas"> | <img src="docs/preview/praktik.jpg" alt="Praktik"> |
 
 | Rapor | Sertifikat |
 | --- | --- |
-| <img src="docs/preview/rapor.png" alt="Rapor"> | <img src="docs/preview/sertifikat.png" alt="Sertifikat"> |
+| <img src="docs/preview/rapor.jpg" alt="Rapor"> | <img src="docs/preview/sertifikat.jpg" alt="Sertifikat"> |
 
 | Contoh portofolio | Kak Folio |
 | --- | --- |
-| <img src="docs/preview/contoh-portofolio.png" alt="Contoh portofolio"> | <img src="docs/preview/kak-folio.png" alt="Kak Folio"> |
+| <img src="docs/preview/contoh-portofolio.jpg" alt="Contoh portofolio"> | <img src="docs/preview/kak-folio.jpg" alt="Kak Folio"> |
 
 Di HP:
 
 <p>
-  <img src="docs/preview/mobile-home.png" alt="Beranda di HP" width="260">
+  <img src="docs/preview/mobile-home.jpg" alt="Beranda di HP" width="260">
   &nbsp;&nbsp;
-  <img src="docs/preview/mobile-materi.png" alt="Materi di HP" width="260">
+  <img src="docs/preview/mobile-materi.jpg" alt="Materi di HP" width="260">
 </p>
 
 ## Cara pakai

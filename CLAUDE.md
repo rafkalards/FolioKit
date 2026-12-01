@@ -44,6 +44,7 @@ Web multimedia pembelajaran "Pembelajaran Portofolio Digital Menggunakan Canva" 
 - `intro.mp4` dan `intro-poster.jpg`: video intro. Alamat `/_blob/...` hanya ada di claude.ai, di hosting lain otomatis memakai file lokal.
 - `sw.js` (service worker) dan `manifest.json`: mode offline dan install sebagai aplikasi (PWA). File inti (halaman, .js, .css, .json) diambil dari internet dulu dengan `cache: no-cache` supaya pengguna selalu dapat versi terbaru tanpa Ctrl+Shift+R; kalau offline atau lebih dari 3 detik, dipakai salinan tersimpan. File lain (huruf, ikon, video, Three.js) dari simpanan dulu. `manifest.json` hanya dipasang saat dibuka lewat http/https (dari file, Safari menolaknya).
   - **Kalau menambah, menghapus, atau mengganti nama file yang dipakai web, perbarui daftar `FILES` dan naikkan `VER` di `sw.js`.**
+- `.nojekyll`: GitHub Pages langsung memasang file apa adanya tanpa diproses Jekyll (pemasangan lebih cepat). `docs/preview/*.jpg`: screenshot untuk README saja, tidak dimuat course.
 - `og.jpg` (1200x630) dan tag `og:*` di `index.html`: gambar dan judul pratinjau saat link dibagikan (WhatsApp dll.). Buat ulang dari halaman awal kalau tampilannya berubah banyak.
 - `fonts/`: Poppins dan Inter (subset latin) disimpan lokal lewat `fonts/fonts.css`, supaya tampilan sama saat offline. Jangan kembali ke Google Fonts.
 - `icons/`: ikon aplikasi untuk manifest dan layar utama HP.
