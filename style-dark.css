@@ -2976,3 +2976,17 @@ button, a, label, summary, input, select, textarea, [role="button"], [onclick] {
   .dotsl { padding-top: 6px; padding-bottom: 6px; }
   .dotsl i { height: 8px; }
 }
+body::before { will-change: auto; animation: auto ease 0s 1 normal none running none !important; }
+.card { backdrop-filter: none !important; }
+.js .ji { position: relative; animation-name: jp2; }
+.js .ji::after { content: ""; position: absolute; inset: 0px; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: rgb(59, 130, 246) 0px 0px 0px 2px inset, rgba(59, 130, 246, 0.14) 0px 0px 0px 8px, rgba(30, 79, 176, 0.6) 0px 18px 30px -14px; animation: jpg 5s calc(2.2s + var(--k) * 1s) ease-in-out infinite; }
+@keyframes jp2 { 
+  0%, 16%, 100% { transform: none; }
+  8% { transform: translateY(-6px) scale(1.08); }
+}
+@keyframes jpg { 
+  0%, 16%, 100% { opacity: 0; }
+  8% { opacity: 1; }
+}
+html.lite .js .ji::after { animation: auto ease 0s 1 normal none running none; }
+html.shon #view *, html.shon #view ::before, html.shon #view ::after { animation-play-state: paused !important; }

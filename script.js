@@ -2611,7 +2611,7 @@ function wNet() {
     f.t0 = f.t0 || t;
     // perangkat lemah: titik-titik bergerak 6 detik lalu diam, supaya halaman awal tidak terus menggambar ulang
     if (LITE && t - f.t0 > 6000) return;
-    if (document.hidden || (LITE && t - lt < 32)) {
+    if (document.hidden || t - lt < 30 || (typeof IDLE != 'undefined' && IDLE)) {
       wnRaf = requestAnimationFrame(f);
       return;
     }
@@ -4523,6 +4523,7 @@ function navPush(r, i) {
   const sh0 = sheet;
   sheet = function (k) {
     sh0(k);
+    document.documentElement.classList.add('shon');
     try {
       const st = history.state;
       if (!(st && st.sh)) history.pushState(Object.assign({ r: cur.r, i: cur.i }, st || {}, { sh: 1 }), '');
@@ -4534,6 +4535,7 @@ function navPush(r, i) {
   closeSh = function (fromPop) {
     const was = document.getElementById('sh').classList.contains('on');
     cs0();
+    document.documentElement.classList.remove('shon');
     if (was && fromPop !== true && !INGO) {
       try {
         if (history.state && history.state.sh) {
@@ -6062,11 +6064,16 @@ function w3dRun(T, c) {
     R.dispose();
     W3D = null;
   };
+  let lastR = 0,
+    tA = 0; // waktu animasi yang benar-benar berjalan (tidak melompat setelah mode hemat)
   const loop = (now) => {
     if (!document.contains(c)) return stop();
     raf = requestAnimationFrame(loop);
     if (document.hidden || document.documentElement.classList.contains('hid')) return;
-    const t = (now - t0) / 1000;
+    if (now - lastR < 30 || (typeof IDLE != 'undefined' && IDLE)) return; // 30 fps sudah mulus; berhenti saat mode hemat
+    tA += lastR ? Math.min(now - lastR, 50) : 0;
+    lastR = now;
+    const t = tA / 1000;
     grp.rotation.y += (tx * 0.22 - grp.rotation.y) * 0.05;
     grp.rotation.x += (ty * 0.14 - grp.rotation.x) * 0.05;
     for (const m of cards) {
@@ -7610,4 +7617,40 @@ function scrErr() {
     if (!/\/script\.js/.test(s)) return;
     note(e.reason && e.reason.message, s.split('\n')[1]);
   });
+}
+
+/* ===== Hemat saat didiamkan (semua perangkat) =====
+   Kalau 12 detik tidak ada gerakan mouse, sentuhan, ketikan, atau gulir, animasi hiasan yang berulang terus
+   (ilustrasi, kilau, denyut, titik-titik, 3D) berhenti di posisinya. Begitu pengguna bergerak lagi, semuanya lanjut.
+   Saat dipakai tampilannya sama persis; saat ditinggal membaca, kartu grafis bisa istirahat. */
+var IDLE = false;
+{
+  const isLoop = (a) => {
+    const tm = a.effect && a.effect.getTiming ? a.effect.getTiming() : null,
+      el = a.effect && a.effect.target;
+    return tm && tm.iterations === Infinity && el && el.closest && !el.closest('#splash,.dots3,.dots,.eq,.run,#ldb');
+  };
+  const behindSheet = (a) => document.documentElement.classList.contains('shon') && a.effect.target.closest('#view');
+  let t = 0;
+  const sleep = () => {
+    IDLE = true;
+    document.getAnimations().forEach((a) => {
+      if (a.playState == 'running' && isLoop(a)) a.pause();
+    });
+  };
+  const wake = () => {
+    clearTimeout(t);
+    t = setTimeout(sleep, 12000);
+    if (!IDLE) return;
+    IDLE = false;
+    document.getAnimations().forEach((a) => {
+      if (a.playState == 'paused' && isLoop(a) && !behindSheet(a)) a.play();
+    });
+  };
+  ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((ev) => addEventListener(ev, wake, { passive: true, capture: true }));
+  // halaman baru dibuka tanpa sentuhan (jarang): animasinya ikut dijeda kalau sedang mode hemat
+  new MutationObserver(() => {
+    if (IDLE) setTimeout(() => IDLE && sleep(), 400);
+  }).observe(document.getElementById('view'), { childList: true });
+  wake();
 }
