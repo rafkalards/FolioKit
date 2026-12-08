@@ -4967,7 +4967,7 @@ function certSheet() {
   if (!(S.ev.best >= 70))
     return `<div class="aino">${I('award')}<b>Sertifikat belum terbuka</b><p class="small">Sertifikat bisa diambil setelah nilai evaluasimu minimal 70. ${S.ev.best != null ? 'Nilai terbaikmu sekarang ' + S.ev.best + '.' : 'Kamu belum mengerjakan evaluasi.'}</p>${lock('evaluasi') ? '' : `<button class="btn sm" onclick="go('evaluasi')">${I('flag')} Ke evaluasi</button>`}</div>`;
   setTimeout(certDraw, 40);
-  return `<div class="crt"><div class="crtv"><img id="crti" alt="Pratinjau sertifikat"><span class="crtl" id="crtl"><span class="dots3"><i></i><i></i><i></i></span></span></div><div class="crtf"><label class="small" style="font-weight:600">Nama di sertifikat<input class="inp" id="crtn" style="margin-top:6px" maxlength="40" value="${esc(S.cname || S.name || '')}" placeholder="Tulis nama lengkapmu" oninput="S.cname=this.value;save();clearTimeout(window.crtT);window.crtT=setTimeout(certDraw,300)"></label><p class="small">Nilai evaluasi: <b>${S.ev.best}</b>${S.pre.sc != null ? ` · naik ${S.ev.best - S.pre.sc} poin dari tes awal` : ''}</p><button class="btn" onclick="loadBtn(this,certSave,'Menyiapkan...')">${I('dl')} Unduh sertifikat (PNG)</button><p class="small" id="crth">Nggak keunduh? Tekan lama gambarnya, lalu simpan.</p></div></div>`;
+  return `<div class="crt"><div class="crtv"><img id="crti" alt="Pratinjau sertifikat"><span class="crtl" id="crtl"><span class="dots3"><i></i><i></i><i></i></span></span></div><div class="crtf"><label class="small" style="font-weight:600">Nama di sertifikat<input class="inp" id="crtn" style="margin-top:6px" maxlength="40" value="${esc(S.cname || S.name || '')}" placeholder="Tulis nama lengkapmu" oninput="S.cname=this.value;save();clearTimeout(window.crtT);window.crtT=setTimeout(certDraw,300)"></label><p class="small">Nilai evaluasi: <b>${S.ev.best}</b>${S.pre.sc != null ? ` · naik ${S.ev.best - S.pre.sc} poin dari tes awal` : ''}</p><div class="row"><button class="btn" onclick="loadBtn(this,certSave,'Menyiapkan...')">${I('dl')} Unduh PNG</button><button class="btn g" onclick="certPdf()">${I('doc')} Simpan PDF</button></div><p class="small" id="crth">Nggak keunduh? Tekan lama gambarnya, lalu simpan.</p></div></div>`;
 }
 function certDraw() {
   const W = 1600,
@@ -5068,11 +5068,7 @@ function certDraw() {
     x.fillStyle = '#53638a';
     x.font = '400 22px Inter, sans-serif';
     x.fillText('Jakarta, ' + dt, W / 2, 878);
-    const sig = [
-      [W / 2 - 430, 'Arman Fadhilah', 'Project Manager'],
-      [W / 2, 'Bhimo Chrisandy', 'Desainer Instruksional'],
-      [W / 2 + 430, 'Rafli Putra Ardi', 'Desainer Instruksional'],
-    ];
+    const sig = [[W / 2, 'Arman Fadhilah', 'Ketua Kelompok']];
     sig.forEach(([cx, n, r]) => {
       x.strokeStyle = '#bcd6f6';
       x.lineWidth = 2;
@@ -5107,6 +5103,33 @@ function certDraw() {
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go2, go2);
 }
 var CERT = null;
+/* sertifikat jadi PDF lewat jendela cetak browser (pilih "Simpan sebagai PDF"), satu lembar A4 lanskap */
+function certPdf() {
+  if (INAPP) return toast('Simpan PDF nggak jalan di browser bawaan aplikasi ini. Buka link FolioKit di Chrome atau Safari, lalu coba lagi.', 'warn');
+  if (!CERT) {
+    certDraw();
+    toast('Sertifikat masih disiapkan, coba lagi sebentar.', 'info');
+    return;
+  }
+  const box = document.createElement('div');
+  box.id = 'stprint';
+  box.innerHTML = '<img class="crtpdf" alt="Sertifikat" src="' + CERT.toDataURL('image/png') + '">';
+  document.body.appendChild(box);
+  document.documentElement.classList.add('stprinting');
+  const done = () => {
+    document.documentElement.classList.remove('stprinting');
+    box.remove();
+    removeEventListener('afterprint', done);
+  };
+  addEventListener('afterprint', done);
+  const im = box.querySelector('img');
+  const run = () =>
+    setTimeout(() => {
+      window.print();
+      setTimeout(done, 1500);
+    }, 100);
+  im.complete ? run() : (im.onload = run);
+}
 function certSave() {
   if (!CERT) {
     certDraw();

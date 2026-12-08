@@ -3222,7 +3222,7 @@ html.lite .js .ji::after { animation: auto ease 0s 1 normal none running none; }
 .ivsoft.b { background: linear-gradient(160deg, rgb(243, 248, 255), rgb(217, 232, 255)); }
 .ivpath { left: 0px; top: 0px; width: 100%; height: 100%; }
 .ivpath path { fill: none; stroke: rgb(163, 195, 241); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2, 12; }
-.ivst { left: calc(var(--x) * 1em); top: calc(var(--y) * 1em); width: 11em; margin: -2.4em 0px 0px -5.5em; text-align: center; z-index: 2; }
+.ivst { left: calc(var(--x) * 1em); top: calc(var(--y) * 1em); width: 10em; margin: -2.4em 0px 0px -5em; text-align: center; z-index: 2; }
 .ivst span { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 4.8em; height: 4.8em; border-radius: 50%; background: rgb(255, 255, 255); border: 0.32em solid rgb(188, 213, 247); color: rgb(45, 111, 214); box-shadow: rgba(30, 79, 176, 0.14) 0px 0.4em 1em; }
 .ivst span > svg { width: 2.2em; height: 2.2em; }
 .ivst span i { position: absolute; right: -0.5em; top: -0.5em; display: flex; align-items: center; justify-content: center; width: 2em; height: 2em; border-radius: 50%; background: rgb(22, 163, 74); color: rgb(255, 255, 255); animation: ivPop 0.45s var(--t) both; }
@@ -3289,4 +3289,7 @@ html.lite .js .ji::after { animation: auto ease 0s 1 normal none running none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ivs *, .ivs ::before, .ivs ::after { animation-iteration-count: 1 !important; animation-delay: 0s !important; }
+}
+@media print {
+  html.stprinting #stprint .crtpdf { display: block; width: 297mm; height: 209.5mm; object-fit: contain; print-color-adjust: exact; }
 }

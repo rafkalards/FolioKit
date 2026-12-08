@@ -15334,8 +15334,8 @@ html.lite .js .ji::after {
 .ivst {
   left: calc(var(--x) * 1em);
   top: calc(var(--y) * 1em);
-  width: 11em;
-  margin: -2.4em 0 0 -5.5em;
+  width: 10em;
+  margin: -2.4em 0 0 -5em;
   text-align: center;
   z-index: 2;
 }
@@ -15679,5 +15679,17 @@ html.lite .js .ji::after {
   .ivs *::after {
     animation-iteration-count: 1 !important;
     animation-delay: 0s !important;
+  }
+}
+
+/* ===== Sertifikat: simpan PDF (satu lembar A4 lanskap) ===== */
+@media print {
+  html.stprinting #stprint .crtpdf {
+    display: block;
+    width: 297mm;
+    height: 209.5mm;
+    object-fit: contain;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
