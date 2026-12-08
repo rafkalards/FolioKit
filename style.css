@@ -10388,39 +10388,6 @@ button.srci svg.i {
 }
 
 /* ===== Loading antar halaman ===== */
-#ldb {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  width: 0;
-  z-index: 9999;
-  pointer-events: none;
-  background: linear-gradient(90deg, #2d6fd6, #5aa3f0, #93c5fd);
-  box-shadow: 0 0 10px rgba(45, 111, 214, 0.55);
-  border-radius: 0 3px 3px 0;
-  opacity: 0;
-}
-#ldb.run {
-  opacity: 1;
-  animation: ldrun 0.52s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-#ldb.end {
-  width: 100%;
-  opacity: 0;
-  transition: opacity 0.3s 0.05s;
-}
-@keyframes ldrun {
-  0% {
-    width: 0;
-  }
-  60% {
-    width: 72%;
-  }
-  100% {
-    width: 100%;
-  }
-}
 /* kilau skeleton: pita terang menyapu kartu baru sekali */
 .ldsk .card {
   position: relative;
@@ -10446,7 +10413,6 @@ button.srci svg.i {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #ldb,
   .ldsk .card::after {
     display: none;
   }

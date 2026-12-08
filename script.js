@@ -5862,22 +5862,13 @@ document.querySelector('.skip').addEventListener('click', (e) => {
 });
 
 
-/* ===== Loading antar halaman: garis progres tipis + kilau skeleton sekilas ===== */
-/* Konten tetap langsung tampil, efek ini hanya memberi kesan "sedang memuat" tanpa menambah jeda. */
+/* ===== Loading antar halaman: kilau skeleton sekilas di kartu layar baru ===== */
+/* Konten tetap langsung tampil, efek ini hanya memberi kesan "sedang memuat" tanpa menambah jeda.
+   Garis loading di atas layar (#ldb) sudah dihapus atas permintaan pemilik. */
 {
-  const bar = document.createElement('div');
-  bar.id = 'ldb';
-  bar.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(bar);
-  let ldT = 0;
   let ldN = 0;
   const ldStart = (r) => {
     if (RM.matches) return;
-    clearTimeout(ldT);
-    bar.className = '';
-    void bar.offsetWidth;
-    bar.className = 'run';
-    ldT = setTimeout(() => (bar.className = 'end'), 520);
     // kilau skeleton di kartu layar baru: tunggu sampai layar baru benar-benar terpasang (transisi bisa menunda)
     const id = ++ldN,
       t0 = Date.now();

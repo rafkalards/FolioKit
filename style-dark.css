@@ -2162,14 +2162,6 @@ button.srci svg.i { vertical-align: -2px; color: var(--tx-p); }
   #splash .lg { animation: auto ease 0s 1 normal none running none; }
 }
 .lite #splash .lg { animation: lgin 0.8s var(--bd, 2.85s) cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-#ldb { position: fixed; top: 0px; left: 0px; height: 3px; width: 0px; z-index: 9999; pointer-events: none; background: linear-gradient(90deg, rgb(45, 111, 214), rgb(90, 163, 240), rgb(40, 81, 124)); box-shadow: rgba(45, 111, 214, 0.55) 0px 0px 10px; border-radius: 0px 3px 3px 0px; opacity: 0; }
-#ldb.run { opacity: 1; animation: 0.52s cubic-bezier(0.2, 0.8, 0.2, 1) 0s 1 normal forwards running ldrun; }
-#ldb.end { width: 100%; opacity: 0; transition: opacity 0.3s 0.05s; }
-@keyframes ldrun { 
-  0% { width: 0px; }
-  60% { width: 72%; }
-  100% { width: 100%; }
-}
 .ldsk .card { position: relative; overflow: hidden; }
 .ldsk .card::after { content: ""; position: absolute; inset: 0px; pointer-events: none; z-index: 5; border-radius: inherit; background: linear-gradient(105deg, transparent 30%, rgba(43, 60, 83, 0.75) 48%, rgba(168, 190, 245, 0.118) 52%, transparent 70%) 0% 0% / 250% 100%; animation: 0.65s ease-out 0s 1 normal forwards running ldsk; }
 @keyframes ldsk { 
@@ -2177,7 +2169,7 @@ button.srci svg.i { vertical-align: -2px; color: var(--tx-p); }
   100% { background-position: -120% 0px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #ldb, .ldsk .card::after { display: none; }
+  .ldsk .card::after { display: none; }
 }
 #w3d { position: absolute; inset: 0px; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.4s; }
 #w3d.on { opacity: 1; }
