@@ -2989,4 +2989,21 @@ body::before { will-change: auto; animation: auto ease 0s 1 normal none running 
   8% { opacity: 1; }
 }
 html.lite .js .ji::after { animation: auto ease 0s 1 normal none running none; }
-html.shon #view *, html.shon #view ::before, html.shon #view ::after { animation-play-state: paused !important; }
+.e7m { display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); gap: 8px; margin: 10px 0px 12px; }
+.e7p { aspect-ratio: 16 / 10; border-radius: 8px; background: rgba(168, 190, 245, 0.13); border: 1px solid rgb(48, 65, 88); box-shadow: rgba(15, 43, 102, 0.4) 0px 4px 12px -8px; padding: 8px; display: flex; flex-direction: column; justify-content: center; gap: 2px; overflow: hidden; font-size: 9px; line-height: 1.25; color: rgb(190, 202, 221); }
+.e7c small { font-size: 6.5px; letter-spacing: 0.12em; color: rgb(136, 181, 253); }
+.e7c b { font: 700 12px Poppins, sans-serif; color: rgb(185, 209, 254); }
+.e7w .e7h { font: 700 10px "Comic Sans MS", "Segoe Print", cursive; color: rgb(251, 142, 130); }
+.e7g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 3px; flex: 1 1 0%; }
+.e7g i { border-radius: 2px; }
+.e7e { align-items: center; text-align: center; background: linear-gradient(135deg, rgb(254, 240, 138), rgb(6, 76, 53)); }
+.e7e b { font: 700 11px Georgia, serif; color: rgb(185, 167, 252); }
+.e7x { color: rgb(148, 163, 184); font-style: italic; }
+.e7m { max-width: 560px; }
+@media (max-width: 520px) {
+  .e7p { aspect-ratio: 4 / 3.4; padding: 6px; font-size: 7.5px; }
+  .e7c b { font-size: 10px; }
+  .e7w .e7h, .e7e b { font-size: 9px; }
+}
+.tpp span { flex: 0 0 auto; }
+.tpp small { min-width: 0px; line-height: 1.3; }

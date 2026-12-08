@@ -1150,7 +1150,7 @@ function exH(i) {
   if (i == 6)
     return `<p>Portofolionya mau dipakai untuk apa? Pilih salah satu.</p><div class="chips">${['Lamaran lewat email', 'Unggah ke Instagram', 'Dibuka online lewat tautan'].map((x, j) => `<button class="chip" onclick="ex6(${j},this)">${x}</button>`).join('')}</div><div id="ex6s"></div>`;
   if (i == 7)
-    return `<p>Bayangkan ini portofolio temanmu. Coba nilai dengan skala 1 sampai 4.</p><div class="rb">${RC.map((c, j) => `<span>${c}</span><div class="sc4">${[1, 2, 3, 4].map((v) => `<button onclick="ex7(${j},${v},this)">${v}</button>`).join('')}</div>`).join('')}</div><div id="ex7s"></div>`;
+    return `<p>Ini portofolio <b>Raka</b>, fresh graduate yang melamar jadi desainer grafis. Lihat sebentar, lalu nilai pakai skala 1 sampai 4 (1 = masih kurang, 4 = sudah bagus).</p>${ex7Mock()}<div class="rb">${RC.map((c, j) => `<span>${c}</span><div class="sc4">${[1, 2, 3, 4].map((v) => `<button onclick="ex7(${j},${v},this)">${v}</button>`).join('')}</div>`).join('')}</div><div id="ex7s"></div>`;
 }
 function ex0(k) {
   document.querySelectorAll('.pv').forEach((b) => b.classList.toggle('pick', b.dataset.x == k));
@@ -1229,6 +1229,12 @@ function ex6(j, b) {
   say('ex6s', `<b>Pakai ${EX6[j][0]}.</b> ${EX6[j][1]}`);
 }
 const E7 = {};
+/* contoh portofolio Raka untuk dinilai: sengaja punya kekurangan (tanpa kontak, warna dan huruf campur aduk) */
+const E7K =
+  '<br><br><b>Penilaian kami:</b> kelengkapan isi <b>2</b> (belum ada kontak dan keterangan tiap karya), kerapian desain <b>2</b> (warna dan jenis huruf campur aduk), kesan pertama <b>3</b> (nama dan posisi langsung kebaca). Cocok nggak sama penilaianmu?';
+function ex7Mock() {
+  return `<div class="e7m" aria-label="Contoh portofolio Raka"><div class="e7p e7c"><small>PORTOFOLIO</small><b>Raka Pratama</b><span>Desainer Grafis</span></div><div class="e7p e7w"><b class="e7h">Karya Saya!!</b><div class="e7g"><i style="background:#f97316"></i><i style="background:#22c55e"></i><i style="background:#ec4899"></i><i style="background:#0ea5e9"></i></div></div><div class="e7p e7e"><b>Terima kasih</b><span class="e7x">kontak: -</span></div></div>`;
+}
 function ex7(j, v, b) {
   E7[j] = v;
   only(b, 'button');
@@ -1239,8 +1245,8 @@ function ex7(j, v, b) {
   say(
     'ex7s',
     lo.length
-      ? `Rata-rata ${avg}. Yang perlu diperbaiki dulu: <b>${lo.join(', ')}</b>.`
-      : `Rata-rata ${avg}. Semua sudah di angka 3 ke atas. Tinggal minta pendapat orang lain.`,
+      ? `Rata-rata ${avg}. Menurutmu yang perlu diperbaiki dulu: <b>${lo.join(', ')}</b>.${E7K}`
+      : `Rata-rata ${avg}. Menurutmu semuanya sudah bagus.${E7K}`,
   );
 }
 
@@ -4524,6 +4530,16 @@ function navPush(r, i) {
   sheet = function (k) {
     sh0(k);
     document.documentElement.classList.add('shon');
+    setTimeout(() => {
+      if (!document.documentElement.classList.contains('shon')) return;
+      document.getAnimations().forEach((a) => {
+        const el = a.effect && a.effect.target, tm = a.effect && a.effect.getTiming && a.effect.getTiming();
+        if (tm && tm.iterations === Infinity && a.playState == 'running' && el && el.closest && el.closest('#view')) {
+          a.pause();
+          a.__shp = 1;
+        }
+      });
+    }, 60);
     try {
       const st = history.state;
       if (!(st && st.sh)) history.pushState(Object.assign({ r: cur.r, i: cur.i }, st || {}, { sh: 1 }), '');
@@ -4536,6 +4552,11 @@ function navPush(r, i) {
     const was = document.getElementById('sh').classList.contains('on');
     cs0();
     document.documentElement.classList.remove('shon');
+    if (typeof IDLE == 'undefined' || !IDLE)
+      document.getAnimations().forEach((a) => {
+        if (a.__shp && a.playState == 'paused') a.play();
+        a.__shp = 0;
+      });
     if (was && fromPop !== true && !INGO) {
       try {
         if (history.state && history.state.sh) {
@@ -7351,6 +7372,9 @@ const fxOn = () => setG().fx && !setG().calm && !RM.matches;
             es.forEach((x) => {
               const el = x.target;
               // baru muncul setelah sepertiga bagiannya masuk, jadi gerakannya terjadi di depan mata, bukan di tepi
+              clearTimeout(el.__rvT);
+              if (x.isIntersecting && x.intersectionRatio >= 0.02 && !el.classList.contains('in'))
+                el.__rvT = setTimeout(() => el.classList.add('in'), 700);
               if (!x.isIntersecting || x.intersectionRatio < 0.02) {
                 el.style.transitionDelay = '';
                 el.classList.remove('in');
@@ -7384,7 +7408,8 @@ const fxOn = () => setG().fx && !setG().calm && !RM.matches;
     });
     [...cand].forEach((el) => {
       if (wrap.has(el) || (el.parentElement && el.parentElement.closest('.rv'))) return;
-      if (el.classList.contains('rv') || el.closest('.stpg,.pg,svg,.sld:not(.on)')) return;
+      // isi yang dibuka-tutup (lipatan materi, slide, jendela kecil) tidak ikut: tingginya berubah-ubah, jadi bisa tertinggal tak terlihat
+      if (el.classList.contains('rv') || el.closest('.stpg,.pg,svg,.sld,.ab,.acc .ab,details,.say,.cqf,#ex7s')) return;
       const r = el.getBoundingClientRect();
       let lim = vh;
       for (let a = el.parentElement; a && a !== root.parentElement; a = a.parentElement) {
@@ -7653,4 +7678,15 @@ var IDLE = false;
     if (IDLE) setTimeout(() => IDLE && sleep(), 400);
   }).observe(document.getElementById('view'), { childList: true });
   wake();
+}
+
+/* pengaman: kalau ada isi efek scroll yang terlanjur tersembunyi di dalam lipatan materi, langsung tampilkan saat lipatan dibuka */
+{
+  const a0 = acc;
+  acc = function (b) {
+    const o = a0.apply(this, arguments);
+    const box = b && b.closest && b.closest('.acc');
+    if (box) box.querySelectorAll('.rv:not(.in)').forEach((e) => e.classList.add('in'));
+    return o;
+  };
 }

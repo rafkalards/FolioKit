@@ -14169,9 +14169,87 @@ body:before {
 html.lite .js .ji::after {
   animation: none;
 }
-/* jendela terbuka: animasi di halaman belakang (yang tertutup lapisan buram) dijeda sampai jendela ditutup */
-html.shon #view *,
-html.shon #view *::before,
-html.shon #view *::after {
-  animation-play-state: paused !important;
+/* contoh portofolio Raka di materi Evaluasi (untuk dinilai) */
+.e7m {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.e7p {
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #cfe0f7;
+  box-shadow: 0 4px 12px -8px rgba(15, 43, 102, 0.4);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+  font-size: 9px;
+  line-height: 1.25;
+  color: #334155;
+}
+.e7c small {
+  font-size: 6.5px;
+  letter-spacing: 0.12em;
+  color: #2d6fd6;
+}
+.e7c b {
+  font: 700 12px Poppins, sans-serif;
+  color: #0f2b66;
+}
+.e7w .e7h {
+  font: 700 10px 'Comic Sans MS', 'Segoe Print', cursive;
+  color: #dc2626;
+}
+.e7g {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  margin-top: 3px;
+  flex: 1;
+}
+.e7g i {
+  border-radius: 2px;
+}
+.e7e {
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(135deg, #fef08a, #a7f3d0);
+}
+.e7e b {
+  font: 700 11px Georgia, serif;
+  color: #7c3aed;
+}
+.e7x {
+  color: #94a3b8;
+  font-style: italic;
+}
+.e7m {
+  max-width: 560px;
+}
+@media (max-width: 520px) {
+  .e7p {
+    aspect-ratio: 4 / 3.4;
+    padding: 6px;
+    font-size: 7.5px;
+  }
+  .e7c b {
+    font-size: 10px;
+  }
+  .e7w .e7h,
+  .e7e b {
+    font-size: 9px;
+  }
+}
+/* bulatan warna di kartu Gaya template selalu bulat penuh (tidak terjepit oleh nama huruf yang panjang) */
+.tpp span {
+  flex: none;
+}
+.tpp small {
+  min-width: 0;
+  line-height: 1.3;
 }
