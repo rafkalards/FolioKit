@@ -1977,6 +1977,7 @@ function closeSh() {
     clearInterval(IV.id);
     IV.root.classList.add('ivpz');
     IV = null;
+    ivaStop();
   }
   if (OWU) {
     OWU();
@@ -2548,7 +2549,7 @@ function ivStage() {
     <div class="ivfin"><span class="ivlogo">${I('lap')}</span><h3>Portofolio Digital <br>dengan Canva</h3><p>8 materi · 7 aktivitas · praktik langsung</p></div></div>
 </div>
 <div class="ivcap0" aria-live="polite"><span id="ivtx"></span></div>
-<div class="ivctl"><button class="ivpb" id="ivpb" onclick="ivToggle()" aria-label="Jeda">${I('pause')}</button><div class="ivprog" role="group" aria-label="Bagian intro">${IVSC.map((s, k) => `<button onclick="ivSeek(${k})" title="${s.n}" aria-label="Putar bagian ${k + 1}: ${s.n}" style="flex:${s.d}"><i></i></button>`).join('')}</div><span class="ivtm" id="ivtm">0:00 / ${ivFmt(IVLEN)}</span><button class="ivpb" onclick="ivSeek(0)" aria-label="Putar ulang dari awal">${I('rst')}</button></div>`;
+<div class="ivctl"><button class="ivpb" id="ivpb" onclick="ivToggle()" aria-label="Jeda">${I('pause')}</button><div class="ivprog" role="group" aria-label="Bagian intro">${IVSC.map((s, k) => `<button onclick="ivSeek(${k})" title="${s.n}" aria-label="Putar bagian ${k + 1}: ${s.n}" style="flex:${s.d}"><i></i></button>`).join('')}</div><span class="ivtm" id="ivtm">0:00 / ${ivFmt(IVLEN)}</span><button class="ivpb" id="ivsn" onclick="ivMute()" aria-label="${S.ivm ? 'Nyalakan suara' : 'Bisukan suara'}">${I(S.ivm ? 'mute' : 'vol')}</button><button class="ivpb" onclick="ivSeek(0)" aria-label="Putar ulang dari awal">${I('rst')}</button></div>`;
 }
 function ivFmt(s) {
   s = Math.max(0, Math.floor(s));
@@ -2565,6 +2566,7 @@ function ivRun() {
     if (!root.isConnected) {
       clearInterval(IV.id);
       IV = null;
+      ivaStop();
       return;
     }
     const now = performance.now();
@@ -2580,6 +2582,7 @@ function ivRun() {
     if (!IV.paused) IV.t = Math.min(IVLEN, IV.t + (now - IV.last) / 1000);
     IV.last = now;
     ivShow();
+    ivaRun();
     if (IV.t >= IVLEN && !IV.end) {
       IV.end = true;
       ivPause(true, true);
@@ -2588,6 +2591,7 @@ function ivRun() {
   };
   IV.id = setInterval(tick, 100);
   ivShow(true);
+  ivaRun();
 }
 // tampilkan adegan, teks, dan progres sesuai jam
 function ivShow(force) {
@@ -2618,6 +2622,7 @@ function ivShow(force) {
       void tx.offsetWidth;
       tx.textContent = cs[ci][1];
       tx.classList.add('in');
+      ivaSay(cs[ci][1]);
     }
   }
   r.parentNode.querySelectorAll('.ivprog i').forEach((e, j) => {
@@ -2631,6 +2636,8 @@ function ivPause(on, quiet) {
   if (!IV) return;
   IV.paused = on;
   IV.root.classList.toggle('ivpz', on);
+  if (on && !quiet) ivaStop(); // selesai (quiet): biarkan akor penutup berbunyi sampai habis
+  if (!on) IVA.at = IV.t;
   const b = document.getElementById('ivpb');
   if (b) {
     b.innerHTML = I(on ? 'play' : 'pause');
@@ -2642,6 +2649,8 @@ function ivToggle() {
   if (IV.end) return ivSeek(0);
   IV.auto = false;
   ivPause(!IV.paused);
+  const tx = document.getElementById('ivtx');
+  if (!IV.paused && tx) ivaSay(tx.textContent);
 }
 function ivSeek(k) {
   if (!IV) return;
@@ -2649,6 +2658,7 @@ function ivSeek(k) {
   IV.end = false;
   IV.auto = false;
   IV.last = performance.now();
+  ivaStop();
   ivPause(false);
   ivShow(true);
   const b = document.getElementById('ivgo');
@@ -2669,6 +2679,357 @@ function ivEnd() {
     b.classList.remove('g');
     b.classList.add('shim');
     b.focus({ preventScroll: true });
+  }
+}
+/* ---------- Suara intro: musik, efek suara, dan narasi ----------
+   Semua dibuat langsung di browser (Web Audio + suara bawaan perangkat), tanpa file, jadi intro tetap 0 MB.
+   Musik dan efek dijadwalkan mengikuti jam intro (IV.t), jadi tetap pas saat dijeda, dilompati, atau diputar ulang.
+   Narasi membacakan teks di bawah panggung pakai suara bahasa Indonesia bawaan perangkat (kalau ada).
+   Tombol bisu di bilah kontrol (S.ivm). Musik latar course dipelankan selama intro berbunyi. */
+const IVA = { ev: null, at: 0, out: null, rv: null, nz: null, seg: null, mb: null, fb: null, spk: 0, tok: 0, nov: 0 };
+function ivaSeg() {
+  const ac = AC;
+  if (!IVA.out) {
+    IVA.out = ac.createGain();
+    IVA.out.gain.value = 0.85;
+    const c = ac.createDynamicsCompressor(); // jaga supaya tidak pecah di speaker HP
+    c.threshold.value = -12;
+    c.ratio.value = 8;
+    IVA.out.connect(c).connect(ac.destination);
+    IVA.rv = ac.createConvolver();
+    const sr = ac.sampleRate,
+      n = Math.floor(sr * 1.8),
+      ir = ac.createBuffer(2, n, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    }
+    IVA.rv.buffer = ir;
+    const wet = ac.createGain();
+    wet.gain.value = 0.22;
+    IVA.rv.connect(wet).connect(IVA.out);
+    IVA.nz = ac.createBuffer(1, sr, sr);
+    const d = IVA.nz.getChannelData(0);
+    for (let i = 0; i < sr; i++) d[i] = Math.random() * 2 - 1;
+  }
+  IVA.seg = ac.createGain();
+  IVA.seg.connect(IVA.out);
+  IVA.seg.connect(IVA.rv);
+  IVA.mb = ac.createGain();
+  IVA.mb.gain.value = IVA.spk ? 0.4 : 1;
+  IVA.mb.connect(IVA.seg);
+  IVA.fb = ac.createGain();
+  IVA.fb.connect(IVA.seg);
+}
+function ivaStop() {
+  if (IVA.seg) {
+    const g = IVA.seg;
+    try {
+      g.gain.setTargetAtTime(0, AC.currentTime, 0.03);
+    } catch (e) {}
+    setTimeout(() => g.disconnect(), 300);
+    IVA.seg = IVA.mb = IVA.fb = null;
+  }
+  IVA.tok++;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  IVA.spk = 0;
+  IVA.at = IV ? IV.t : 0;
+}
+/* ---- alat musik kecil ---- */
+function ivaEnv(g, w, a, v, d) {
+  g.gain.setValueAtTime(0.0001, w);
+  g.gain.exponentialRampToValueAtTime(v, w + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, w + d);
+}
+function ivaOsc(type, f, w, d, v, dst, a = 0.005, f2, cut) {
+  const o = AC.createOscillator(),
+    g = AC.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, w);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, w + Math.min(d, 0.5));
+  let n = o;
+  if (cut) {
+    const fl = AC.createBiquadFilter();
+    fl.type = 'lowpass';
+    fl.frequency.value = cut;
+    n.connect(fl);
+    n = fl;
+  }
+  n.connect(g).connect(dst);
+  ivaEnv(g, w, a, v, d);
+  o.start(w);
+  o.stop(w + d + 0.05);
+}
+// derau tersaring: sapuan (whoosh/riser) atau ketukan pendek
+function ivaNz(w, d, type, f0, f1, v, q = 1, swell = false, dst = IVA.fb) {
+  const s = AC.createBufferSource(),
+    fl = AC.createBiquadFilter(),
+    g = AC.createGain();
+  s.buffer = IVA.nz;
+  s.loop = true;
+  fl.type = type;
+  fl.Q.value = q;
+  fl.frequency.setValueAtTime(f0, w);
+  fl.frequency.exponentialRampToValueAtTime(f1, w + d);
+  s.connect(fl).connect(g).connect(dst);
+  if (swell) {
+    g.gain.setValueAtTime(0.0001, w);
+    g.gain.exponentialRampToValueAtTime(v, w + d * 0.65);
+    g.gain.exponentialRampToValueAtTime(0.0001, w + d);
+  } else ivaEnv(g, w, 0.004, v, d);
+  s.start(w, Math.random() * 0.5);
+  s.stop(w + d + 0.05);
+}
+function ivaPad(ns, w, d, v, cut) {
+  const fl = AC.createBiquadFilter(),
+    g = AC.createGain();
+  fl.type = 'lowpass';
+  fl.frequency.value = cut;
+  fl.connect(g).connect(IVA.mb);
+  g.gain.setValueAtTime(0, w);
+  g.gain.linearRampToValueAtTime(v, w + 0.35);
+  g.gain.setValueAtTime(v, w + Math.max(0.4, d - 0.45));
+  g.gain.linearRampToValueAtTime(0, w + d);
+  ns.forEach((n) =>
+    [-7, 7].forEach((dt) => {
+      const o = AC.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = mtof(n);
+      o.detune.value = dt;
+      o.connect(fl);
+      o.start(w);
+      o.stop(w + d + 0.05);
+    }),
+  );
+}
+const ivaPluck = (n, w, v) => {
+  ivaOsc('triangle', mtof(n), w, 0.4, v, IVA.mb, 0.004, 0, 2600);
+  ivaOsc('square', mtof(n), w, 0.12, v * 0.25, IVA.mb, 0.004, 0, 1800);
+};
+const ivaBass = (n, w, d, v) => {
+  ivaOsc('sine', mtof(n), w, d, v, IVA.mb, 0.01);
+  ivaOsc('triangle', mtof(n), w, d * 0.7, v * 0.4, IVA.mb, 0.01, 0, 500);
+};
+const ivaBell = (n, w, v, dst = IVA.mb) => {
+  const f = mtof(n);
+  ivaOsc('sine', f, w, 1.3, v, dst, 0.003);
+  ivaOsc('sine', f * 2.01, w, 0.5, v * 0.35, dst, 0.003);
+  ivaOsc('sine', f * 3.02, w, 0.25, v * 0.15, dst, 0.003);
+};
+const ivaKick = (w, v) => ivaOsc('sine', 150, w, 0.32, v, IVA.mb, 0.003, 42);
+const ivaSnare = (w, v) => {
+  ivaNz(w, 0.16, 'bandpass', 1900, 1500, v, 0.8, false, IVA.mb);
+  ivaOsc('triangle', 190, w, 0.08, v * 0.5, IVA.mb, 0.002);
+};
+const ivaHat = (w, v) => ivaNz(w, 0.045, 'highpass', 7500, 7500, v, 0.7, false, IVA.mb);
+/* ---- efek suara ---- */
+const ivaStep = (w, v = 0.07) => {
+  ivaNz(w, 0.08, 'lowpass', 500, 180, v, 1);
+  ivaOsc('sine', 95, w, 0.07, v * 0.6, IVA.fb, 0.003, 60);
+};
+const ivaWhoosh = (w, d = 0.5, v = 0.16, up = true) => ivaNz(w, d, 'bandpass', up ? 350 : 3200, up ? 3200 : 350, v, 1.4, true);
+const ivaKey = (w, v = 0.05) => ivaNz(w, 0.025, 'highpass', 2600, 2600, v, 0.9);
+const ivaPop = (w, f = 600, v = 0.12) => ivaOsc('sine', f, w, 0.13, v, IVA.fb, 0.003, f * 2.2);
+const ivaChime = (w, ns, v = 0.09, gap = 0.08) => ns.forEach((n, j) => ivaBell(n, w + j * gap, v, IVA.fb));
+const ivaSad = (w) => {
+  ivaOsc('triangle', mtof(69), w, 0.28, 0.11, IVA.fb, 0.01, mtof(68), 1800);
+  ivaOsc('triangle', mtof(65), w + 0.3, 0.5, 0.11, IVA.fb, 0.01, mtof(63), 1500);
+};
+const ivaTick = (w, v = 0.04) => ivaOsc('sine', 2100, w, 0.025, v, IVA.fb, 0.002);
+const ivaRing = (w, d) => {
+  for (let t = 0, j = 0; t < d; t += 0.05, j++) if (t % 0.8 < 0.6) ivaOsc('square', j % 2 ? 1660 : 1320, w + t, 0.05, 0.03, IVA.fb, 0.003, 0, 3200);
+};
+const ivaNotif = (w) => {
+  ivaBell(83, w, 0.08, IVA.fb);
+  ivaBell(88, w + 0.11, 0.08, IVA.fb);
+};
+const ivaCrackle = (w, d, n) => {
+  for (let j = 0; j < n; j++) {
+    const t = ((j * 0.618) % 1) * d,
+      f = 1500 + ((j * 997) % 2600);
+    ivaNz(w + t, 0.02, 'bandpass', f, f, 0.05, 3);
+  }
+};
+const ivaImpact = (w) => {
+  ivaOsc('sine', 110, w, 1.3, 0.5, IVA.fb, 0.004, 34);
+  ivaNz(w, 1.1, 'lowpass', 900, 90, 0.22, 0.8);
+};
+const ivaRiser = (w, d) => {
+  ivaNz(w, d, 'bandpass', 400, 6500, 0.13, 1.2, true);
+  ivaOsc('sawtooth', 200, w, d, 0.025, IVA.mb, d * 0.8, 820, 1400);
+};
+const ivaBoing = (w) => ivaOsc('sine', 300, w, 0.18, 0.06, IVA.fb, 0.004, 640);
+/* ---- partitur: semua bunyi dalam detik jam intro ---- */
+function ivaBuild() {
+  const E = [],
+    at = (t, f) => E.push({ t, f }),
+    O = [];
+  let acc = 0;
+  IVSC.forEach((s) => {
+    O.push(acc);
+    acc += s.d;
+  });
+  const B = 0.3125; // seperdelapan ketukan, 96 bpm
+  // musik tiap adegan: akor, tebal pad, pola arpeggio, bass, drum, terang-gelap (cut)
+  const SC = [
+    { ch: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]], pad: 0.05, arp: 1, bass: 1, drum: 0, cut: 1600 }, // Raka: cerah
+    { ch: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [52, 56, 59]], pad: 0.06, bell: 1, bass: 1, drum: 0, cut: 900 }, // melamar: sendu
+    { ch: [[53, 57, 60], [55, 59, 62], [57, 60, 64], [60, 64, 67]], pad: 0.05, arp: 2, bass: 1, drum: 1, cut: 2000 }, // portofolio: naik
+    { ch: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]], pad: 0.045, arp: 1, bass: 2, drum: 2, cut: 2600 }, // belajar: semangat
+    { ch: [[53, 57, 60], [55, 59, 62], [60, 64, 67], [60, 64, 67]], pad: 0.06, arp: 1, bass: 2, drum: 2, cut: 3200 }, // dipanggil: menang
+    { ch: [[60, 64, 67, 72]], pad: 0.065, arp: 3, bass: 1, drum: 0, cut: 2400 }, // penutup
+  ];
+  SC.forEach((m, k) => {
+    const o = O[k],
+      d = IVSC[k].d,
+      cd = d / m.ch.length;
+    m.ch.forEach((c, j) => {
+      const t0 = o + j * cd,
+        last = k == SC.length - 1;
+      at(t0, (w) => ivaPad(c, w, last ? cd + 1.5 : cd + 0.35, m.pad, m.cut));
+      if (m.bass) {
+        const st = m.bass == 2 ? B : B * 4;
+        for (let b = 0; b < cd - 0.05; b += st) at(t0 + b, (w) => ivaBass(c[0] - 12, w, st * 0.9, 0.15));
+      }
+      for (let b = 0, n = 0; b < cd - 0.05; n++) {
+        const t = t0 + b,
+          nn = n;
+        if (m.arp == 1) at(t, (w) => ivaPluck(c[nn % c.length] + 12, w, 0.06));
+        if (m.arp == 2) at(t, (w) => ivaPluck(c[nn % 3] + 12 + (Math.floor(nn / 3) % 2) * 12, w, 0.03 + 0.04 * ((t - o) / d)));
+        if (m.arp == 3 && t - o < 3.2) at(t, (w) => ivaBell(c[nn % c.length] + 24, w, 0.04 * (1 - (t - o) / 3.4)));
+        if (m.bell && nn % 2 == 0) at(t, (w) => ivaBell(c[(nn / 2) % 3] + 12, w, 0.045));
+        if (m.drum) {
+          if (nn % 2 == 0) at(t, (w) => ivaKick(w, m.drum == 2 ? 0.38 : 0.22));
+          if (m.drum == 2 && nn % 4 == 2) at(t, (w) => ivaSnare(w, 0.12));
+          if (m.drum == 2 || (t - o) > 2) at(t, (w) => ivaHat(w, m.drum == 2 ? 0.035 : 0.022));
+        }
+        b += m.arp == 2 || m.arp == 3 ? B / 2 : B;
+      }
+    });
+  });
+  // perpindahan adegan
+  for (let k = 1; k < O.length; k++) at(O[k] - 0.32, (w) => ivaWhoosh(w, 0.55, 0.14));
+  ivaRiserAt(at, O[3] - 1.8, 1.8);
+  ivaRiserAt(at, O[5] - 1.4, 1.4);
+  // adegan 1: Raka berjalan, lempar topi toga
+  for (let i = 0; i < 10; i++) at(O[0] + 0.15 + i * 0.35, (w) => ivaStep(w, 0.05));
+  at(O[0] + 3.6, (w) => ivaWhoosh(w, 0.3, 0.08));
+  at(O[0] + 4.2, (w) => ivaWhoosh(w, 0.6, 0.14));
+  at(O[0] + 4.3, (w) => ivaPop(w, 700, 0.1));
+  at(O[0] + 4.35, (w) => ivaCrackle(w, 1.6, 22));
+  at(O[0] + 4.4, (w) => ivaChime(w, [72, 76, 79, 84]));
+  // adegan 2: kirim lamaran, nggak dibalas
+  at(O[1] + 0.2, (w) => ivaPop(w, 520, 0.08));
+  for (let t = 0.1, j = 0; t < 3.9; t += 0.11, j++) if ((j * 7) % 5 != 0) at(O[1] + t, (w) => ivaKey(w, 0.035 + (j % 3) * 0.01));
+  [0, 1, 2].forEach((j) => at(O[1] + 0.55 + j * 1.2, (w) => ivaWhoosh(w, 0.9, 0.12)));
+  for (let t = 4.4; t < 7.4; t += 0.125) at(O[1] + t, (w) => ivaTick(w, 0.03));
+  at(O[1] + 4.6, ivaSad);
+  at(O[1] + 5.0, (w) => ivaPop(w, 1200, 0.04));
+  at(O[1] + 5.6, (w) => ivaPop(w, 480, 0.1));
+  // adegan 3: dapat ide, menyusun portofolio di Canva
+  at(O[2] + 0.5, (w) => ivaChime(w, [91], 0.12));
+  at(O[2] + 1.5, (w) => ivaWhoosh(w, 0.6, 0.14));
+  [2.6, 3.2, 3.6, 4.2, 4.6, 5.0, 5.6].forEach((t, j) =>
+    at(O[2] + t, (w) => {
+      ivaKey(w, 0.06);
+      ivaPop(w + 0.02, 500 * Math.pow(1.122, j), 0.09);
+    }),
+  );
+  at(O[2] + 6.6, (w) => ivaChime(w, [79, 84, 88], 0.1));
+  // adegan 4: perjalanan belajar, centang tiap tahap
+  [0.9, 2.2, 4, 5.8, 7.3].forEach((t, j) =>
+    at(O[3] + t, (w) => {
+      ivaPop(w, 650, 0.08);
+      ivaBell([72, 74, 76, 79, 84][j] + 12, w + 0.03, 0.08, IVA.fb);
+    }),
+  );
+  for (let t = 0.6; t < 7.2; t += 0.35) at(O[3] + t, (w) => ivaStep(w, 0.025));
+  // adegan 5: dipanggil interview
+  at(O[4] + 0.3, (w) => ivaRing(w, 1.44));
+  at(O[4] + 1.1, ivaNotif);
+  at(O[4] + 2.4, (w) => ivaWhoosh(w, 0.4, 0.12));
+  at(O[4] + 2.5, (w) => {
+    ivaCrackle(w, 1.9, 34);
+    ivaChime(w, [72, 76, 79, 84, 88], 0.09, 0.07);
+  });
+  [2.6, 3.2, 3.8].forEach((t) => at(O[4] + t, ivaBoing));
+  // adegan 6: penutup
+  at(O[5] + 0.15, ivaImpact);
+  at(O[5] + 0.2, (w) => ivaChime(w, [84, 91], 0.1, 0.05));
+  at(O[5] + 0.5, (w) => ivaWhoosh(w, 0.5, 0.1));
+  at(O[5] + 0.8, (w) => ivaBell(96, w, 0.05, IVA.fb));
+  return E.sort((a, b) => a.t - b.t);
+}
+function ivaRiserAt(at, t, d) {
+  at(t, (w) => ivaRiser(w, d));
+}
+// dijalankan tiap detak jam intro: jadwalkan bunyi 0,4 detik ke depan
+function ivaRun() {
+  if (!IV || IV.paused || S.ivm) return;
+  const ac = muCtx();
+  if (ac.state != 'running') return;
+  if (!IVA.seg) ivaSeg();
+  const ev = IVA.ev || (IVA.ev = ivaBuild()),
+    until = IV.t + 0.4,
+    now = ac.currentTime;
+  for (const e of ev)
+    if (e.t >= IVA.at && e.t < until)
+      try {
+        e.f(now + 0.03 + Math.max(0, e.t - IV.t));
+      } catch (x) {}
+  IVA.at = until;
+}
+/* ---- narasi ---- */
+function ivaVoice() {
+  if (!window.speechSynthesis) return null;
+  const vs = speechSynthesis.getVoices().filter((v) => /^(id|in)[-_]/i.test(v.lang) || /indones/i.test(v.name));
+  const sc = (v) => (/natural|online|neural/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/gadis|damayanti|female|wanita/i.test(v.name) ? 1 : 0);
+  return vs.sort((a, b) => sc(b) - sc(a))[0] || null;
+}
+if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => {}); // memancing daftar suara dimuat lebih awal
+function ivaDuck(on) {
+  IVA.spk = on;
+  if (IVA.mb) IVA.mb.gain.setTargetAtTime(on ? 0.4 : 1, AC.currentTime, 0.15);
+}
+// kalimat berikutnya antre (tidak memotong yang sedang dibacakan); jeda, lompat, dan bisu menghentikannya lewat ivaStop()
+function ivaSay(tx) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  const tok = IVA.tok;
+  if (!IV || IV.paused || S.ivm) return;
+  const v = ivaVoice();
+  if (!v) {
+    if (!IVA.nov && speechSynthesis.getVoices().length) {
+      IVA.nov = 1;
+      toast('Perangkat ini belum punya suara bahasa Indonesia, jadi narasi tampil sebagai teks saja.', 'info');
+    }
+    return;
+  }
+  // jeda sedikit: beberapa browser membuang ucapan yang langsung menyusul cancel()
+  setTimeout(() => {
+    if (tok != IVA.tok || !IV || IV.paused || S.ivm) return;
+    const u = new SpeechSynthesisUtterance(tx.replace(/FolioKit/g, 'Folio Kit').replace(/\bCV\b/g, 'C V'));
+    u.voice = v;
+    u.lang = v.lang;
+    u.rate = 1.03;
+    u.pitch = 1.05;
+    u.onstart = () => tok == IVA.tok && ivaDuck(1);
+    u.onend = u.onerror = () => tok == IVA.tok && ivaDuck(0);
+    speechSynthesis.speak(u);
+  }, 80);
+}
+function ivMute() {
+  S.ivm = S.ivm ? 0 : 1;
+  save();
+  const b = document.getElementById('ivsn');
+  if (b) {
+    b.innerHTML = I(S.ivm ? 'mute' : 'vol');
+    b.setAttribute('aria-label', S.ivm ? 'Nyalakan suara' : 'Bisukan suara');
+  }
+  if (S.ivm) ivaStop();
+  else if (IV) {
+    IVA.at = IV.t;
+    const tx = document.getElementById('ivtx');
+    if (tx && !IV.paused) ivaSay(tx.textContent);
   }
 }
 
@@ -6262,281 +6623,794 @@ Object.keys(AKM).forEach((r) => {
   };
 });
 
-/* ===== Studio Portofolio: bikin portofolio sendiri, terpisah dari alur belajar ===== */
-/* Bisa dibuka kapan saja (tidak dikunci). Data di S.st, foto dikecilkan dulu supaya muat di penyimpanan browser.
-   Hasil bisa disimpan sebagai PDF lewat jendela cetak browser. Jalan tanpa internet dan tanpa AI. */
-const STPL = [
-  ['Minimalis', 'Bersih dan lega, fokus ke karya.'],
-  ['Kreatif', 'Warna berani dan bentuk dinamis.'],
-  ['Profesional', 'Formal, rapi, gampang dipindai.'],
+/* ===== Studio Portofolio: editor bebas ala Canva, terpisah dari alur belajar ===== */
+/* Bisa dibuka kapan saja (tidak dikunci, tidak masuk progres). Halaman A4 lanskap 1123x794 satuan kanvas.
+   Data di S.cv = { tp: gaya template, cur: halaman aktif, up: [gambar unggahan {s,w,h}], pg: [{ bg, el: [elemen] }] }.
+   Elemen: { id, t: 'tx' | 'sh' | 'img' | 'ln', x, y, w, h, r (putar), o (transparansi), lk (kunci), ... }
+     tx : tx (isi), fs, ff (indeks CVF), fw (tebal), it (miring), al (rata), c (warna), lh, ls (jarak huruf), up (kapital), ph (teks contoh)
+     sh : sh (bentuk), fill, bd (warna garis tepi), bw (tebal garis tepi), rad
+     img: src, fit ('cover' | 'contain'), rad
+     ln : c, bw
+   Kelas di dalam halaman diawali "cvp" supaya tema gelap tidak mengubahnya (hasil cetak tetap sama).
+   Data Studio lama (S.st) dipakai untuk mengisi template pertama kali. Simpan PDF lewat jendela cetak browser. */
+const CVW = 1123,
+  CVH = 794;
+const CVF = [
+  ['Poppins', 'Poppins, sans-serif'],
+  ['Inter', 'Inter, sans-serif'],
+  ['Serif', "Georgia, 'Times New Roman', serif"],
+  ['Mono', "'Courier New', monospace"],
+  ['Tulisan tangan', "'Segoe Script', 'Bradley Hand', 'Brush Script MT', cursive"],
 ];
-const STCOL = ['#1e4fb0', '#0f766e', '#7c3aed', '#be123c', '#c2410c', '#111827'];
-const STFONT = [
-  ['Modern', 'Poppins, sans-serif', 'Inter, sans-serif'],
-  ['Klasik', 'Georgia, serif', 'Inter, sans-serif'],
-  ['Tegas', 'Poppins, sans-serif', 'Poppins, sans-serif'],
+const CVCOL = ['#0f172a', '#334155', '#64748b', '#ffffff', '#1e4fb0', '#2d6fd6', '#0ea5e9', '#0f766e', '#16a34a', '#f59e0b', '#ea580c', '#be123c', '#db2777', '#7c3aed', '#dbeafe', '#fef3c7', '#fce7f3', '#dcfce7', '#ede9fe', '#f1f5f9'];
+const CVBG = [
+  '#ffffff', '#f8fafc', '#f1f5f9', '#eff6ff', '#fefce8', '#fdf2f8', '#f0fdf4', '#f5f3ff', '#0f172a', '#0f2b66', '#1e4fb0', '#7c3aed',
+  'linear-gradient(135deg,#eff6ff,#ede9fe)', 'linear-gradient(135deg,#fdf2f8,#fef3c7)', 'linear-gradient(135deg,#ecfeff,#f0fdf4)', 'linear-gradient(160deg,#1e4fb0,#7c3aed)',
+  'linear-gradient(160deg,#0f172a,#1e3a8a)', 'linear-gradient(135deg,#fde68a,#f472b6)',
 ];
-const STSEC = [
-  ['riwayat', 'Pendidikan & pengalaman'],
-  ['skill', 'Skill'],
+// bentuk: clip-path untuk bentuk selain kotak dan lingkaran
+const CVSH = {
+  rect: ['Kotak', ''],
+  round: ['Kotak bulat', ''],
+  ell: ['Lingkaran', ''],
+  tri: ['Segitiga', 'polygon(50% 0,100% 100%,0 100%)'],
+  star: ['Bintang', 'polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)'],
+  hex: ['Segi enam', 'polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)'],
+  arrow: ['Panah', 'polygon(0 30%,62% 30%,62% 8%,100% 50%,62% 92%,62% 70%,0 70%)'],
+  blob: ['Daun', ''],
+};
+// gaya template: warna dan huruf
+const CVTP = [
+  { n: 'Minimalis', d: 'Bersih dan lega', bg: '#ffffff', ink: '#0f172a', mute: '#475569', ac: '#2d6fd6', ac2: '#dbeafe', fh: 0, fb: 1 },
+  { n: 'Kreatif', d: 'Warna berani, bentuk dinamis', bg: 'linear-gradient(135deg,#f5f3ff,#fdf2f8)', ink: '#1e1b4b', mute: '#4c1d95', ac: '#7c3aed', ac2: '#f59e0b', fh: 0, fb: 1 },
+  { n: 'Profesional', d: 'Formal dan rapi', bg: '#ffffff', ink: '#0f2b66', mute: '#475569', ac: '#0f2b66', ac2: '#e2e8f0', fh: 2, fb: 1 },
+];
+const CVPG = [
+  ['sampul', 'Sampul'],
+  ['tentang', 'Tentang aku'],
   ['karya', 'Karya'],
   ['kontak', 'Kontak'],
+  ['kosong', 'Kosong'],
 ];
-const STTAB = [
-  ['profil', 'Profil', 'home'],
-  ['riwayat', 'Riwayat', 'book'],
-  ['skill', 'Skill', 'star'],
-  ['karya', 'Karya', 'grid'],
-  ['kontak', 'Kontak', 'chat'],
-  ['tampilan', 'Tampilan', 'spark'],
-  ['cek', 'Cek & simpan', 'chk'],
+const CVTAB = [
+  ['tpl', 'Template', 'grid'],
+  ['el', 'Elemen', 'spark'],
+  ['tx', 'Teks', 'doc'],
+  ['up', 'Unggah', 'dl'],
+  ['bg', 'Latar', 'pal'],
+  ['ly', 'Lapisan', 'lines'],
+  ['ck', 'Cek', 'chk'],
 ];
-const STPRE = [
-  ['linear-gradient(160deg,#1e4fb0,#7c3aed)', 'Poster'],
-  ['linear-gradient(160deg,#fde68a,#f59e0b)', 'Logo'],
-  ['linear-gradient(160deg,#a5f3fc,#38bdf8)', 'Media sosial'],
-  ['linear-gradient(160deg,#bbf7d0,#16a34a)', 'Kemasan'],
-  ['linear-gradient(160deg,#fecdd3,#e11d48)', 'Ilustrasi'],
-  ['linear-gradient(160deg,#e9d5ff,#7c3aed)', 'Presentasi'],
-];
-const STBIO = [
-  'Fresh graduate yang suka bikin desain sederhana tapi jelas pesannya.',
-  'Terbiasa bikin konten media sosial untuk organisasi kampus, dari ide sampai unggah.',
-  'Suka merapikan informasi jadi visual yang gampang dipahami orang awam.',
-];
-const STSKILL = ['Canva', 'Adobe Illustrator', 'Tipografi', 'Layout', 'Copywriting', 'Fotografi', 'Microsoft Office', 'Komunikasi', 'Kerja tim', 'Manajemen waktu'];
-const stD = () => {
-  if (!S.st)
-    S.st = {
-      tab: 'profil',
-      pg: 0,
-      nm: S.name || '',
-      pos: '',
-      bio: '',
-      foto: '',
-      edu: [{ t: '', s: '', y: '' }],
-      exp: [],
-      skill: [],
-      karya: [],
-      kontak: { em: '', hp: '', li: '', web: '' },
-      tpl: 0,
-      c: 0,
-      f: 0,
-      sec: ['riwayat', 'skill', 'karya', 'kontak'],
-    };
-  return S.st;
-};
-const stW = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
-/* ---------- daftar cek ---------- */
-function stChecks(d) {
-  const k = d.karya;
-  return [
-    [d.nm.trim().length >= 2, 'Nama udah diisi', 'profil'],
-    [d.pos.trim().length >= 3, 'Posisi yang dilamar udah jelas', 'profil'],
-    [stW(d.bio) >= 5 && stW(d.bio) <= 30, 'Kalimat tentang diri pendek dan jelas (5 sampai 30 kata)', 'profil'],
-    [!!d.foto, 'Ada foto profil yang rapi', 'profil'],
-    [d.edu.some((x) => x.t.trim()) || d.exp.some((x) => x.t.trim()), 'Ada minimal satu riwayat pendidikan atau pengalaman', 'riwayat'],
-    [d.skill.length >= 3, 'Ada minimal 3 skill', 'skill'],
-    [k.length >= 3 && k.length <= 6, 'Jumlah karya 3 sampai 6', 'karya'],
-    [k.length > 0 && k.every((x) => x.t.trim() && x.p.trim()), 'Tiap karya ada judul dan peranmu', 'karya'],
-    [!!(d.kontak.em.trim() || d.kontak.hp.trim()), 'Ada kontak yang bisa dihubungi', 'kontak'],
-    [d.sec.includes('karya') && d.sec.includes('kontak'), 'Halaman Karya dan Kontak dipakai', 'tampilan'],
-  ];
+// status editor yang tidak perlu disimpan
+const CV = { sel: null, edit: null, z: 0, tab: 'tpl', pan: null, hist: [], fut: [], clip: null, bt: 0, btT: 0, drag: null, ro: null };
+let cvN = 0;
+const cvId = () => 'e' + Date.now().toString(36) + (cvN++).toString(36);
+const cvClone = (o) => JSON.parse(JSON.stringify(o));
+/* ---------- data awal dari Studio lama ---------- */
+function cvData() {
+  const d = S.st || {};
+  const k = d.kontak || {};
+  const li = (a) => (a || []).filter((x) => x && x.t && x.t.trim());
+  return {
+    nm: (d.nm || S.name || '').trim(),
+    pos: (d.pos || '').trim(),
+    bio: (d.bio || '').trim(),
+    foto: d.foto || '',
+    edu: li(d.edu),
+    exp: li(d.exp),
+    skill: (d.skill || []).slice(0, 8),
+    karya: (d.karya || []).slice(0, 6),
+    kontak: [['Email', k.em], ['WhatsApp', k.hp], ['LinkedIn', k.li], ['Web', k.web]].filter((r) => r[1] && r[1].trim()),
+  };
 }
-/* ---------- halaman-halaman portofolio ---------- */
-function stPages(d) {
-  const P = [['sampul', 'Sampul']];
-  d.sec.forEach((s) => P.push([s, STSEC.find((x) => x[0] == s)[1]]));
-  return P;
+// pembuat elemen
+const cvT = (x, y, w, tx, fs, o = {}) => Object.assign({ id: cvId(), t: 'tx', x, y, w, h: Math.round(fs * 1.3), r: 0, o: 1, tx, fs, ff: 1, fw: 400, it: 0, al: 'left', c: '#0f172a', lh: 1.3, ls: 0, up: 0 }, o);
+const cvS = (x, y, w, h, fill, o = {}) => Object.assign({ id: cvId(), t: 'sh', x, y, w, h, r: 0, o: 1, sh: 'rect', fill, bd: '#0f172a', bw: 0, rad: 0 }, o);
+const cvI = (x, y, w, h, src, o = {}) => Object.assign({ id: cvId(), t: 'img', x, y, w, h, r: 0, o: 1, src: src || '', fit: 'cover', rad: 0 }, o);
+const cvL = (x, y, w, c, bw = 4) => ({ id: cvId(), t: 'ln', x, y, w, h: bw, r: 0, o: 1, c, bw });
+// perkiraan tinggi teks sebelum digambar (dipakai untuk menyusun template)
+function cvEst(e) {
+  const cw = e.fs * (e.fw >= 600 ? 0.63 : 0.54) * (e.up ? 1.2 : 1) + (e.ls || 0);
+  let n = 0;
+  String(e.tx)
+    .split('\n')
+    .forEach((l) => {
+      let ln = 1,
+        cur = 0;
+      l.split(' ').forEach((w) => {
+        const ww = (w.length + 1) * cw;
+        if (cur > 0 && cur + ww > e.w + cw) {
+          ln++;
+          cur = ww;
+        } else cur += ww;
+      });
+      n += ln;
+    });
+  return Math.ceil(n * e.fs * e.lh);
 }
-function stFoto(d, cls) {
-  return d.foto ? `<span class="${cls}" style="background-image:url('${d.foto}')"></span>` : `<span class="${cls} sil"></span>`;
-}
-function stPage(d, key) {
-  const nm = esc(d.nm.trim() || 'Nama Kamu'),
-    pos = esc(d.pos.trim() || 'Posisi yang dilamar'),
-    bio = esc(d.bio.trim() || 'Tulis satu kalimat tentang dirimu di bagian Profil.');
-  const head = (t) => `<div class="sth"><span class="stk">${t}</span></div>`;
-  const li = (a) =>
-    a.filter((x) => x.t.trim()).map((x) => `<li><b>${esc(x.t)}</b>${x.s.trim() ? `<span>${esc(x.s)}</span>` : ''}${x.y.trim() ? `<em>${esc(x.y)}</em>` : ''}</li>`).join('') ||
-    '<li class="ste">Belum diisi</li>';
-  let in_ = '';
-  if (key == 'sampul')
-    in_ = `<div class="stcov">${stFoto(d, 'stph')}<div><span class="stk">Portofolio</span><h1>${nm}</h1><p class="stpos">${pos}</p><p class="stbio">${bio}</p></div></div>`;
-  if (key == 'riwayat')
-    in_ = `${head('Pendidikan &amp; pengalaman')}<div class="st2c"><div><h3>Pendidikan</h3><ul class="stl">${li(d.edu)}</ul></div><div><h3>Pengalaman</h3><ul class="stl">${li(d.exp)}</ul></div></div>`;
-  if (key == 'skill')
-    in_ = `${head('Skill')}<div class="stsk">${d.skill.map((x) => `<span>${esc(x)}</span>`).join('') || '<p class="ste">Tambahkan skill di bagian Skill.</p>'}</div>`;
-  if (key == 'karya')
-    in_ = `${head('Karya')}<div class="stkr n${Math.min(Math.max(d.karya.length, 1), 6)}">${
-      d.karya
-        .map(
-          (k) =>
-            `<figure><span class="stim" style="${k.img ? `background-image:url('${k.img}')` : `background:${STPRE[k.pre || 0][0]}`}">${k.img ? '' : '<i></i>'}</span><figcaption><b>${esc(k.t || 'Judul karya')}</b><small>${esc(k.p || 'Peranmu')}</small>${k.d.trim() ? `<span>${esc(k.d)}</span>` : ''}</figcaption></figure>`,
-        )
-        .join('') || '<p class="ste">Tambahkan 3 sampai 6 karya di bagian Karya.</p>'
-    }</div>`;
+// satu halaman jadi dari template
+function cvMake(key, tp) {
+  const T = CVTP[tp],
+    D = cvData(),
+    H = { ff: T.fh, fw: 700, c: T.ink, lh: 1.15 },
+    B = { ff: T.fb, c: T.mute, lh: 1.5 };
+  const ph = (v, alt) => (v ? {} : { ph: 1 });
+  const nm = D.nm || 'Nama Kamu',
+    pos = D.pos || 'Posisi yang kamu lamar',
+    bio = D.bio || 'Tulis satu atau dua kalimat tentang dirimu: apa yang kamu suka kerjakan dan hasil apa yang bisa kamu bawa.';
+  const el = [];
+  let bg = T.bg;
+  const lab = (x, t, c = T.ac) => cvT(x, 0, 420, t, 18, { ff: T.fb, fw: 600, c, ls: 4, up: 1 });
+  const label = (x, y, t, c) => {
+    const e = lab(x, t, c);
+    e.y = y;
+    el.push(e);
+  };
+  // susun dari atas ke bawah (tinggi teks diperkirakan dari panjang tulisannya), lalu taruh di tengah garis cy
+  const stack = (items, cy) => {
+    const hs = items.map(([e]) => (e.t == 'tx' ? cvEst(e) : e.h)),
+      tot = items.reduce((t, it, j) => t + hs[j] + (j < items.length - 1 ? it[1] : 0), 0);
+    let y = cy - tot / 2;
+    items.forEach(([e, g], j) => {
+      e.y = Math.round(y);
+      if (e.t == 'tx') e.h = hs[j];
+      y += hs[j] + g;
+      el.push(e);
+    });
+  };
+  if (key == 'sampul') {
+    if (tp == 0) {
+      el.push(cvS(0, 0, 20, CVH, T.ac));
+      el.push(cvS(700, 232, 330, 330, T.ac2, { sh: 'ell' }));
+      el.push(cvI(720, 252, 290, 290, D.foto, { rad: 999 }));
+      stack(
+        [
+          [lab(110, 'Portofolio'), 14],
+          [cvT(110, 0, 540, nm, 64, Object.assign({}, H, ph(D.nm))), 18],
+          [cvT(110, 0, 540, pos, 28, Object.assign({ ff: T.fb, fw: 600, c: T.ac }, ph(D.pos))), 24],
+          [cvL(110, 0, 90, T.ac, 6), 24],
+          [cvT(110, 0, 520, bio, 21, Object.assign({}, B, ph(D.bio))), 0],
+        ],
+        CVH / 2,
+      );
+    } else if (tp == 1) {
+      el.push(cvS(690, -150, 560, 560, T.ac, { sh: 'ell', o: 0.95 }));
+      el.push(cvS(-90, 560, 300, 300, T.ac2, { sh: 'ell', o: 0.9 }));
+      el.push(cvS(612, 560, 90, 90, '#f472b6', { sh: 'star', r: 12 }));
+      el.push(cvI(730, 190, 300, 400, D.foto, { rad: 40, r: 4 }));
+      const pw = Math.round(Math.min(520, Math.max(220, pos.length * 12.5 + 64))),
+        pill = cvS(90, 0, pw, 54, T.ink, { sh: 'round', rad: 999 });
+      stack(
+        [
+          [lab(90, 'Portofolio kreatif'), 14],
+          [cvT(90, 0, 590, nm, 76, Object.assign({}, H, ph(D.nm))), 26],
+          [pill, 30],
+          [cvT(90, 0, 520, bio, 21, Object.assign({}, B, ph(D.bio))), 0],
+        ],
+        CVH / 2,
+      );
+      el.push(cvT(90, pill.y + 13, pw, pos, 22, Object.assign({ ff: T.fb, fw: 600, c: '#ffffff', al: 'center', lh: 1.25 }, ph(D.pos))));
+    } else {
+      el.push(cvS(0, 0, 400, CVH, T.ac));
+      stack(
+        [
+          [cvI(90, 0, 220, 220, D.foto, { rad: 999 }), 36],
+          [cvT(50, 0, 300, nm, 38, Object.assign({}, H, { c: '#ffffff', al: 'center' }, ph(D.nm))), 20],
+          [cvL(160, 0, 80, '#93c5fd', 4), 20],
+          [cvT(50, 0, 300, pos, 20, Object.assign({ ff: T.fb, c: '#cbd5e1', al: 'center' }, ph(D.pos))), 0],
+        ],
+        CVH / 2,
+      );
+      stack(
+        [
+          [lab(480, 'Portofolio', '#64748b'), 14],
+          [cvT(480, 0, 560, 'Karya dan pengalaman ' + (D.nm ? D.nm.split(' ')[0] : 'saya'), 46, Object.assign({}, H)), 28],
+          [cvT(480, 0, 540, bio, 21, Object.assign({}, B, ph(D.bio))), 0],
+        ],
+        CVH / 2,
+      );
+    }
+  }
+  if (key == 'tentang') {
+    const lst = (a, emp) => (a.length ? a.map((x) => [x.t, [x.s, x.y].filter((v) => v && v.trim()).join(' · ')].filter(Boolean).join('\n')).join('\n\n') : emp);
+    const edu = lst(D.edu, 'Nama kampus\nJurusan · tahun lulus'),
+      exp = lst(D.exp, 'Peran atau kegiatan\nTempat · tahun');
+    const sk = D.skill.length ? D.skill : ['Canva', 'Layout', 'Tipografi', 'Komunikasi'];
+    const x0 = tp == 2 ? 120 : 90;
+    if (tp == 2) el.push(cvS(0, 0, 40, CVH, T.ac));
+    if (tp == 1) el.push(cvS(930, -170, 330, 330, T.ac2, { sh: 'ell', o: 0.85 }));
+    label(x0, 70, 'Tentang aku');
+    el.push(cvT(x0, 104, 940, 'Pendidikan, pengalaman, dan skill', 42, H));
+    el.push(cvS(x0, 200, 440, 330, tp == 1 ? '#ffffff' : '#f8fafc', { sh: 'round', rad: 22, o: tp == 1 ? 0.85 : 1 }));
+    el.push(cvT(x0 + 30, 226, 380, 'Pendidikan', 24, Object.assign({}, H, { c: T.ac })));
+    el.push(cvT(x0 + 30, 270, 380, edu, 18, Object.assign({}, B, { c: T.ink }, ph(D.edu.length))));
+    el.push(cvS(x0 + 470, 200, 440, 330, tp == 1 ? '#ffffff' : '#f8fafc', { sh: 'round', rad: 22, o: tp == 1 ? 0.85 : 1 }));
+    el.push(cvT(x0 + 500, 226, 380, 'Pengalaman', 24, Object.assign({}, H, { c: T.ac })));
+    el.push(cvT(x0 + 500, 270, 380, exp, 18, Object.assign({}, B, { c: T.ink }, ph(D.exp.length))));
+    el.push(cvT(x0, 570, 300, 'Skill', 24, Object.assign({}, H, { c: T.ac })));
+    let sx = x0,
+      sy = 620;
+    sk.forEach((s) => {
+      const w = Math.round(s.length * 10.5 + 48);
+      if (sx + w > CVW - 80) {
+        sx = x0;
+        sy += 62;
+      }
+      el.push(cvS(sx, sy, w, 46, T.ac2, { sh: 'round', rad: 999 }));
+      el.push(cvT(sx, sy + 11, w, s, 18, Object.assign({ ff: T.fb, fw: 600, c: tp == 1 ? '#1e1b4b' : T.ac, al: 'center' }, ph(D.skill.length))));
+      sx += w + 14;
+    });
+  }
+  if (key == 'karya') {
+    const K = D.karya.length ? D.karya : [{}, {}, {}];
+    const n = K.length,
+      cols = n <= 3 ? n : 3,
+      rows = Math.ceil(n / cols),
+      gx = 30,
+      top = 200,
+      bw = Math.floor((CVW - 180 - gx * (cols - 1)) / cols),
+      bh = rows == 1 ? 330 : 190;
+    label(90, 70, 'Karya pilihan');
+    el.push(cvT(90, 104, 940, 'Hasil kerja terbaikku', 42, H));
+    if (tp == 1) el.push(cvS(950, 40, 110, 110, T.ac2, { sh: 'star', r: -10 }));
+    K.forEach((k, j) => {
+      const x = 90 + (j % cols) * (bw + gx),
+        y = top + Math.floor(j / cols) * (bh + 100);
+      el.push(cvI(x, y, bw, bh, k.img || '', { rad: tp == 2 ? 6 : 18 }));
+      el.push(cvT(x, y + bh + 14, bw, k.t || 'Judul karya', 20, Object.assign({}, H, { lh: 1.25 }, ph(k.t))));
+      el.push(cvT(x, y + bh + 44, bw, k.p || 'Peranmu dan hasilnya', 16, Object.assign({}, B, ph(k.p))));
+    });
+  }
   if (key == 'kontak') {
-    const K = d.kontak,
-      rows = [
-        ['Email', K.em],
-        ['WhatsApp', K.hp],
-        ['LinkedIn', K.li],
-        ['Web / Behance', K.web],
-      ].filter((r) => r[1].trim());
-    in_ = `<div class="stend"><span class="stk">Mari terhubung</span><h1>Terima kasih</h1><p class="stpos">${nm} · ${pos}</p><div class="stct">${rows.map((r) => `<p><b>${r[0]}</b>${esc(r[1])}</p>`).join('') || '<p class="ste">Isi kontakmu di bagian Kontak.</p>'}</div></div>`;
+    if (tp == 0) {
+      bg = T.ac;
+      label(110, 200, 'Mari terhubung', '#bfdbfe');
+      el.push(cvT(110, 240, 800, 'Terima kasih', 84, Object.assign({}, H, { c: '#ffffff' })));
+    } else if (tp == 1) {
+      el.push(cvS(-160, -160, 520, 520, T.ac, { sh: 'ell' }));
+      el.push(cvS(880, 520, 340, 340, T.ac2, { sh: 'ell' }));
+      label(420, 200, 'Mari terhubung', T.ac);
+      el.push(cvT(420, 240, 640, 'Terima kasih!', 84, H));
+    } else {
+      el.push(cvS(0, 0, CVW, 260, T.ac));
+      label(110, 110, 'Mari terhubung', '#93c5fd');
+      el.push(cvT(110, 146, 800, 'Terima kasih', 64, Object.assign({}, H, { c: '#ffffff' })));
+    }
+    const x0 = tp == 1 ? 420 : 110,
+      y0 = tp == 2 ? 330 : 380,
+      lc = tp == 0 ? '#bfdbfe' : '#64748b',
+      vc = tp == 0 ? '#ffffff' : T.ink;
+    const rows = D.kontak.length ? D.kontak : [['Email', 'namakamu@email.com'], ['WhatsApp', '08xx xxxx xxxx'], ['LinkedIn', 'linkedin.com/in/namakamu']];
+    rows.forEach((r, j) => {
+      el.push(cvT(x0, y0 + j * 80, 200, r[0], 16, { ff: T.fb, fw: 600, c: lc, ls: 2, up: 1 }));
+      el.push(cvT(x0, y0 + j * 80 + 24, 600, r[1], 26, Object.assign({ ff: T.fb, fw: 500, c: vc }, ph(D.kontak.length))));
+    });
   }
-  return `<div class="stpg t${d.tpl}" style="--c:${STCOL[d.c] || d.c};--fh:${STFONT[d.f][1]};--fb:${STFONT[d.f][2]}"><i class="std1"></i><i class="std2"></i><div class="stin">${in_}</div></div>`;
+  return { bg, el };
 }
-/* ---------- isian tiap tab ---------- */
-const stIn = (lab, key, val, ph, max = 60) =>
-  `<label class="stf">${lab}<input class="inp" maxlength="${max}" value="${esc(val)}" placeholder="${ph}" oninput="stSet('${key}',this.value)"></label>`;
-function stTabH(d) {
-  const t = d.tab;
-  if (t == 'profil')
-    return `<div class="stfoto">${stFoto(d, 'stfp')}<div><b>Foto profil</b><small>Pakai foto setengah badan, latar polos, wajah kelihatan jelas.</small><div class="row"><label class="btn g sm stup">${I('dl')} Pilih foto<input type="file" accept="image/*" onchange="stImg(this,'foto')"></label>${d.foto ? `<button class="link" onclick="stSet('foto','');go('studio')">Hapus</button>` : ''}</div></div></div>
-${stIn('Nama', 'nm', d.nm, 'Nama lengkap atau panggilan', 30)}${stIn('Posisi yang dilamar', 'pos', d.pos, 'Contoh: Desainer Grafis', 40)}
-<label class="stf">Satu kalimat tentang dirimu<textarea class="inp" rows="3" maxlength="220" placeholder="5 sampai 30 kata" oninput="stSet('bio',this.value)">${esc(d.bio)}</textarea></label>
-<p class="sth2">Bingung? Pakai contoh ini lalu ubah sesukamu:</p><div class="chips">${STBIO.map((b, j) => `<button class="chip" onclick="stSet('bio',STBIO[${j}]);go('studio')">${b.split(' ').slice(0, 4).join(' ')}…</button>`).join('')}</div>`;
-  if (t == 'riwayat') {
-    const L = (arr, key, lab, ph) =>
-      `<div class="stgrp"><div class="stgh"><b>${lab}</b><button class="btn g sm" onclick="stAdd('${key}')">+ Tambah</button></div>${arr
-        .map(
-          (x, j) =>
-            `<div class="stitem"><input class="inp" maxlength="60" value="${esc(x.t)}" placeholder="${ph[0]}" oninput="stRow('${key}',${j},'t',this.value)"><div class="st2i"><input class="inp" maxlength="60" value="${esc(x.s)}" placeholder="${ph[1]}" oninput="stRow('${key}',${j},'s',this.value)"><input class="inp" maxlength="20" value="${esc(x.y)}" placeholder="Tahun" oninput="stRow('${key}',${j},'y',this.value)"></div><button class="ib stdel" onclick="stDel('${key}',${j})" aria-label="Hapus">${I('x')}</button></div>`,
-        )
-        .join('') || '<p class="sth2">Belum ada. Klik Tambah.</p>'}</div>`;
-    return L(d.edu, 'edu', 'Pendidikan', ['Contoh: S1 Teknologi Pendidikan', 'Kampus atau sekolah']) + L(d.exp, 'exp', 'Pengalaman', ['Contoh: Desainer konten (magang)', 'Tempat atau organisasi']);
+const cvTplPages = (tp) => ['sampul', 'tentang', 'karya', 'kontak'].map((k) => cvMake(k, tp));
+const cvD = () => {
+  if (!S.cv || !S.cv.pg || !S.cv.pg.length) {
+    S.cv = { tp: 0, cur: 0, up: [], pg: cvTplPages(0) };
+    const f = S.st && S.st.foto;
+    if (f) S.cv.up.push({ s: f, w: 1, h: 1 });
+    (S.st && S.st.karya ? S.st.karya : []).forEach((k) => k.img && S.cv.up.push({ s: k.img, w: 4, h: 3 }));
   }
-  if (t == 'skill')
-    return `<div class="stskin"><input class="inp" id="stsk" maxlength="30" placeholder="Ketik skill lalu tekan Enter" onkeydown="if(event.key=='Enter'){event.preventDefault();stSkill(this.value)}"><button class="btn sm" onclick="stSkill(document.getElementById('stsk').value)">Tambah</button></div>
-<div class="stchips">${d.skill.map((x, j) => `<span class="chip on">${esc(x)}<button onclick="stSkDel(${j})" aria-label="Hapus ${esc(x)}">${I('x')}</button></span>`).join('') || '<p class="sth2">Belum ada skill.</p>'}</div>
-<p class="sth2">Saran skill (klik buat nambah):</p><div class="chips">${STSKILL.filter((x) => !d.skill.includes(x)).map((x) => `<button class="chip" onclick="stSkill('${x}')">+ ${x}</button>`).join('')}</div>`;
-  if (t == 'karya')
-    return `<div class="stgh"><b>Karya (${d.karya.length}/6)</b><button class="btn sm" ${d.karya.length >= 6 ? 'disabled' : ''} onclick="stKAdd()">+ Tambah karya</button></div>${d.karya
-      .map(
-        (k, j) =>
-          `<div class="stkitem"><label class="stkimg" style="${k.img ? `background-image:url('${k.img}')` : `background:${STPRE[k.pre || 0][0]}`}" title="Ganti gambar"><input type="file" accept="image/*" onchange="stImg(this,'karya',${j})"><span>${I('dl')} ${k.img ? 'Ganti' : 'Unggah'}</span></label><div class="stkf"><input class="inp" maxlength="50" value="${esc(k.t)}" placeholder="Judul karya" oninput="stKSet(${j},'t',this.value)"><input class="inp" maxlength="60" value="${esc(k.p)}" placeholder="Peranmu, misalnya: desain dari nol" oninput="stKSet(${j},'p',this.value)"><textarea class="inp" rows="2" maxlength="140" placeholder="Hasilnya (opsional), misalnya: dipakai buat acara 300 peserta" oninput="stKSet(${j},'d',this.value)">${esc(k.d)}</textarea></div><div class="stkbt"><button class="ib" ${j == 0 ? 'disabled' : ''} onclick="stKMove(${j},-1)" aria-label="Naikkan">${I('bk')}</button><button class="ib" ${j == d.karya.length - 1 ? 'disabled' : ''} onclick="stKMove(${j},1)" aria-label="Turunkan">${I('arr')}</button><button class="ib" onclick="stKDel(${j})" aria-label="Hapus karya">${I('x')}</button></div></div>`,
-      )
-      .join('') || '<p class="sth2">Belum ada karya. Klik Tambah karya, lalu unggah gambar karyamu sendiri. Kalau belum ada gambarnya, pakai warna contoh dulu.</p>'}<p class="sth2">Taruh karya paling kuat di urutan pertama.</p>`;
-  if (t == 'kontak') {
-    const K = d.kontak;
-    return `${stIn('Email', 'kontak.em', K.em, 'nama@email.com', 60)}${stIn('WhatsApp', 'kontak.hp', K.hp, '08xx xxxx xxxx', 20)}${stIn('LinkedIn', 'kontak.li', K.li, 'linkedin.com/in/namamu', 60)}${stIn('Web atau Behance (opsional)', 'kontak.web', K.web, 'behance.net/namamu', 60)}<p class="sth2">Pakai email yang kelihatan profesional, misalnya nama.lengkap@email.com.</p>`;
+  const d = S.cv;
+  if (d.cur >= d.pg.length) d.cur = 0;
+  return d;
+};
+const cvPage = () => cvD().pg[cvD().cur];
+const cvGet = (id) => (id ? cvPage().el.find((e) => e.id == id) : null);
+/* ---------- gambar halaman ---------- */
+function cvElH(e) {
+  const op = e.o == null ? 1 : e.o;
+  let st = `left:${e.x}px;top:${e.y}px;width:${e.w}px;${e.t == 'tx' ? '' : `height:${e.h}px;`}${e.r ? `transform:rotate(${e.r}deg);` : ''}${op < 1 ? `opacity:${op};` : ''}`;
+  if (e.t == 'tx') {
+    st += `font-family:${CVF[e.ff] ? CVF[e.ff][1] : CVF[1][1]};font-size:${e.fs}px;font-weight:${e.fw};${e.it ? 'font-style:italic;' : ''}text-align:${e.al};color:${e.c};line-height:${e.lh};${e.ls ? `letter-spacing:${e.ls}px;` : ''}${e.up ? 'text-transform:uppercase;' : ''}`;
+    return `<div class="cvpe cvptx${e.ph ? ' cvpph' : ''}" data-id="${e.id}" style="${st}">${esc(e.tx)}</div>`;
   }
-  if (t == 'tampilan')
-    return `<p class="stlb">Template</p><div class="sttpl">${STPL.map((x, j) => `<button class="${d.tpl == j ? 'on' : ''}" onclick="stSet('tpl',${j});go('studio')"><span class="stth t${j}"><i></i><i></i><i></i></span><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')}</div>
-<p class="stlb">Warna utama</p><div class="sw">${STCOL.map((c, j) => `<button style="--c:${c}" class="${d.c === j ? 'on' : ''}" aria-label="Warna ${j + 1}" onclick="stSet('c',${j});go('studio')"></button>`).join('')}<label class="stcc" title="Warna lain"><input type="color" value="${typeof d.c == 'string' ? d.c : STCOL[d.c]}" oninput="stSet('c',this.value)"></label></div>
-<p class="stlb">Pasangan huruf</p><div class="chips">${STFONT.map((f, j) => `<button class="chip ${d.f == j ? 'on' : ''}" style="font-family:${f[1]}" onclick="stSet('f',${j});go('studio')">${f[0]}</button>`).join('')}</div>
-<p class="stlb">Halaman dan urutannya</p><div class="stsec">${d.sec
-      .map(
-        (s, k) =>
-          `<div class="stsr"><span>${k + 2}</span><b>${STSEC.find((x) => x[0] == s)[1]}</b><button class="ib" ${k == 0 ? 'disabled' : ''} onclick="stSMove(${k},-1)" aria-label="Naikkan">${I('bk')}</button><button class="ib" ${k == d.sec.length - 1 ? 'disabled' : ''} onclick="stSMove(${k},1)" aria-label="Turunkan">${I('arr')}</button><button class="ib" onclick="stSTog('${s}')" aria-label="Sembunyikan">${I('x')}</button></div>`,
-      )
-      .join('')}</div>${STSEC.some((x) => !d.sec.includes(x[0])) ? `<div class="chips" style="margin-top:8px">${STSEC.filter((x) => !d.sec.includes(x[0])).map((x) => `<button class="chip" onclick="stSTog('${x[0]}')">+ ${x[1]}</button>`).join('')}</div>` : ''}<p class="sth2">Halaman 1 selalu sampul.</p>`;
-  const c = stChecks(d),
-    ok = c.filter((x) => x[0]).length;
-  return `<div class="stscore"><b>${ok}<small>/${c.length}</small></b><p>${ok == c.length ? 'Lengkap. Simpan jadi PDF, lalu bikin versi finalnya di Canva.' : ok >= 7 ? 'Udah bagus. Benerin yang oranye biar makin kuat.' : 'Masih ada yang kosong. Klik baris oranye buat langsung ke bagiannya.'}</p></div>
-<ul class="stck">${c.map((x) => `<li class="${x[0] ? 'ok' : ''}"><button onclick="stTab('${x[2]}')">${I(x[0] ? 'chk' : 'info')}<span>${x[1]}</span></button></li>`).join('')}</ul>
-<div class="stact"><button class="btn" onclick="stPrint()">${I('dl')} Simpan sebagai PDF</button><button class="btn g" onclick="stCopy()">${I('copy')} Salin semua teks</button><a class="btn g" href="https://www.canva.com" target="_blank" rel="noopener">${I('ext')} Buka Canva</a><button class="link" onclick="stReset()">Mulai dari kosong</button></div>
-<p class="sth2">PDF-nya bisa langsung dikirim, atau dipakai sebagai contekan waktu bikin di Canva. Teks yang disalin tinggal ditempel ke template Canva.</p>`;
+  if (e.t == 'sh') {
+    const cp = CVSH[e.sh] ? CVSH[e.sh][1] : '';
+    const rad = e.sh == 'ell' ? '50%' : e.sh == 'round' ? Math.min(e.rad || 24, Math.min(e.w, e.h) / 2) + 'px' : e.sh == 'blob' ? '50% 0 50% 0' : cp ? '0' : (e.rad || 0) + 'px';
+    st += `background:${e.fill};border-radius:${rad};${cp ? `clip-path:${cp};` : ''}${e.bw && !cp ? `border:${e.bw}px solid ${e.bd};` : ''}`;
+    return `<div class="cvpe cvpsh" data-id="${e.id}" style="${st}"></div>`;
+  }
+  if (e.t == 'img') {
+    st += `border-radius:${Math.min(e.rad || 0, Math.min(e.w, e.h) / 2)}px;`;
+    return `<div class="cvpe cvpim${e.src ? '' : ' cvpnone'}" data-id="${e.id}" style="${st}">${e.src ? `<i style="background-image:url('${e.src}');background-size:${e.fit || 'cover'}"></i>` : `<i></i><b>${I('dl')}<span>Taruh fotomu</span></b>`}</div>`;
+  }
+  if (e.t == 'ln') {
+    st += `height:${e.bw}px;background:${e.c};border-radius:${e.bw}px;`;
+    return `<div class="cvpe cvpln" data-id="${e.id}" style="${st}"></div>`;
+  }
+  return '';
 }
-/* ---------- aksi ---------- */
-function stSet(key, v) {
-  const d = stD();
-  if (key.startsWith('kontak.')) d.kontak[key.slice(7)] = v;
-  else d[key] = v;
-  save();
-  stU();
+const cvPgH = (p, cls = '') => `<div class="cvpg ${cls}" style="background:${p.bg}">${p.el.filter((e) => !e.hid).map(cvElH).join('')}</div>`;
+/* ---------- riwayat (urungkan / ulangi) ---------- */
+function cvSnap() {
+  const d = cvD();
+  return JSON.stringify({ pg: d.pg, cur: d.cur });
 }
-function stTab(t) {
-  stD().tab = t;
-  save();
-  go('studio');
+function cvPush() {
+  CV.hist.push(cvSnap());
+  if (CV.hist.length > 60) CV.hist.shift();
+  CV.fut = [];
 }
-function stAdd(key) {
-  stD()[key].push({ t: '', s: '', y: '' });
-  save();
-  go('studio');
+function cvUndo(back = true) {
+  const from = back ? CV.hist : CV.fut,
+    to = back ? CV.fut : CV.hist;
+  if (!from.length) return toast(back ? 'Belum ada yang bisa diurungkan.' : 'Belum ada yang bisa diulangi.', 'info');
+  to.push(cvSnap());
+  const o = JSON.parse(from.pop()),
+    d = cvD();
+  d.pg = o.pg;
+  d.cur = Math.min(o.cur, d.pg.length - 1);
+  CV.edit = null;
+  if (!cvGet(CV.sel)) CV.sel = null;
+  cvSave();
+  cvAll();
 }
-function stRow(key, j, f, v) {
-  stD()[key][j][f] = v;
-  save();
-  stU();
+// perubahan beruntun (geser slider, ketik angka) jadi satu langkah urungkan
+function cvBurst() {
+  if (!CV.bt) {
+    cvPush();
+    CV.bt = 1;
+  }
+  clearTimeout(CV.btT);
+  CV.btT = setTimeout(() => {
+    CV.bt = 0;
+    cvSave();
+    cvThumbs();
+  }, 700);
 }
-function stDel(key, j) {
-  stD()[key].splice(j, 1);
-  save();
-  go('studio');
+let cvSvT = 0;
+function cvSave() {
+  clearTimeout(cvSvT);
+  cvSvT = setTimeout(save, 250);
 }
-function stSkill(v) {
-  v = String(v || '').trim();
-  const d = stD();
-  if (!v) return;
-  if (d.skill.length >= 12) return toast('Cukup 12 skill, pilih yang paling kuat.');
-  if (!d.skill.includes(v)) d.skill.push(v);
-  save();
-  go('studio');
-  setTimeout(() => document.getElementById('stsk')?.focus(), 50);
+/* ---------- tampilan editor ---------- */
+SCR.studio = () => {
+  const d = cvD();
+  if (!CV.tab) CV.tab = 'tpl';
+  if (CV.pan == null) CV.pan = matchMedia('(min-width: 900px)').matches ? 1 : 0; // HP: panel tertutup dulu supaya halaman kelihatan
+  return `<div class="ced${CV.pan ? ' pan' : ''}" id="ced"><nav class="cedrail" role="tablist" aria-label="Panel Studio">${CVTAB.map((t) => `<button role="tab" data-t="${t[0]}" aria-selected="${CV.tab == t[0]}" class="${CV.tab == t[0] ? 'on' : ''}" onclick="cvTab('${t[0]}')">${I(t[2])}<span>${t[1]}</span></button>`).join('')}</nav>
+<aside class="cedpan" id="cedpan" aria-label="Isi panel"><div class="cedph"><b id="cedpt"></b><button class="ib cedpx" onclick="cvTab('')" aria-label="Tutup panel">${I('x')}</button></div><div class="cedpb scroll" id="cedpb"></div></aside>
+<section class="cedmain"><div class="cedtb" id="cedtb" role="toolbar" aria-label="Alat"></div>
+<div class="cedws" id="cedws"><div class="cedsz" id="cedsz"><div class="cedst" id="cedst"></div></div></div>
+<div class="cedft"><div class="cedpgs" id="cedpgs" aria-label="Halaman"></div><div class="cedzm"><button class="ib" onclick="cvZoom(-1)" aria-label="Perkecil">−</button><button class="cedzl" id="cedzl" onclick="cvZoom(0)" aria-label="Pas layar"></button><button class="ib" onclick="cvZoom(1)" aria-label="Perbesar">+</button></div><button class="btn sm cedpdf" onclick="cvPrint()">${I('doc')}<span>Simpan PDF</span></button></div></section></div>`;
+};
+AFT.studio = () => {
+  cvD();
+  CV.edit = null;
+  if (CV.sel && !cvGet(CV.sel)) CV.sel = null;
+  cvAll();
+  const ws = document.getElementById('cedws');
+  if (CV.ro) CV.ro.disconnect();
+  if (window.ResizeObserver) {
+    CV.ro = new ResizeObserver(() => !CV.z && cvFit());
+    CV.ro.observe(ws);
+  }
+  ws.addEventListener('wheel', cvWheel, { passive: false });
+  const st = document.getElementById('cedst');
+  st.addEventListener('pointerdown', cvDown);
+  st.addEventListener('dblclick', cvDbl);
+  ws.addEventListener('pointerdown', (e) => {
+    if (e.target == ws || e.target.id == 'cedsz') cvSel(null);
+  });
+};
+function cvAll() {
+  if (!document.getElementById('ced')) return;
+  cvStage();
+  cvTb();
+  cvPan();
+  cvThumbs();
 }
-function stSkDel(j) {
-  stD().skill.splice(j, 1);
-  save();
-  go('studio');
+function cvStage() {
+  const st = document.getElementById('cedst');
+  if (!st) return;
+  st.innerHTML = cvPgH(cvPage()) + '<div class="cedov" id="cedov"></div>';
+  cvMeasure();
+  cvFit();
+  cvOv();
 }
-function stKAdd() {
-  const d = stD();
-  if (d.karya.length >= 6) return;
-  d.karya.push({ t: '', p: '', d: '', img: '', pre: d.karya.length % STPRE.length });
-  save();
-  go('studio');
+// tinggi teks mengikuti isinya
+function cvMeasure() {
+  document.querySelectorAll('#cedst .cvptx').forEach((n) => {
+    const e = cvGet(n.dataset.id);
+    if (e) e.h = Math.max(10, Math.round(n.offsetHeight));
+  });
 }
-function stKSet(j, f, v) {
-  stD().karya[j][f] = v;
-  save();
-  stU();
+function cvFit() {
+  const ws = document.getElementById('cedws'),
+    st = document.getElementById('cedst'),
+    sz = document.getElementById('cedsz');
+  if (!ws || !st) return;
+  let z = CV.z;
+  if (!z) z = Math.max(0.12, Math.min((ws.clientWidth - 28) / CVW, (ws.clientHeight - 28) / CVH));
+  CV.zz = z;
+  st.style.transform = `scale(${z})`;
+  st.style.setProperty('--iz', 1 / z);
+  sz.style.width = CVW * z + 'px';
+  sz.style.height = CVH * z + 'px';
+  const zl = document.getElementById('cedzl');
+  if (zl) zl.textContent = Math.round(z * 100) + '%';
 }
-function stKMove(j, dir) {
-  const a = stD().karya,
-    k = j + dir;
-  if (k < 0 || k >= a.length) return;
-  [a[j], a[k]] = [a[k], a[j]];
-  save();
-  go('studio');
+function cvZoom(k) {
+  if (!k) CV.z = 0;
+  else CV.z = Math.max(0.15, Math.min(3, Math.round(((CV.zz || 0.5) * (k > 0 ? 1.2 : 1 / 1.2)) * 100) / 100));
+  cvFit();
 }
-function stKDel(j) {
-  stD().karya.splice(j, 1);
-  save();
-  go('studio');
+function cvWheel(e) {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  cvZoom(e.deltaY < 0 ? 1 : -1);
 }
-function stSMove(k, dir) {
-  const a = stD().sec,
-    j = k + dir;
-  if (j < 0 || j >= a.length) return;
-  [a[k], a[j]] = [a[j], a[k]];
-  save();
-  go('studio');
+// kotak pilihan dengan pegangan ubah ukuran dan putar
+function cvOv() {
+  const ov = document.getElementById('cedov');
+  if (!ov) return;
+  const e = cvGet(CV.sel);
+  if (!e) {
+    ov.innerHTML = '';
+    return;
+  }
+  // pegangan sudut ditaruh terakhir supaya di atas pegangan samping (penting untuk teks satu baris yang pendek)
+  const hs = e.lk ? [] : e.t == 'ln' ? ['w', 'e'] : e.t == 'tx' ? ['w', 'e', 'nw', 'ne', 'sw', 'se'] : ['n', 'e', 's', 'w', 'nw', 'ne', 'se', 'sw'];
+  ov.innerHTML = `<div class="cedsel${e.lk ? ' lk' : ''}${CV.edit ? ' ed' : ''}" style="left:${e.x}px;top:${e.y}px;width:${e.w}px;height:${e.h}px;transform:rotate(${e.r || 0}deg)">${hs.map((h) => `<i class="cedh ${h}" data-h="${h}"></i>`).join('')}${e.lk ? `<span class="cedlk">${I('lock')}</span>` : `<i class="cedrot" data-h="rot" title="Putar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></i>`}</div><div id="cedgd"></div>`;
 }
-function stSTog(s) {
-  const a = stD().sec,
-    i = a.indexOf(s);
-  if (i < 0) a.push(s);
-  else a.splice(i, 1);
-  stD().pg = 0;
-  save();
-  go('studio');
+function cvSel(id, keepTab) {
+  if (CV.edit && CV.edit != id) cvEditEnd();
+  CV.sel = id;
+  cvOv();
+  cvTb();
+  if (CV.tab == 'ly') cvPan();
 }
-function stPg(i) {
-  const d = stD(),
-    n = stPages(d).length;
-  d.pg = (i + n) % n;
-  save();
-  stU();
+/* ---------- geser, ubah ukuran, putar ---------- */
+function cvDown(ev) {
+  if (ev.button > 0) return;
+  const h = ev.target.closest('[data-h]'),
+    n = ev.target.closest('.cvpe');
+  let e;
+  if (h) e = cvGet(CV.sel);
+  else if (n) {
+    e = cvGet(n.dataset.id);
+    if (CV.edit == n.dataset.id) return; // sedang mengetik: biarkan kursor teks bekerja
+    if (e && CV.sel != e.id) cvSel(e.id);
+  } else {
+    cvSel(null);
+    return;
+  }
+  if (!e || e.lk) return;
+  ev.preventDefault();
+  const z = CV.zz || 1,
+    others = cvPage().el.filter((o) => o !== e && !o.hid),
+    xs = [0, CVW / 2, CVW],
+    ys = [0, CVH / 2, CVH];
+  others.forEach((o) => {
+    xs.push(o.x, o.x + o.w / 2, o.x + o.w);
+    ys.push(o.y, o.y + o.h / 2, o.y + o.h);
+  });
+  CV.drag = { m: h ? h.dataset.h : 'move', id: e.id, sx: ev.clientX, sy: ev.clientY, o: cvClone(e), z, xs, ys, snap: cvSnap(), moved: 0, pid: ev.pointerId };
+  const st = document.getElementById('cedst');
+  try {
+    st.setPointerCapture(ev.pointerId);
+  } catch (x) {}
+  st.addEventListener('pointermove', cvMove);
+  st.addEventListener('pointerup', cvUp);
+  st.addEventListener('pointercancel', cvUp);
 }
-/* foto dikecilkan dulu (maks 720px, JPEG) supaya penyimpanan browser tidak penuh */
-function stImg(inp, where, j) {
-  const f = inp.files && inp.files[0];
-  if (!f) return;
-  if (!/^image\//.test(f.type)) return toast('Pilih file gambar ya (JPG atau PNG).');
+function cvMove(ev) {
+  const D = CV.drag;
+  if (!D) return;
+  const e = cvGet(D.id);
+  if (!e) return;
+  const dx = (ev.clientX - D.sx) / D.z,
+    dy = (ev.clientY - D.sy) / D.z;
+  if (!D.moved && Math.abs(dx) + Math.abs(dy) < 3 / D.z) return;
+  D.moved = 1;
+  const o = D.o,
+    th = 7 / D.z,
+    gd = [];
+  if (D.m == 'move') {
+    let nx = o.x + dx,
+      ny = o.y + dy;
+    if (!ev.altKey) {
+      const sn = (p, w, cs) => {
+        let best = th,
+          adj = 0,
+          g = null;
+        [0, 0.5, 1].forEach((f) =>
+          cs.forEach((c) => {
+            const dd = Math.abs(c - (p + w * f));
+            if (dd < best) {
+              best = dd;
+              adj = c - (p + w * f);
+              g = c;
+            }
+          }),
+        );
+        return [adj, g];
+      };
+      const [ax, gx] = sn(nx, o.w, D.xs),
+        [ay, gy] = sn(ny, o.h, D.ys);
+      nx += ax;
+      ny += ay;
+      if (gx != null) gd.push(['v', gx]);
+      if (gy != null) gd.push(['h', gy]);
+    }
+    e.x = Math.round(nx);
+    e.y = Math.round(ny);
+  } else if (D.m == 'rot') {
+    const st = document.getElementById('cedst').getBoundingClientRect(),
+      cx = st.left + (o.x + o.w / 2) * D.z,
+      cy = st.top + (o.y + o.h / 2) * D.z;
+    let a = (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI + 90;
+    a = ((a % 360) + 360) % 360;
+    if (ev.shiftKey) a = Math.round(a / 15) * 15;
+    else
+      for (const s of [0, 45, 90, 135, 180, 225, 270, 315, 360])
+        if (Math.abs(a - s) < 4) {
+          a = s;
+          break;
+        }
+    e.r = Math.round(a % 360);
+  } else {
+    // ubah ukuran di arah elemen (ikut sudut putarnya), sisi seberang tetap di tempat
+    const hx = D.m.includes('e') ? 1 : D.m.includes('w') ? -1 : 0,
+      hy = D.m.includes('s') ? 1 : D.m.includes('n') ? -1 : 0,
+      rad = ((o.r || 0) * Math.PI) / 180,
+      cs = Math.cos(rad),
+      sn = Math.sin(rad),
+      lx = dx * cs + dy * sn,
+      ly = -dx * sn + dy * cs;
+    let nw = Math.max(12, o.w + hx * lx),
+      nh = Math.max(e.t == 'ln' ? o.h : 12, o.h + hy * ly);
+    const corner = hx && hy,
+      keep = corner && (e.t == 'img' || e.t == 'tx' || ev.shiftKey);
+    if (keep) {
+      const k = Math.max(nw / o.w, nh / o.h);
+      nw = Math.max(12, o.w * k);
+      nh = Math.max(12, o.h * k);
+    }
+    if (e.t == 'tx' && corner) e.fs = Math.max(6, Math.round(o.fs * (nw / o.w) * 10) / 10);
+    if (e.t == 'tx' || e.t == 'ln') nh = o.h * (e.t == 'tx' && corner ? nw / o.w : 1);
+    const ddx = (hx * (nw - o.w)) / 2,
+      ddy = (hy * (nh - o.h)) / 2,
+      ccx = o.x + o.w / 2 + ddx * cs - ddy * sn,
+      ccy = o.y + o.h / 2 + ddx * sn + ddy * cs;
+    e.w = Math.round(nw);
+    e.h = Math.round(nh);
+    e.x = Math.round(ccx - nw / 2);
+    e.y = Math.round(ccy - nh / 2);
+  }
+  // gambar ulang elemen ini saja selama ditarik
+  const n = document.querySelector(`#cedst .cvpe[data-id="${e.id}"]`);
+  if (n) {
+    const t = document.createElement('div');
+    t.innerHTML = cvElH(e);
+    n.replaceWith(t.firstChild);
+    if (e.t == 'tx') {
+      const m = document.querySelector(`#cedst .cvpe[data-id="${e.id}"]`);
+      if (m) e.h = m.offsetHeight;
+    }
+  }
+  cvOv();
+  const g = document.getElementById('cedgd');
+  if (g) g.innerHTML = gd.map((x) => `<i class="cedgl ${x[0]}" style="${x[0] == 'v' ? 'left' : 'top'}:${x[1]}px"></i>`).join('');
+  cvTbInfo();
+}
+function cvUp() {
+  const D = CV.drag;
+  CV.drag = null;
+  const st = document.getElementById('cedst');
+  if (st) {
+    st.removeEventListener('pointermove', cvMove);
+    st.removeEventListener('pointerup', cvUp);
+    st.removeEventListener('pointercancel', cvUp);
+  }
+  const g = document.getElementById('cedgd');
+  if (g) g.innerHTML = '';
+  if (D && D.moved) {
+    CV.hist.push(D.snap);
+    if (CV.hist.length > 60) CV.hist.shift();
+    CV.fut = [];
+    cvSave();
+    cvThumbs();
+    cvTb();
+  }
+}
+/* ---------- mengetik langsung di halaman ---------- */
+function cvDbl(ev) {
+  const n = ev.target.closest('.cvpe');
+  if (!n) return;
+  const e = cvGet(n.dataset.id);
+  if (!e || e.lk) return;
+  if (e.t == 'tx') cvEdit(e.id);
+  if (e.t == 'img') cvPickImg();
+}
+function cvEdit(id) {
+  const e = cvGet(id || CV.sel);
+  if (!e || e.t != 'tx' || e.lk) return;
+  CV.sel = e.id;
+  CV.edit = e.id;
+  const n = document.querySelector(`#cedst .cvpe[data-id="${e.id}"]`);
+  if (!n) return;
+  CV.editSnap = cvSnap();
+  n.contentEditable = 'true';
+  n.spellcheck = false;
+  n.classList.add('cvped');
+  n.focus();
+  const r = document.createRange();
+  r.selectNodeContents(n);
+  const s = getSelection();
+  s.removeAllRanges();
+  s.addRange(r);
+  n.oninput = () => {
+    e.h = n.offsetHeight;
+    cvOv();
+  };
+  n.onblur = () => setTimeout(() => CV.edit == e.id && cvEditEnd(), 0);
+  n.onkeydown = (k) => {
+    if (k.key == 'Escape') {
+      k.preventDefault();
+      k.stopPropagation();
+      cvEditEnd();
+    }
+  };
+  n.onpaste = (p) => {
+    p.preventDefault();
+    const t = (p.clipboardData || window.clipboardData).getData('text');
+    document.execCommand('insertText', false, t);
+  };
+  cvOv();
+  cvTb();
+}
+function cvEditEnd() {
+  const id = CV.edit;
+  CV.edit = null;
+  const e = cvGet(id),
+    n = document.querySelector(`#cedst .cvpe[data-id="${id}"]`);
+  if (e && n) {
+    const t = n.innerText.replace(/\n$/, '');
+    if (t != e.tx) {
+      CV.hist.push(CV.editSnap);
+      CV.fut = [];
+      e.tx = t;
+      delete e.ph;
+      cvSave();
+    }
+  }
+  cvStage();
+  cvTb();
+  cvThumbs();
+}
+/* ---------- ubah properti elemen terpilih ---------- */
+function cvSet(k, v) {
+  const e = cvGet(CV.sel);
+  if (!e) return;
+  cvBurst();
+  if (['fs', 'bw', 'rad', 'o', 'x', 'y', 'w', 'h', 'r', 'lh', 'ls'].includes(k)) v = +v;
+  if (k == 'fs') v = Math.max(6, Math.min(400, v || 6));
+  if (k == 'o') v = Math.max(0.05, Math.min(1, v / 100));
+  e[k] = v;
+  if (e.t == 'ln' && k == 'bw') e.h = v;
+  const n = document.querySelector(`#cedst .cvpe[data-id="${e.id}"]`);
+  if (n) {
+    const t = document.createElement('div');
+    t.innerHTML = cvElH(e);
+    if (CV.edit == e.id) n.setAttribute('style', t.firstChild.getAttribute('style'));
+    else n.replaceWith(t.firstChild);
+  }
+  cvMeasure();
+  cvOv();
+}
+function cvTog(k, a, b) {
+  const e = cvGet(CV.sel);
+  if (!e) return;
+  cvSet(k, e[k] == a ? b : a);
+  cvTb();
+}
+function cvAlign() {
+  const e = cvGet(CV.sel);
+  if (!e) return;
+  cvSet('al', { left: 'center', center: 'right', right: 'left' }[e.al] || 'left');
+  cvTb();
+}
+// rapikan posisi elemen di halaman
+function cvPos(k) {
+  const e = cvGet(CV.sel);
+  if (!e || e.lk) return;
+  cvPush();
+  if (k == 'l') e.x = 0;
+  if (k == 'c') e.x = Math.round((CVW - e.w) / 2);
+  if (k == 'r') e.x = CVW - e.w;
+  if (k == 't') e.y = 0;
+  if (k == 'm') e.y = Math.round((CVH - e.h) / 2);
+  if (k == 'b') e.y = CVH - e.h;
+  cvCommit();
+}
+function cvCommit() {
+  cvSave();
+  cvStage();
+  cvTb();
+  cvThumbs();
+  if (CV.tab == 'ly' || CV.tab == 'ck') cvPan();
+}
+function cvLayer(k) {
+  const p = cvPage(),
+    i = p.el.findIndex((e) => e.id == CV.sel);
+  if (i < 0) return;
+  const j = k == 'top' ? p.el.length - 1 : k == 'bot' ? 0 : i + k;
+  if (j < 0 || j >= p.el.length || j == i) return;
+  cvPush();
+  const [e] = p.el.splice(i, 1);
+  p.el.splice(j, 0, e);
+  cvCommit();
+}
+function cvDup() {
+  const e = cvGet(CV.sel);
+  if (!e) return;
+  cvPush();
+  const c = Object.assign(cvClone(e), { id: cvId(), x: e.x + 24, y: e.y + 24, lk: 0 });
+  const p = cvPage();
+  p.el.splice(p.el.indexOf(e) + 1, 0, c);
+  CV.sel = c.id;
+  cvCommit();
+}
+function cvDel() {
+  const p = cvPage(),
+    i = p.el.findIndex((e) => e.id == CV.sel);
+  if (i < 0) return;
+  if (p.el[i].lk) return toast('Elemen ini dikunci. Buka kuncinya dulu.', 'lock');
+  cvPush();
+  p.el.splice(i, 1);
+  CV.sel = null;
+  CV.edit = null;
+  cvCommit();
+}
+function cvLock() {
+  const e = cvGet(CV.sel);
+  if (!e) return;
+  cvPush();
+  e.lk = e.lk ? 0 : 1;
+  cvCommit();
+}
+/* ---------- tambah elemen ---------- */
+function cvAdd(e, keepPos) {
+  const p = cvPage();
+  cvPush();
+  if (!keepPos) {
+    e.x = Math.round((CVW - e.w) / 2);
+    e.y = Math.round((CVH - e.h) / 2);
+    // jangan menumpuk persis di tempat yang sama
+    while (p.el.some((o) => o.x == e.x && o.y == e.y)) {
+      e.x += 20;
+      e.y += 20;
+    }
+  }
+  p.el.push(e);
+  CV.sel = e.id;
+  cvCommit();
+  if (!matchMedia('(min-width: 900px)').matches) cvTab('');
+}
+function cvAddSh(k) {
+  const sq = ['ell', 'star', 'hex', 'tri'].includes(k);
+  cvAdd(cvS(0, 0, sq ? 220 : 280, sq ? 220 : k == 'arrow' ? 140 : 180, CVTP[cvD().tp].ac, { sh: k, rad: k == 'round' ? 28 : 0 }));
+}
+function cvAddTx(k) {
+  const T = CVTP[cvD().tp];
+  if (k == 'h') cvAdd(cvT(0, 0, 640, 'Tambahkan judul', 56, { ff: T.fh, fw: 700, c: T.ink, lh: 1.15 }));
+  if (k == 's') cvAdd(cvT(0, 0, 560, 'Tambahkan subjudul', 30, { ff: T.fb, fw: 600, c: T.ac }));
+  if (k == 'b') cvAdd(cvT(0, 0, 480, 'Tulis isi di sini. Klik dua kali untuk mengubah teks.', 20, { ff: T.fb, c: T.mute, lh: 1.5 }));
+  if (k == 'l') cvAdd(cvT(0, 0, 420, '• Poin pertama\n• Poin kedua\n• Poin ketiga', 20, { ff: T.fb, c: T.ink, lh: 1.6 }));
+  if (k == 'q') cvAdd(cvT(0, 0, 560, '“Kalimat andalan yang menggambarkan dirimu.”', 30, { ff: 2, it: 1, c: T.ink, al: 'center', lh: 1.35 }));
+  if (k == 'k') cvAdd(cvT(0, 0, 360, 'Label kecil', 16, { ff: T.fb, fw: 600, c: T.ac, ls: 4, up: 1 }));
+}
+/* ---------- gambar ---------- */
+// dikecilkan dulu (maks 720px) supaya penyimpanan browser tidak penuh; PNG kecil tetap PNG supaya latar transparan logo tidak hilang
+function cvImgFile(f, cb) {
+  if (!f || !/^image\//.test(f.type)) return toast('Pilih file gambar ya (JPG atau PNG).');
   const r = new FileReader();
   r.onload = () => {
     const im = new Image();
@@ -6544,48 +7418,345 @@ function stImg(inp, where, j) {
       const m = 720,
         sc = Math.min(1, m / Math.max(im.width, im.height)),
         c = document.createElement('canvas');
-      c.width = Math.round(im.width * sc);
-      c.height = Math.round(im.height * sc);
+      c.width = Math.max(1, Math.round(im.width * sc));
+      c.height = Math.max(1, Math.round(im.height * sc));
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      const url = c.toDataURL('image/jpeg', 0.78);
-      const d = stD();
-      if (where == 'foto') d.foto = url;
-      else if (d.karya[j]) d.karya[j].img = url;
-      try {
-        save();
-      } catch (e) {
-        toast('Penyimpanan browser penuh. Coba pakai gambar yang lebih kecil.');
+      let url = c.toDataURL('image/jpeg', 0.8);
+      if (/png|gif|webp/.test(f.type)) {
+        const png = c.toDataURL('image/png');
+        if (png.length < 260000) url = png;
       }
-      go('studio');
+      cb({ s: url, w: c.width, h: c.height });
     };
     im.onerror = () => toast('Gambarnya nggak bisa dibuka. Coba file lain.');
     im.src = r.result;
   };
   r.readAsDataURL(f);
 }
-function stText(d) {
-  const L = [];
-  L.push(d.nm, d.pos, d.bio, '');
-  if (d.edu.some((x) => x.t)) L.push('PENDIDIKAN', ...d.edu.filter((x) => x.t).map((x) => [x.t, x.s, x.y].filter(Boolean).join(', ')), '');
-  if (d.exp.some((x) => x.t)) L.push('PENGALAMAN', ...d.exp.filter((x) => x.t).map((x) => [x.t, x.s, x.y].filter(Boolean).join(', ')), '');
-  if (d.skill.length) L.push('SKILL', d.skill.join(', '), '');
-  if (d.karya.length) L.push('KARYA', ...d.karya.map((k) => [k.t, k.p, k.d].filter(Boolean).join(' | ')), '');
-  const K = d.kontak;
-  L.push('KONTAK', ...[K.em, K.hp, K.li, K.web].filter(Boolean));
-  return L.join('\n').trim();
+function cvUpload(inp) {
+  const fs = [...(inp.files || [])].slice(0, 6);
+  inp.value = '';
+  if (!fs.length) return;
+  const d = cvD();
+  let left = fs.length;
+  fs.forEach((f) =>
+    cvImgFile(f, (u) => {
+      d.up.unshift(u);
+      if (d.up.length > 12) d.up.length = 12;
+      if (--left == 0) {
+        cvSave();
+        // satu gambar dan sedang memilih bingkai foto: langsung isi bingkainya
+        const e = cvGet(CV.sel);
+        if (fs.length == 1 && e && e.t == 'img') cvUseImg(0);
+        else {
+          CV.tab = 'up';
+          cvPan();
+          toast(fs.length > 1 ? fs.length + ' gambar siap dipakai. Klik untuk menaruhnya.' : 'Gambar siap. Klik untuk menaruhnya di halaman.', 'chk');
+        }
+      }
+    }),
+  );
 }
-function stCopy() {
-  const t = stText(stD());
+function cvPickImg() {
+  const i = document.createElement('input');
+  i.type = 'file';
+  i.accept = 'image/*';
+  i.onchange = () => cvUpload(i);
+  i.click();
+}
+// klik gambar unggahan: isi bingkai terpilih, atau taruh sebagai gambar baru
+function cvUseImg(j) {
+  const u = cvD().up[j];
+  if (!u) return;
+  const e = cvGet(CV.sel);
+  if (e && e.t == 'img' && !e.lk) {
+    cvPush();
+    e.src = u.s;
+    cvCommit();
+    return;
+  }
+  const w = u.w >= u.h ? 360 : Math.round((360 * u.w) / u.h),
+    h = Math.round((w * u.h) / u.w);
+  cvAdd(cvI(0, 0, w, h, u.s, { rad: 0 }));
+}
+function cvUpDel(j) {
+  const d = cvD();
+  d.up.splice(j, 1);
+  cvSave();
+  cvPan();
+}
+/* ---------- halaman ---------- */
+function cvGoPg(i) {
+  const d = cvD();
+  if (CV.edit) cvEditEnd();
+  d.cur = Math.max(0, Math.min(d.pg.length - 1, i));
+  CV.sel = null;
+  cvSave();
+  cvStage();
+  cvTb();
+  cvThumbs();
+  if (CV.tab == 'ly' || CV.tab == 'bg') cvPan();
+}
+function cvPgAdd(key) {
+  const d = cvD();
+  if (d.pg.length >= 12) return toast('Maksimal 12 halaman. Portofolio yang ringkas lebih enak dibaca.', 'info');
+  cvPush();
+  const p = key && key != 'kosong' ? cvMake(key, d.tp) : { bg: CVTP[d.tp].bg, el: [] };
+  d.pg.splice(d.cur + 1, 0, p);
+  d.cur++;
+  CV.sel = null;
+  cvCommit();
+  setTimeout(() => {
+    const b = document.querySelector('#cedpgs .cedth.on');
+    if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, 50);
+}
+function cvPgDup() {
+  const d = cvD();
+  if (d.pg.length >= 12) return toast('Maksimal 12 halaman.', 'info');
+  cvPush();
+  const p = cvClone(cvPage());
+  p.el.forEach((e) => (e.id = cvId()));
+  d.pg.splice(d.cur + 1, 0, p);
+  d.cur++;
+  CV.sel = null;
+  cvCommit();
+}
+function cvPgDel() {
+  const d = cvD();
+  if (d.pg.length <= 1) return toast('Minimal ada satu halaman.', 'info');
+  cvPush();
+  d.pg.splice(d.cur, 1);
+  d.cur = Math.min(d.cur, d.pg.length - 1);
+  CV.sel = null;
+  cvCommit();
+  toast('Halaman dihapus. Tekan Urungkan kalau berubah pikiran.', 'info');
+}
+function cvPgMove(k) {
+  const d = cvD(),
+    j = d.cur + k;
+  if (j < 0 || j >= d.pg.length) return;
+  cvPush();
+  const [p] = d.pg.splice(d.cur, 1);
+  d.pg.splice(j, 0, p);
+  d.cur = j;
+  cvCommit();
+}
+function cvBg(v, all) {
+  const d = cvD();
+  cvBurst();
+  if (all) d.pg.forEach((p) => (p.bg = v));
+  else cvPage().bg = v;
+  const pg = document.querySelector('#cedst .cvpg');
+  if (pg) pg.style.background = v;
+  if (all) toast('Latar dipakai di semua halaman.', 'chk');
+  cvPan();
+}
+function cvTpl(j) {
+  const d = cvD();
+  cvPush();
+  d.tp = j;
+  d.pg = cvTplPages(j);
+  d.cur = 0;
+  CV.sel = null;
+  cvCommit();
+  toast('Template ' + CVTP[j].n + ' dipakai. Tekan Urungkan kalau berubah pikiran.', 'chk');
+}
+function cvThumbs() {
+  const b = document.getElementById('cedpgs');
+  if (!b) return;
+  const d = cvD();
+  b.innerHTML =
+    d.pg.map((p, i) => `<button class="cedth${i == d.cur ? ' on' : ''}" onclick="cvGoPg(${i})" aria-label="Halaman ${i + 1}"${i == d.cur ? ' aria-current="true"' : ''}><span class="cedthi">${cvPgH(p)}</span><small>${i + 1}</small></button>`).join('') +
+    `<button class="cedadd" onclick="cvPgAdd('kosong')" aria-label="Tambah halaman kosong">+</button>`;
+}
+/* ---------- bilah alat (berubah sesuai yang dipilih) ---------- */
+const cvCol = (k, v, lab) =>
+  `<label class="cedcol" title="${lab}" style="--c:${v}"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(v) ? v : '#2d6fd6'}" oninput="cvSet('${k}',this.value);this.parentNode.style.setProperty('--c',this.value)" aria-label="${lab}"></label>`;
+function cvTb() {
+  const b = document.getElementById('cedtb');
+  if (!b) return;
+  const e = cvGet(CV.sel),
+    d = cvD(),
+    sep = '<i class="cedsep"></i>';
+  const hist = `<button class="ib" onclick="cvUndo()" aria-label="Urungkan (Ctrl+Z)" title="Urungkan (Ctrl+Z)" ${CV.hist.length ? '' : 'disabled'}><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="ib" onclick="cvUndo(false)" aria-label="Ulangi (Ctrl+Y)" title="Ulangi (Ctrl+Y)" ${CV.fut.length ? '' : 'disabled'}><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>`;
+  let mid = '';
+  if (!e) {
+    mid = `<span class="cedinfo">Halaman ${d.cur + 1} dari ${d.pg.length}</span>${sep}<button class="btn g sm" onclick="cvTab('bg')">${I('pal')}<span>Latar</span></button><button class="ib" onclick="cvPgMove(-1)" aria-label="Geser halaman ke kiri" title="Geser halaman ke kiri" ${d.cur ? '' : 'disabled'}>${I('bk')}</button><button class="ib" onclick="cvPgMove(1)" aria-label="Geser halaman ke kanan" title="Geser halaman ke kanan" ${d.cur < d.pg.length - 1 ? '' : 'disabled'}>${I('arr')}</button><button class="ib" onclick="cvPgDup()" aria-label="Duplikat halaman" title="Duplikat halaman">${I('copy')}</button><button class="ib" onclick="cvPgDel()" aria-label="Hapus halaman" title="Hapus halaman" ${d.pg.length > 1 ? '' : 'disabled'}>${I('x')}</button>`;
+  } else {
+    if (e.t == 'tx')
+      mid = `<select class="cedff" onchange="cvSet('ff',+this.value);cvTb()" aria-label="Jenis huruf">${CVF.map((f, j) => `<option value="${j}" ${e.ff == j ? 'selected' : ''}>${f[0]}</option>`).join('')}</select><span class="cedfs"><button onclick="cvSet('fs',${Math.round(e.fs) - 2});cvTb()" aria-label="Perkecil huruf">−</button><input type="number" min="6" max="400" value="${Math.round(e.fs)}" onchange="cvSet('fs',this.value)" aria-label="Ukuran huruf"><button onclick="cvSet('fs',${Math.round(e.fs) + 2});cvTb()" aria-label="Perbesar huruf">+</button></span>${cvCol('c', e.c, 'Warna teks')}<button class="ib tg${e.fw >= 600 ? ' on' : ''}" onclick="cvTog('fw',700,400)" aria-label="Tebal" aria-pressed="${e.fw >= 600}" title="Tebal (Ctrl+B)"><b>B</b></button><button class="ib tg${e.it ? ' on' : ''}" onclick="cvTog('it',1,0)" aria-label="Miring" aria-pressed="${!!e.it}" title="Miring (Ctrl+I)"><i style="font-family:Georgia,serif">I</i></button><button class="ib" onclick="cvAlign()" aria-label="Rata teks: ${e.al}" title="Rata teks"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${e.al == 'center' ? 'M4 6h16M7 12h10M5 18h14' : e.al == 'right' ? 'M4 6h16M10 12h10M6 18h14' : 'M4 6h16M4 12h10M4 18h14'}"/></svg></button><button class="ib" onclick="cvEdit()" aria-label="Edit teks (Enter)" title="Edit teks (Enter)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
+    if (e.t == 'sh')
+      mid = `${cvCol('fill', e.fill, 'Warna isi')}${CVSH[e.sh] && !CVSH[e.sh][1] ? `<label class="cedrng" title="Garis tepi">Tepi<input type="range" min="0" max="20" value="${e.bw || 0}" oninput="cvSet('bw',this.value)" aria-label="Tebal garis tepi"></label>${cvCol('bd', e.bd || '#0f172a', 'Warna garis tepi')}` : ''}${e.sh == 'rect' || e.sh == 'round' ? `<label class="cedrng" title="Sudut membulat">Sudut<input type="range" min="0" max="200" value="${e.rad || 0}" oninput="cvSet('rad',this.value)" aria-label="Sudut membulat"></label>` : ''}<select class="cedff" onchange="cvSet('sh',this.value);cvTb()" aria-label="Bentuk">${Object.keys(CVSH).map((k) => `<option value="${k}" ${e.sh == k ? 'selected' : ''}>${CVSH[k][0]}</option>`).join('')}</select>`;
+    if (e.t == 'img')
+      mid = `<button class="btn g sm" onclick="cvPickImg()">${I('dl')}<span>${e.src ? 'Ganti foto' : 'Pilih foto'}</span></button>${e.src ? `<button class="btn g sm" onclick="cvTog('fit','contain','cover')">${e.fit == 'contain' ? 'Isi penuh' : 'Tampil utuh'}</button>` : ''}<label class="cedrng" title="Sudut membulat">Sudut<input type="range" min="0" max="400" value="${e.rad || 0}" oninput="cvSet('rad',this.value)" aria-label="Sudut membulat"></label>`;
+    if (e.t == 'ln') mid = `${cvCol('c', e.c, 'Warna garis')}<label class="cedrng" title="Tebal garis">Tebal<input type="range" min="1" max="40" value="${e.bw}" oninput="cvSet('bw',this.value)" aria-label="Tebal garis"></label>`;
+    mid += `${sep}${e.lk ? `<button class="ib tg on" onclick="cvLock()" aria-label="Buka kunci" aria-pressed="true" title="Buka kunci">${I('lock')}</button>` : ''}<button class="ib" onclick="cvDup()" aria-label="Duplikat (Ctrl+D)" title="Duplikat (Ctrl+D)">${I('copy')}</button><button class="ib cedrm" onclick="cvDel()" aria-label="Hapus (Delete)" title="Hapus (Delete)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button class="ib" onclick="cvMenu(this)" aria-label="Lainnya: transparansi, kunci, lapisan, posisi" aria-haspopup="true" title="Lainnya"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button>`;
+  }
+  b.innerHTML = hist + '<i class="cedsep"></i>' + mid;
+  b.onpointerdown = (ev) => CV.edit && !ev.target.closest('input,select') && ev.preventDefault();
+  cvTbInfo();
+}
+function cvTbInfo() {
+  const x = document.getElementById('cedxy'),
+    e = cvGet(CV.sel);
+  if (x && e) x.textContent = e.r ? `${Math.round(e.w)}×${Math.round(e.h)} · ${e.r}°` : `${Math.round(e.w)}×${Math.round(e.h)}`;
+}
+// menu lainnya: transparansi, kunci, kapital, lapisan, dan posisi
+function cvMenu(btn) {
+  const old = document.getElementById('cedpop');
+  if (old) {
+    old.remove();
+    return;
+  }
+  const m = document.createElement('div');
+  m.id = 'cedpop';
+  m.className = 'cedpop';
+  m.setAttribute('role', 'menu');
+  const it = (f, t) => `<button role="menuitem" onclick="${f};document.getElementById('cedpop')&&document.getElementById('cedpop').remove()">${t}</button>`;
+  const e = cvGet(CV.sel);
+  if (!e) return;
+  m.innerHTML = `<label class="cedpo"><span>Transparansi</span><input type="range" min="5" max="100" value="${Math.round((e.o == null ? 1 : e.o) * 100)}" oninput="cvSet('o',this.value)" aria-label="Transparansi"></label>${it('cvLock()', e.lk ? 'Buka kunci' : 'Kunci (tidak bisa digeser)')}${e.t == 'tx' ? it("cvTog('up',1,0)", e.up ? 'Huruf biasa' : 'HURUF KAPITAL') : ''}<p>Lapisan</p>${it("cvLayer('top')", 'Paling depan')}${it('cvLayer(1)', 'Maju satu')}${it('cvLayer(-1)', 'Mundur satu')}${it("cvLayer('bot')", 'Paling belakang')}<p>Rata di halaman</p><div class="cedpg3">${it("cvPos('l')", 'Kiri')}${it("cvPos('c')", 'Tengah')}${it("cvPos('r')", 'Kanan')}${it("cvPos('t')", 'Atas')}${it("cvPos('m')", 'Tengah')}${it("cvPos('b')", 'Bawah')}</div>`;
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left)) + 'px';
+  m.style.top = (r.bottom + m.offsetHeight + 8 > innerHeight ? r.top - m.offsetHeight - 6 : r.bottom + 6) + 'px';
+  const f = m.querySelector('button');
+  if (f) f.focus();
+  setTimeout(() => {
+    const off = (ev) => {
+      if (!m.contains(ev.target)) {
+        m.remove();
+        document.removeEventListener('pointerdown', off, true);
+      }
+    };
+    document.addEventListener('pointerdown', off, true);
+  }, 0);
+}
+/* ---------- panel kiri ---------- */
+function cvTab(t) {
+  const desk = matchMedia('(min-width: 900px)').matches;
+  if (!t || (t == CV.tab && CV.pan)) {
+    CV.pan = 0;
+    if (desk && t) CV.tab = t;
+  } else {
+    CV.tab = t;
+    CV.pan = 1;
+  }
+  const c = document.getElementById('ced');
+  if (c) c.classList.toggle('pan', !!CV.pan);
+  document.querySelectorAll('.cedrail button').forEach((b) => {
+    const on = b.dataset.t == CV.tab && !!CV.pan;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on);
+  });
+  cvPan();
+  setTimeout(() => !CV.z && cvFit(), 260);
+}
+function cvPan() {
+  const b = document.getElementById('cedpb'),
+    h = document.getElementById('cedpt');
+  if (!b) return;
+  const d = cvD(),
+    T = CVTP[d.tp],
+    t = CV.tab;
+  const tab = CVTAB.find((x) => x[0] == t);
+  if (h) h.textContent = tab ? tab[1] : '';
+  let H = '';
+  if (t == 'tpl') {
+    H = `<p class="cedlb">Gaya template</p><div class="cedtpl">${CVTP.map((x, j) => {
+      const p = cvMake('sampul', j);
+      return `<button class="${d.tp == j ? 'on' : ''}" onclick="cvTpl(${j})"><span class="cedthi">${cvPgH(p)}</span><b>${x.n}</b><small>${x.d}</small></button>`;
+    }).join('')}</div><p class="cedhint">Ganti template mengganti semua halaman. Isi dari Studio lama dan namamu dipakai otomatis.</p>
+<p class="cedlb">Tambah halaman jadi</p><div class="cedpgl">${CVPG.map((p) => `<button onclick="cvPgAdd('${p[0]}')"><span class="cedthi">${p[0] == 'kosong' ? `<div class="cvpg" style="background:${T.bg}"></div>` : cvPgH(cvMake(p[0], d.tp))}</span><small>${p[1]}</small></button>`).join('')}</div>`;
+  }
+  if (t == 'el')
+    H = `<p class="cedlb">Bentuk</p><div class="cedshp">${Object.keys(CVSH).map((k) => `<button onclick="cvAddSh('${k}')" aria-label="${CVSH[k][0]}" title="${CVSH[k][0]}"><i class="cedsh ${k}" style="${CVSH[k][1] ? `clip-path:${CVSH[k][1]}` : ''}"></i></button>`).join('')}</div>
+<p class="cedlb">Garis</p><div class="cedshp"><button onclick="cvAdd(cvL(0,0,320,CVTP[cvD().tp].ac,4))" aria-label="Garis tipis"><i class="cedln" style="height:3px"></i></button><button onclick="cvAdd(cvL(0,0,320,CVTP[cvD().tp].ac,12))" aria-label="Garis tebal"><i class="cedln" style="height:9px"></i></button><button onclick="cvAdd(cvL(0,0,120,CVTP[cvD().tp].ac,6))" aria-label="Garis pendek"><i class="cedln" style="height:5px;width:40%"></i></button></div>
+<p class="cedlb">Bingkai foto</p><div class="cedshp"><button onclick="cvAdd(cvI(0,0,320,240,''))" aria-label="Bingkai kotak"><i class="cedfr"></i></button><button onclick="cvAdd(cvI(0,0,260,260,'',{rad:999}))" aria-label="Bingkai bulat"><i class="cedfr" style="border-radius:50%;width:56%"></i></button><button onclick="cvAdd(cvI(0,0,320,240,'',{rad:28}))" aria-label="Bingkai sudut bulat"><i class="cedfr" style="border-radius:12px"></i></button><button onclick="cvAdd(cvI(0,0,220,300,'',{rad:16}))" aria-label="Bingkai berdiri"><i class="cedfr" style="width:44%;height:80%;border-radius:8px"></i></button></div>
+<p class="cedhint">Klik untuk menaruh di tengah halaman, lalu geser sesukamu. Tahan Shift saat menarik sudut supaya bentuknya tidak gepeng.</p>`;
+  if (t == 'tx')
+    H = `<button class="cedtxb h" onclick="cvAddTx('h')">Tambahkan judul</button><button class="cedtxb s" onclick="cvAddTx('s')">Tambahkan subjudul</button><button class="cedtxb b" onclick="cvAddTx('b')">Tambahkan teks isi</button>
+<p class="cedlb">Gaya cepat</p><div class="cedtxg"><button onclick="cvAddTx('k')"><b style="letter-spacing:3px;font-size:11px">LABEL KECIL</b></button><button onclick="cvAddTx('l')"><span>• Daftar poin</span></button><button onclick="cvAddTx('q')"><i style="font-family:Georgia,serif">“Kutipan”</i></button></div>
+<p class="cedhint">Klik dua kali teks di halaman untuk mengetik. Tarik sudutnya untuk memperbesar huruf, tarik sisinya untuk melebarkan kotak.</p>`;
+  if (t == 'up')
+    H = `<label class="btn cedupb">${I('dl')} Unggah gambar<input type="file" accept="image/*" multiple onchange="cvUpload(this)"></label><p class="cedhint">Foto dan karyamu dikecilkan otomatis supaya muat di penyimpanan browser. Pilih bingkai foto di halaman dulu kalau mau langsung mengisinya.</p>${d.up.length ? `<div class="cedupg">${d.up.map((u, j) => `<div class="cedup"><button onclick="cvUseImg(${j})" aria-label="Pakai gambar ${j + 1}" style="background-image:url('${u.s}')"></button><button class="cedupx" onclick="cvUpDel(${j})" aria-label="Hapus gambar ${j + 1} dari daftar">${I('x')}</button></div>`).join('')}</div>` : `<div class="cedemp">${I('dl')}<b>Belum ada gambar</b><small>Unggah foto profil dan 3 sampai 6 karya terbaikmu.</small></div>`}`;
+  if (t == 'bg') {
+    const cur = cvPage().bg;
+    H = `<p class="cedlb">Warna latar halaman ${d.cur + 1}</p><div class="cedbgs">${CVBG.map((c, j) => `<button class="${cur == c ? 'on' : ''}" style="background:${c}" onclick="cvBg(CVBG[${j}])" aria-label="Latar ${j + 1}"></button>`).join('')}<label class="cedbgc" title="Warna lain"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#ffffff'}" oninput="cvBg(this.value)" aria-label="Pilih warna latar lain"></label></div><button class="btn g sm" style="margin-top:12px" onclick="cvBg(cvPage().bg,1)">Pakai latar ini di semua halaman</button>`;
+  }
+  if (t == 'ly') {
+    const L = cvPage().el.slice().reverse();
+    const nm = (e) => (e.t == 'tx' ? (e.tx || 'Teks').split('\n')[0].slice(0, 28) : e.t == 'img' ? (e.src ? 'Gambar' : 'Bingkai foto kosong') : e.t == 'ln' ? 'Garis' : CVSH[e.sh] ? CVSH[e.sh][0] : 'Bentuk');
+    const ic = (e) => (e.t == 'tx' ? '<b>T</b>' : e.t == 'img' ? I('eye') : e.t == 'ln' ? '<i class="cedlyl"></i>' : `<i class="cedlys" style="background:${e.fill}"></i>`);
+    H = L.length
+      ? `<p class="cedhint">Paling atas = paling depan. Klik untuk memilih.</p><div class="cedly">${L.map((e) => `<div class="cedlyr${e.id == CV.sel ? ' on' : ''}"><button class="cedlyn" onclick="cvSel('${e.id}')">${ic(e)}<span>${esc(nm(e))}</span></button><button class="ib" onclick="cvSel('${e.id}');cvLayer(1)" aria-label="Maju satu lapisan">${I('arr')}</button><button class="ib" onclick="cvSel('${e.id}');cvLayer(-1)" aria-label="Mundur satu lapisan">${I('bk')}</button><button class="ib${e.lk ? ' on' : ''}" onclick="cvSel('${e.id}');cvLock()" aria-label="${e.lk ? 'Buka kunci' : 'Kunci'}">${I('lock')}</button></div>`).join('')}</div>`
+      : `<div class="cedemp">${I('lines')}<b>Halaman masih kosong</b><small>Tambahkan teks, bentuk, atau gambar dari panel lain.</small></div>`;
+  }
+  if (t == 'ck') {
+    const C = cvChecks(),
+      ok = C.filter((c) => c[0]).length;
+    H = `<div class="cedsc"><b>${ok}/${C.length}</b><span>${ok == C.length ? 'Siap dibagikan!' : 'Hampir siap. Rapikan yang belum dicentang.'}</span></div><div class="cedck">${C.map((c, j) => `<button class="${c[0] ? 'ok' : ''}" onclick="cvCkGo(${j})"><i>${I(c[0] ? 'chk' : 'x')}</i><span>${c[1]}</span></button>`).join('')}</div>
+<button class="btn" style="width:100%;margin-top:14px" onclick="cvPrint()">${I('doc')} Simpan PDF</button><button class="btn g" style="width:100%;margin-top:8px" onclick="cvCopy()">${I('copy')} Salin semua teks</button><button class="link" style="margin-top:12px" onclick="cvReset()">Mulai dari awal</button>
+<p class="cedhint">PDF dibuat lewat jendela cetak browser: pilih "Simpan sebagai PDF". Satu halaman jadi satu lembar A4 lanskap.</p>`;
+  }
+  b.innerHTML = H;
+}
+/* ---------- cek kelengkapan ---------- */
+function cvChecks() {
+  const d = cvD(),
+    all = [];
+  d.pg.forEach((p, i) => p.el.forEach((e) => all.push([i, e])));
+  const tx = all.filter((x) => x[1].t == 'tx'),
+    im = all.filter((x) => x[1].t == 'img');
+  const f = (arr) => (arr.length ? arr[0] : null);
+  const C = [
+    [d.pg[0] && d.pg[0].el.some((e) => e.t == 'tx' && e.fs >= 36 && !e.ph), 'Sampul punya nama besar yang sudah diisi', [0, f(d.pg[0] ? d.pg[0].el.filter((e) => e.t == 'tx' && e.fs >= 36) : [])]],
+    [im.some((x) => x[1].src), 'Ada foto profil', f(im.filter((x) => !x[1].src)) || [0]],
+    [im.filter((x) => x[1].src && x[0] > 0).length >= 3, 'Ada minimal 3 gambar karya', f(im.filter((x) => !x[1].src && x[0] > 0)) || [Math.min(2, d.pg.length - 1)]],
+    [!im.some((x) => !x[1].src), 'Semua bingkai foto sudah terisi', f(im.filter((x) => !x[1].src))],
+    [!tx.some((x) => x[1].ph), 'Teks contoh sudah diganti tulisanmu', f(tx.filter((x) => x[1].ph))],
+    [tx.some((x) => !x[1].ph && /@|(\+62|\b08)\d|linkedin|behance/i.test(x[1].tx)), 'Ada kontak yang bisa dihubungi', [d.pg.length - 1]],
+    [!tx.some((x) => x[1].fs < 14), 'Semua teks cukup besar untuk dibaca (minimal 14)', f(tx.filter((x) => x[1].fs < 14))],
+    [!all.some((x) => (x[1].t == 'tx' || x[1].t == 'img') && (x[1].x < -2 || x[1].y < -2 || x[1].x + x[1].w > CVW + 2 || x[1].y + x[1].h > CVH + 2)), 'Teks dan foto tidak keluar halaman', f(all.filter((x) => (x[1].t == 'tx' || x[1].t == 'img') && (x[1].x < -2 || x[1].y < -2 || x[1].x + x[1].w > CVW + 2 || x[1].y + x[1].h > CVH + 2)))],
+    [d.pg.length >= 3 && d.pg.length <= 8, 'Jumlah halaman 3 sampai 8', null],
+  ];
+  return C;
+}
+function cvCkGo(j) {
+  const c = cvChecks()[j];
+  if (!c || !c[2]) return;
+  const [i, e] = c[2];
+  cvGoPg(i);
+  if (e) cvSel(e.id);
+  if (!matchMedia('(min-width: 900px)').matches) cvTab('');
+}
+function cvText() {
+  return cvD()
+    .pg.map((p, i) => p.el.filter((e) => e.t == 'tx' && e.tx.trim()).map((e) => e.tx.trim()).join('\n'))
+    .filter(Boolean)
+    .join('\n\n');
+}
+function cvCopy() {
+  const t = cvText();
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
     .then(() => toast('Semua teks udah disalin. Tinggal tempel di Canva.', 'chk'))
     .catch(() => toast('Browser ini nggak bisa nyalin otomatis. Salin manual aja ya.'));
 }
-function stPrint() {
+function cvReset() {
+  if (!confirm('Hapus semua halaman di Studio dan mulai lagi dari template?')) return;
+  cvPush();
+  S.cv = null;
+  CV.sel = null;
+  cvD();
+  cvCommit();
+}
+function cvPrint() {
   if (INAPP) return toast('Simpan PDF nggak jalan di browser bawaan aplikasi ini. Buka link FolioKit di Chrome atau Safari, lalu coba lagi.', 'warn');
-  const d = stD(),
-    box = document.createElement('div');
+  if (CV.edit) cvEditEnd();
+  const box = document.createElement('div');
   box.id = 'stprint';
-  box.innerHTML = stPages(d).map((p) => stPage(d, p[0])).join('');
+  box.innerHTML = cvD().pg.map((p) => cvPgH(p, 'cvpprt')).join('');
   document.body.appendChild(box);
   document.documentElement.classList.add('stprinting');
   const done = () => {
@@ -6597,38 +7768,75 @@ function stPrint() {
   setTimeout(() => {
     window.print();
     setTimeout(done, 1500);
-  }, 150);
+  }, 200);
 }
-function stReset() {
-  if (!confirm('Hapus semua isian di Studio dan mulai dari kosong?')) return;
-  S.st = null;
-  save();
-  go('studio');
-}
-/* ---------- tampilan ---------- */
-function stU() {
-  const d = stD(),
-    P = stPages(d);
-  if (d.pg >= P.length) d.pg = 0;
-  const v = document.getElementById('stv'),
-    th = document.getElementById('stth'),
-    pn = document.getElementById('stpn');
-  if (v) v.innerHTML = stPage(d, P[d.pg][0]);
-  if (pn) pn.textContent = `Halaman ${d.pg + 1} dari ${P.length}: ${P[d.pg][1]}`;
-  if (th) th.innerHTML = P.map((p, i) => `<button class="${i == d.pg ? 'on' : ''}" onclick="stPg(${i})" aria-label="Halaman ${i + 1}: ${p[1]}"><span class="stmini">${stPage(d, p[0])}</span><small>${i + 1}. ${p[1]}</small></button>`).join('');
-  const c = stChecks(d),
-    ok = c.filter((x) => x[0]).length,
-    b = document.getElementById('stsc');
-  if (b) b.textContent = ok + '/' + c.length;
-}
-SCR.studio = () => {
-  const d = stD(),
-    mv = R.sv || 'form';
-  return `<div class="stud ${mv == 'prev' ? 'showp' : ''}"><article class="card pane stfrm"><div class="ph"><div class="row" style="justify-content:space-between;align-items:center"><span class="tag">${I('spark')} Studio portofolio</span><span class="stscp">Kelengkapan <b id="stsc"></b></span></div><h2>Bikin portofoliomu sendiri</h2><p>Isi bagian di bawah, hasilnya langsung kelihatan.</p><div class="sttabs" role="tablist">${STTAB.map((x) => `<button role="tab" aria-selected="${d.tab == x[0]}" class="${d.tab == x[0] ? 'on' : ''}" onclick="stTab('${x[0]}')">${I(x[2])}<span>${x[1]}</span></button>`).join('')}</div></div>
-<div class="pb scroll">${stTabH(d)}</div><div class="pf stpfm"><button class="btn g" onclick="R.sv='prev';go('studio')">${I('eye')} Lihat hasil</button></div></article>
-<article class="card stprv"><div class="stpvh"><b id="stpn"></b><div class="row"><button class="ib" onclick="stPg(stD().pg-1)" aria-label="Halaman sebelumnya">${I('bk')}</button><button class="ib" onclick="stPg(stD().pg+1)" aria-label="Halaman berikutnya">${I('arr')}</button><button class="btn g sm stbk" onclick="R.sv='form';go('studio')">${I('bk')} Balik isi</button></div></div><div class="stvw"><div id="stv"></div></div><div class="stthumbs" id="stth"></div></article></div>`;
-};
-AFT.studio = () => stU();
+/* ---------- pintasan keyboard ---------- */
+document.addEventListener('keydown', (ev) => {
+  if (cur.r != 'studio' || !document.getElementById('ced') || document.getElementById('sh').classList.contains('on')) return;
+  const a = document.activeElement || {},
+    typing = /INPUT|TEXTAREA|SELECT/.test(a.tagName || '') || a.isContentEditable,
+    mod = ev.ctrlKey || ev.metaKey,
+    k = ev.key.toLowerCase();
+  if (CV.edit) {
+    if (mod && (k == 'b' || k == 'i')) {
+      ev.preventDefault();
+      cvTog(k == 'b' ? 'fw' : 'it', k == 'b' ? 700 : 1, k == 'b' ? 400 : 0);
+    }
+    return;
+  }
+  if (typing) return;
+  if (mod && k == 'z') {
+    ev.preventDefault();
+    cvUndo(!ev.shiftKey);
+    return;
+  }
+  if (mod && k == 'y') {
+    ev.preventDefault();
+    cvUndo(false);
+    return;
+  }
+  const e = cvGet(CV.sel);
+  if (!e) return;
+  if (k == 'delete' || k == 'backspace') {
+    ev.preventDefault();
+    cvDel();
+  } else if (mod && k == 'd') {
+    ev.preventDefault();
+    cvDup();
+  } else if (mod && k == 'c') {
+    CV.clip = cvClone(e);
+    toast('Elemen disalin. Tekan Ctrl+V untuk menempel.', 'copy');
+  } else if (mod && k == 'v' && CV.clip) {
+    ev.preventDefault();
+    cvAdd(Object.assign(cvClone(CV.clip), { id: cvId(), x: CV.clip.x + 24, y: CV.clip.y + 24, lk: 0 }), true);
+  } else if (mod && (k == 'b' || k == 'i') && e.t == 'tx') {
+    ev.preventDefault();
+    cvTog(k == 'b' ? 'fw' : 'it', k == 'b' ? 700 : 1, k == 'b' ? 400 : 0);
+  } else if (k == 'enter' && e.t == 'tx') {
+    ev.preventDefault();
+    cvEdit();
+  } else if (k == 'escape') cvSel(null);
+  else if (/^arrow/.test(k) && !e.lk) {
+    ev.preventDefault();
+    const s = ev.shiftKey ? 10 : 1;
+    cvBurst();
+    if (k == 'arrowleft') e.x -= s;
+    if (k == 'arrowright') e.x += s;
+    if (k == 'arrowup') e.y -= s;
+    if (k == 'arrowdown') e.y += s;
+    const n = document.querySelector(`#cedst .cvpe[data-id="${e.id}"]`);
+    if (n) {
+      n.style.left = e.x + 'px';
+      n.style.top = e.y + 'px';
+    }
+    cvOv();
+  }
+});
+// keluar dari Studio: selesaikan ketikan yang masih terbuka
+addEventListener('pagehide', () => {
+  if (CV.edit) cvEditEnd();
+  if (S.cv) save();
+});
 
 /* ===== Pengaturan course ===== */
 /* Disimpan di S.set per pengguna. Ukuran teks lewat zoom, animasi tenang lewat kelas .calm (+ .lite supaya efek berat ikut mati),
@@ -6660,7 +7868,7 @@ const CRX = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|rgba?\(\s*[\d.]+[\s,]+
 const THSH = ['background', 'border', 'border-color', 'border-top', 'border-right', 'border-bottom', 'border-left', 'outline', 'text-decoration', 'mask'];
 const THTX = /^(color|caret-color|-webkit-text-fill-color|text-decoration-color|text-emphasis-color|--ink|--mute|--pd)$/;
 // dokumen (halaman Studio, buku contoh portofolio) tetap putih seperti kertas
-const THKEEP = /\.(stpg|stin|std[12]|pg[a-z0-9]*|iv[a-z0-9]*)\b/;
+const THKEEP = /\.(stpg|stin|std[12]|pg[a-z0-9]*|iv[a-z0-9]*|cvp[a-z0-9]*)\b/;
 const THFILE = location.protocol == 'file:'; // stylesheet dari file lokal tidak bisa dibaca CSSOM
 const MQD = matchMedia('(prefers-color-scheme: dark)');
 let THK = 0, // 0 terang, 1 gelap (yang sedang dipakai)
@@ -6811,7 +8019,7 @@ function thEl(el, on) {
 }
 function thTree(root, on) {
   if (root.nodeType != 1) return;
-  const ok = (e) => !(e instanceof SVGElement) && !e.closest('.stpg,.pg,.ivs');
+  const ok = (e) => !(e instanceof SVGElement) && !e.closest('.stpg,.pg,.ivs,.cvpg,.cedcol,.cedbgs,.cedlys');
   if (root.hasAttribute('style') && ok(root)) thEl(root, on);
   root.querySelectorAll('[style]').forEach((e) => ok(e) && thEl(e, on));
 }
@@ -7059,7 +8267,7 @@ function muTick() {
     MU.nx += muStep(MU.nx);
     MU.st++;
   }
-  const want = setG().duck && document.querySelector('iframe[src*="youtube"]') ? 0.08 : 1;
+  const want = setG().duck && (document.querySelector('iframe[src*="youtube"]') || (IV && !IV.paused && !S.ivm)) ? 0.08 : 1;
   if (want != MU.dk) {
     MU.dk = want;
     muVol();
@@ -7505,7 +8713,7 @@ const fxOn = () => setG().fx && !setG().calm && !RM.matches;
     [...cand].forEach((el) => {
       if (wrap.has(el) || (el.parentElement && el.parentElement.closest('.rv'))) return;
       // isi yang dibuka-tutup (lipatan materi, slide, jendela kecil) tidak ikut: tingginya berubah-ubah, jadi bisa tertinggal tak terlihat
-      if (el.classList.contains('rv') || el.closest('.stpg,.pg,svg,.sld,.ab,.acc .ab,details,.say,.cqf,#ex7s,.ivw')) return;
+      if (el.classList.contains('rv') || el.closest('.stpg,.pg,svg,.sld,.ab,.acc .ab,details,.say,.cqf,#ex7s,.ivw,.ced,.cedpop')) return;
       const r = el.getBoundingClientRect();
       let lim = vh;
       for (let a = el.parentElement; a && a !== root.parentElement; a = a.parentElement) {
