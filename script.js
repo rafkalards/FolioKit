@@ -929,12 +929,11 @@ SCR.welcome = () => {
   ];
   return `<div class="wel"><div class="wtop stagger"><span class="tag">${I('spark')} Multimedia pembelajaran interaktif untuk fresh graduate</span><h1>Pembelajaran Portofolio Digital <br>Menggunakan <span class="shine">Canva</span></h1><p class="lead">Belajar bikin portofolio yang rapi dan nyambung dengan kerjaan incaranmu. Sedikit baca, banyak coba.</p><div class="row wcta">${UID && S.started ? `<button class="btn big shim" onclick="go('home',0,'f')">Lanjut belajar${S.name ? ', ' + esc(S.name) : ''} ${I('arr')}</button>` : `<button class="btn big shim" onclick="sheet('nama')">Mulai ${I('arr')}</button>`}<button class="btn g big" onclick="sheet('goal')">${I('target')} Tujuan belajar</button></div></div>
  <div class="jrn" aria-label="Alur belajar"><svg class="jl" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path d="M40 10H960"/><path class="jlg" d="M40 10H960" pathLength="100"/></svg>${J.map((x, k) => `<div class="js" style="--k:${k}"><span class="ji">${I(x[0])}<i>${k + 1}</i></span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div>
- <div class="wmk" aria-hidden="true"><span class="wm1"></span><span class="wm2"></span><span class="wm3"></span><i class="spk" style="left:14%;top:18%;--d:0s;--s:1"></i><i class="spk" style="left:84%;top:14%;--d:1.1s;--s:0.8"></i><i class="spk" style="left:9%;top:52%;--d:2.2s;--s:0.7"></i><i class="spk" style="left:91%;top:48%;--d:0.6s;--s:1"></i><i class="spk" style="left:22%;top:80%;--d:1.7s;--s:0.8"></i><i class="spk" style="left:78%;top:78%;--d:2.8s;--s:0.9"></i><i class="spk" style="left:50%;top:6%;--d:3.3s;--s:0.6"></i><i class="spk" style="left:64%;top:62%;--d:4.1s;--s:0.6"></i></div><div class="wspot" aria-hidden="true"></div><div class="wbg" aria-hidden="true"><span class="au a1"></span><span class="au a2"></span><span class="au a3"></span><canvas id="wcv"></canvas><canvas id="w3d" aria-hidden="true"></canvas><div class="wv w1"><svg viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 120 C 240 60 480 60 720 120 S 1200 180 1440 120 S 1920 60 2160 120 S 2640 180 2880 120 V200 H0 Z" fill="#93c5fd" fill-opacity=".35"/></svg></div><div class="wv w2"><svg viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 120 C 240 60 480 60 720 120 S 1200 180 1440 120 S 1920 60 2160 120 S 2640 180 2880 120 V200 H0 Z" fill="#3b82f6" fill-opacity=".18"/></svg></div><div class="wv w3"><svg viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 120 C 240 60 480 60 720 120 S 1200 180 1440 120 S 1920 60 2160 120 S 2640 180 2880 120 V200 H0 Z" fill="#7c3aed" fill-opacity=".12"/></svg></div></div></div>`;
+ <div class="wmk" aria-hidden="true"><span class="wm1"></span><span class="wm2"></span><span class="wm3"></span><i class="spk" style="left:14%;top:18%;--d:0s;--s:1"></i><i class="spk" style="left:84%;top:14%;--d:1.1s;--s:0.8"></i><i class="spk" style="left:9%;top:52%;--d:2.2s;--s:0.7"></i><i class="spk" style="left:91%;top:48%;--d:0.6s;--s:1"></i><i class="spk" style="left:22%;top:80%;--d:1.7s;--s:0.8"></i><i class="spk" style="left:78%;top:78%;--d:2.8s;--s:0.9"></i><i class="spk" style="left:50%;top:6%;--d:3.3s;--s:0.6"></i><i class="spk" style="left:64%;top:62%;--d:4.1s;--s:0.6"></i></div><div class="wspot" aria-hidden="true"></div><div class="wbg" aria-hidden="true"><span class="au a1"></span><span class="au a2"></span><span class="au a3"></span><canvas id="w3d" aria-hidden="true"></canvas><div class="wv w1"><svg viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 120 C 240 60 480 60 720 120 S 1200 180 1440 120 S 1920 60 2160 120 S 2640 180 2880 120 V200 H0 Z" fill="#93c5fd" fill-opacity=".35"/></svg></div><div class="wv w2"><svg viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 120 C 240 60 480 60 720 120 S 1200 180 1440 120 S 1920 60 2160 120 S 2640 180 2880 120 V200 H0 Z" fill="#3b82f6" fill-opacity=".18"/></svg></div><div class="wv w3"><svg viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 120 C 240 60 480 60 720 120 S 1200 180 1440 120 S 1920 60 2160 120 S 2640 180 2880 120 V200 H0 Z" fill="#7c3aed" fill-opacity=".12"/></svg></div></div></div>`;
 };
 AFT.welcome = () => {
   wTitle();
   wSpot();
-  wNet();
   w3d();
 };
 function startNow(nv) {
@@ -2546,7 +2545,6 @@ function wSpot() {
 }
 
 /* ===== homepage: jaring titik bergerak (ikut kursor) ===== */
-let wnRaf = 0;
 const LITE = (() => {
   try {
     const n = navigator,
@@ -2563,110 +2561,7 @@ const LITE = (() => {
 })();
 document.documentElement.classList.toggle('lite', LITE);
 document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('hid', document.hidden));
-function wNet() {
-  cancelAnimationFrame(wnRaf);
-  const c = document.getElementById('wcv');
-  if (!c || RM.matches) return;
-  const x = c.getContext('2d'),
-    dpr = Math.min(LITE ? 1.5 : 2, devicePixelRatio || 1);
-  let lt = 0;
-  let W,
-    H,
-    P = [],
-    m = { x: -999, y: -999 };
-  const size = () => {
-    const r = c.getBoundingClientRect();
-    W = r.width;
-    H = r.height;
-    c.width = W * dpr;
-    c.height = H * dpr;
-    x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(LITE ? 38 : 70, (W * H) / (LITE ? 22000 : 16000)));
-    P = [...Array(n)].map(() => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      r: Math.random() * 1.8 + 1.2,
-    }));
-  };
-  size();
-  const w = c.closest('.wel');
-  if (w && HOV.matches) {
-    w.addEventListener(
-      'pointermove',
-      (e) => {
-        const r = c.getBoundingClientRect();
-        m.x = e.clientX - r.left;
-        m.y = e.clientY - r.top;
-      },
-      { passive: true },
-    );
-    w.addEventListener('pointerleave', () => {
-      m.x = m.y = -999;
-    });
-  }
-  let ro = new ResizeObserver(size);
-  ro.observe(c);
-  (function f(t) {
-    if (!c.isConnected) {
-      ro.disconnect();
-      return;
-    }
-    t = t || performance.now();
-    f.t0 = f.t0 || t;
-    // perangkat lemah: titik-titik bergerak 6 detik lalu diam, supaya halaman awal tidak terus menggambar ulang
-    if (LITE && t - f.t0 > 6000) return;
-    if (document.hidden || t - lt < 30 || (typeof IDLE != 'undefined' && IDLE)) {
-      wnRaf = requestAnimationFrame(f);
-      return;
-    }
-    const st = lt ? Math.min(3, (t - lt) / 16.7) : 1;
-    lt = t;
-    x.clearRect(0, 0, W, H);
-    for (const p of P) {
-      p.x += p.vx * st;
-      p.y += p.vy * st;
-      if (p.x < 0 || p.x > W) p.vx *= -1;
-      if (p.y < 0 || p.y > H) p.vy *= -1;
-      const dx = p.x - m.x,
-        dy = p.y - m.y,
-        d = Math.hypot(dx, dy);
-      if (d < 120) {
-        p.x += (dx / d) * 0.8;
-        p.y += (dy / d) * 0.8;
-      }
-    }
-    for (let i = 0; i < P.length; i++) {
-      const a = P[i];
-      for (let j = i + 1; j < P.length; j++) {
-        const b = P[j],
-          d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 130) {
-          x.strokeStyle = `rgba(45,111,214,${(1 - d / 130) * 0.22})`;
-          x.lineWidth = 1;
-          x.beginPath();
-          x.moveTo(a.x, a.y);
-          x.lineTo(b.x, b.y);
-          x.stroke();
-        }
-      }
-      const dm = Math.hypot(a.x - m.x, a.y - m.y);
-      if (dm < 160) {
-        x.strokeStyle = `rgba(124,58,237,${(1 - dm / 160) * 0.35})`;
-        x.beginPath();
-        x.moveTo(a.x, a.y);
-        x.lineTo(m.x, m.y);
-        x.stroke();
-      }
-      x.fillStyle = i % 5 == 0 ? 'rgba(124,58,237,.55)' : 'rgba(45,111,214,.5)';
-      x.beginPath();
-      x.arc(a.x, a.y, a.r, 0, 7);
-      x.fill();
-    }
-    wnRaf = requestAnimationFrame(f);
-  })();
-}
+/* titik-titik jaringan halaman awal (wNet, #wcv) dihapus atas permintaan pemilik supaya lebih ringan */
 
 /* ===== materi: gambaran singkat beranimasi (mesin linimasa sederhana) ===== */
 const CUR =

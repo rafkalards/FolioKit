@@ -4761,12 +4761,6 @@ html.tx .scr {
     transform: translate(-14vw, -16vh) scale(1.1);
   }
 }
-#wcv {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
 .wv {
   position: absolute;
   left: 0;
@@ -12809,7 +12803,6 @@ html.calm *::after {
   scroll-behavior: auto !important;
 }
 html.calm #w3d,
-html.calm #wcv,
 html.calm #cf {
   display: none !important;
 }
