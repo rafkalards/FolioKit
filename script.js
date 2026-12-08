@@ -935,7 +935,28 @@ AFT.welcome = () => {
   wTitle();
   wSpot();
   w3d();
+  wShine();
 };
+/* Kilau ulang tulisan "Canva": sama seperti animasi lama (sapuan 1,54 detik tiap 7 detik, mulai detik ke-4),
+   tapi hanya berjalan saat sapuan, jadi di sela-selanya browser diam. Dilewati saat mode hemat, tab tersembunyi,
+   jendela terbuka, mode Tenang, dan kurangi animasi. Perangkat lemah cukup sekali. */
+function wShine() {
+  const el = document.querySelector(".wel .shine");
+  if (!el || !el.animate) return;
+  const h = document.documentElement;
+  let n = 0;
+  const run = () => {
+    if (!el.isConnected) return;
+    const skip = RM.matches || h.classList.contains("calm") || h.classList.contains("shon") || document.hidden || IDLE;
+    if (!skip) {
+      el.animate([{ backgroundPosition: "100% 0" }, { backgroundPosition: "0 0" }], { duration: 1540, easing: "ease-in-out" });
+      n++;
+    }
+    if (LITE && n) return;
+    setTimeout(run, 7000);
+  };
+  setTimeout(run, 4000);
+}
 function startNow(nv) {
   S.name = String(nv || '').trim();
   S.started = 1;
@@ -2713,13 +2734,23 @@ function visRun(root) {
     });
     return;
   }
-  const t0 = performance.now(),
-    tick = () => {
+  // jam sendiri yang hanya maju saat animasi berjalan: berhenti di posisinya saat mode hemat (IDLE),
+  // tab tersembunyi, atau jendela terbuka, lalu lanjut dari situ
+  let jalan = 0,
+    lalu = performance.now();
+  const tick = () => {
       if (!root.isConnected) {
         clearInterval(id);
         return;
       }
-      const t = ((performance.now() - t0) / 1000) % len;
+      const kini = performance.now();
+      if (IDLE || document.hidden || document.documentElement.classList.contains("shon")) {
+        lalu = kini;
+        return;
+      }
+      jalan += kini - lalu;
+      lalu = kini;
+      const t = (jalan / 1000) % len;
       els.forEach((e) => {
         const on = +e.dataset.on,
           off = e.dataset.off ? +e.dataset.off : len - 0.45;
@@ -5622,8 +5653,11 @@ function a11yEnhance(root) {
     raf = 0;
     a11yEnhance();
   };
-  new MutationObserver(() => {
-    if (!raf) raf = requestAnimationFrame(run);
+  new MutationObserver((recs) => {
+    if (raf) return;
+    // kelas yang berganti di animasi gambaran materi (.vis) tidak mengubah apa pun yang perlu dirapikan aksesibilitasnya
+    if (recs.every((m) => m.type == "attributes" && m.target.closest && m.target.closest(".vis"))) return;
+    raf = requestAnimationFrame(run);
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   document.getElementById('ov').setAttribute('aria-hidden', 'true');
 }

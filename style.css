@@ -4581,19 +4581,9 @@ html.tx .scr {
   transform: translateY(18px);
   animation: cine 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
+/* kilau ulang tiap 7 detik dijalankan wShine() lewat JS, supaya di sela kilau browser tidak menggambar ulang tiap frame */
 .wel .shine {
-  animation:
-    shine 1.6s 1.2s cubic-bezier(0.4, 0, 0.2, 1) both,
-    shineL 7s 4s ease-in-out infinite;
-}
-@keyframes shineL {
-  0% {
-    background-position: 100% 0;
-  }
-  22%,
-  100% {
-    background-position: 0 0;
-  }
+  animation: shine 1.6s 1.2s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 .jlg {
   fill: none;

@@ -917,11 +917,7 @@ html.tx .scr { animation: auto ease 0s 1 normal none running none; }
   ); opacity: 0; transition: opacity 0.4s; }
 .wel:hover .wspot { opacity: 1; }
 .wel h1 .w { display: inline-block; opacity: 0; filter: blur(10px); transform: translateY(18px); animation: 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0s 1 normal forwards running cine; }
-.wel .shine { animation: 1.6s cubic-bezier(0.4, 0, 0.2, 1) 1.2s 1 normal both running shine, 7s ease-in-out 4s infinite normal none running shineL; }
-@keyframes shineL { 
-  0% { background-position: 100% 0px; }
-  22%, 100% { background-position: 0px 0px; }
-}
+.wel .shine { animation: 1.6s cubic-bezier(0.4, 0, 0.2, 1) 1.2s 1 normal both running shine; }
 .jlg { fill: none; stroke: rgb(124, 58, 237); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 6, 94; vector-effect: non-scaling-stroke; filter: drop-shadow(rgba(124, 58, 237, 0.8) 0px 0px 4px); animation: 5s linear 2s infinite normal none running jlg; opacity: 0; }
 @keyframes jlg { 
   0% { stroke-dashoffset: 6; opacity: 0; }
