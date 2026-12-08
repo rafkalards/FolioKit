@@ -31,7 +31,7 @@
  *  19. Mode pratinjau
  *  20. Kuesioner uji coba
  *  21. Akses pemilik vs pengguna (panel pemilik)
- *  22. Video intro
+ *  22. Intro animasi (cerita Raka, tanpa file video)
  *  23. Homepage: judul muncul per kata & sorotan kursor
  *  24. Homepage: jaring titik bergerak (ikut kursor)
  *  25. Materi: gambaran singkat beranimasi (mesin linimasa sederhana)
@@ -88,6 +88,8 @@ const P = {
   ai: '<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
   dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
 };
 const I = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 const esc = (s) =>
@@ -1053,7 +1055,7 @@ SCR.home = () => {
    })
    .join('')}</div></div>
  <div class="hside">${tgH() ? `<div class="card hsc">${tgH()}</div>` : ''}<div class="card hsc hqk"><h3>Pintasan</h3><div class="qk" role="group" aria-label="Pintasan">${[
-   ['intro', 'play', 'Intro', '53 detik', '#2d6fd6,#60a5fa'],
+   ['intro', 'play', 'Intro', '47 detik', '#2d6fd6,#60a5fa'],
    ['book', 'doc', 'Contoh', '7 halaman', '#7c3aed,#a78bfa'],
    ['goal', 'target', 'Tujuan', 'belajar', '#0891b2,#22d3ee'],
    ['how', 'map', 'Panduan', 'cara pakai', '#15803d,#4ade80'],
@@ -1970,6 +1972,12 @@ function closeSh() {
       v.pause();
     } catch (e) {}
   });
+  // intro animasi: hentikan jam dan semua animasinya supaya tidak jalan di belakang
+  if (IV) {
+    clearInterval(IV.id);
+    IV.root.classList.add('ivpz');
+    IV = null;
+  }
   if (OWU) {
     OWU();
     OWU = null;
@@ -2478,37 +2486,182 @@ function ownCSV() {
   }
 }
 
-/* ===== video intro ===== */
-/* Alamat /_blob hanya ada di claude.ai. Di hosting sendiri (GitHub Pages) langsung pakai file lokal, jadi tidak ada permintaan yang gagal. */
-const ONCLAUDE = /claude|anthropic/i.test(location.hostname);
-const IVSRC = ONCLAUDE ? ['/_blob/f892dab1f05451024153491f107da5ee', 'intro.mp4'] : ['intro.mp4'];
-let IVPOS = ONCLAUDE ? '/_blob/f586f24001aa1d7461c4a9d4baaec211' : 'intro-poster.jpg';
-(function () {
-  if (!ONCLAUDE) return;
-  const im = new Image();
-  im.onerror = () => {
-    IVPOS = 'intro-poster.jpg';
-    const v = document.getElementById('ivv');
-    if (v) v.poster = IVPOS;
+/* ===== Intro animasi (pengganti video intro) ===== */
+/* Cerita pendek tokoh Raka yang digambar langsung di halaman, tanpa file video (0 MB, selalu tajam, bisa dijeda).
+   Cara kerja: adegan .ivn<k> tampil saat .ivs punya kelas .ivc<k>. Animasi CSS di dalamnya mulai dari awal tiap adegan tampil.
+   Jam sendiri hanya maju saat diputar. Jeda menghentikan jam dan semua animasi (.ivpz).
+   Mode Tenang dan kurangi animasi: animasi langsung ke pose akhir, adegan dan teks tetap berganti.
+   Semua kelas diawali "iv" supaya tema gelap tidak mengubah warnanya (seperti video). */
+const IVSC = [
+  { n: 'Raka', d: 7, c: [[0, 'Kenalin, ini Raka. Baru lulus dan siap cari kerja.']] },
+  { n: 'Melamar', d: 8.5, c: [[0, 'Puluhan lamaran dia kirim tiap minggu...'], [4.4, 'Tapi jarang dibalas. CV cuma bilang bisa, belum ada buktinya.']] },
+  { n: 'Portofolio', d: 9, c: [[0, 'Sampai Raka nemu caranya: portofolio digital.'], [2.4, 'Isinya karya nyata, disusun rapi pakai Canva. Perekrut langsung lihat buktinya.']] },
+  { n: 'Belajar', d: 9, c: [[0, 'Di FolioKit, Raka belajar pelan-pelan:'], [2.2, '8 materi singkat, 7 aktivitas, praktik di Canva, evaluasi, lalu refleksi.']] },
+  { n: 'Dipanggil', d: 7, c: [[0, 'Portofolionya bikin perekrut yakin.'], [2.6, 'Raka dipanggil interview!']] },
+  { n: 'Giliranmu', d: 6.5, c: [[0, 'Sekarang giliran kamu.']] },
+];
+const IVLEN = IVSC.reduce((t, s) => t + s.d, 0);
+// tokoh Raka: x = tambahan (topi toga, ijazah, bohlam, keringat) yang ikut bergerak bersama badan
+const ivRk = (c = '', x = '') =>
+  `<div class="ivrk ${c}"><i class="ivlg l"></i><i class="ivlg r"></i><div class="ivbd"><i class="ivar l"></i><i class="ivar r"></i><i class="ivcol"></i></div><div class="ivhd"><i class="ivhr"></i><i class="ivey l"></i><i class="ivey r"></i><i class="ivck l"></i><i class="ivck r"></i><i class="ivmo"></i><i class="ivmo2"></i></div>${x}</div>`;
+const ivConf = (n, k = '') =>
+  `<div class="ivcf ${k}">${[...Array(n)]
+    .map((_, j) => `<i style="--x:${((j * 37) % 100) - 50};--d:${((j * 13) % 10) / 20}s;--r:${(j * 47) % 360}deg;--c:${['#3b82f6', '#fbbf24', '#7c3aed', '#34d399', '#f472b6'][j % 5]}"></i>`)
+    .join('')}</div>`;
+function ivStage() {
+  const city = [
+    [2, 9, 15],
+    [9, 7, 11],
+    [15, 10, 18],
+    [24, 6, 9],
+    [43, 9, 16],
+    [51, 7, 12],
+    [57, 6, 8],
+  ]
+    .map((b) => `<i class="ivbl" style="left:${b[0]}em;width:${b[1]}em;height:${b[2]}em"></i>`)
+    .join('');
+  const st = [
+    ['book', 'Materi', '8 topik', 6, 23, 0.9],
+    ['task', 'Aktivitas', '7 latihan', 19, 13, 2.2],
+    ['lap', 'Praktik', 'di Canva', 33, 23, 4],
+    ['flag', 'Evaluasi', '8 soal', 47, 11, 5.8],
+    ['ref', 'Refleksi', 'nilai diri', 59, 19, 7.3],
+  ];
+  return `<div class="ivs ivc0" id="ivs" role="img" aria-label="Animasi intro: cerita Raka, fresh graduate yang bikin portofolio digital">
+  <div class="ivn ivn0"><div class="ivsky"></div><i class="ivsun"></i><i class="ivcl a"></i><i class="ivcl b"></i><div class="ivcity">${city}</div><div class="ivgr"></div>
+    <div class="ivw1">${ivRk('ivwalk', '<i class="ivcap"></i><i class="ivdip"></i>')}</div>${ivConf(14, 'ivcf1')}</div>
+  <div class="ivn ivn1"><div class="ivwall"></div><div class="ivwin"><i></i></div><div class="ivclk"><i class="h"></i><i class="m"></i></div><i class="ivshelf"></i>
+    <div class="ivme">${ivRk('ivtype', '<i class="ivsw"></i><i class="ivq">?</i>')}</div><div class="ivdesk"></div><div class="ivlap"><i></i></div><div class="ivmug"><i></i></div>
+    <div class="ivmail">${[0, 1, 2].map((j) => `<i style="--j:${j}">${I('mail')}</i>`).join('')}</div>
+    <div class="ivphn"><b>0</b><span>balasan</span></div>
+    <div class="ivmsg"><b>Kirim lamaran</b><span>CV_Raka.pdf</span><i class="ivbar"></i></div></div>
+  <div class="ivn ivn2"><div class="ivwall"></div><div class="ivme2">${ivRk('', '<i class="ivbulb">' + I('bulb') + '</i>')}</div>
+    <div class="ived"><div class="ivtop"><i></i><i></i><i></i><span>Desain portofolio</span></div><div class="ivtool">${'<i></i>'.repeat(5)}</div>
+      <div class="ivpg"><i class="ivph"></i><b class="ivnm">Raka Pratama</b><span class="ivjob">Desainer Grafis</span><div class="ivkr"><i></i><i></i><i></i></div><span class="ivct">raka@email.com · Behance · LinkedIn</span></div>
+      <i class="ivcur"></i><div class="ivok">${I('chk')} Siap dibagikan</div></div></div>
+  <div class="ivn ivn3"><div class="ivsoft"></div><svg class="ivpath" viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true"><path d="M60 230 C 130 230 130 130 190 130 S 260 230 330 230 S 400 110 470 110 S 560 200 590 190"/></svg>
+    ${st.map((s) => `<div class="ivst" style="--x:${s[3]};--y:${s[4]};--t:${s[5]}s"><span>${I(s[0])}<i>${I('chk')}</i></span><b>${s[1]}</b><small>${s[2]}</small></div>`).join('')}
+    <div class="ivw4">${ivRk('ivwalk4')}</div></div>
+  <div class="ivn ivn4"><div class="ivsoft b"></div><div class="ivme5">${ivRk('ivjoy')}</div>
+    <div class="ivcall"><div class="ivnt"><b>Undangan interview</b><span>Halo Raka, kami suka portofoliomu. Bisa interview hari Kamis?</span></div><i class="ivscr"></i></div>${ivConf(26, 'ivcf2')}</div>
+  <div class="ivn ivn5"><div class="ivend"></div>${[[7, 4, -10, '#7c8cf0', 0], [51, 3.5, 8, '#fbbf24', -1], [11, 23, 7, '#34d399', -2], [47, 22, -6, '#f472b6', -3]].map((f) => `<i class="ivfc" style="left:${f[0]}em;top:${f[1]}em;--r:${f[2]}deg;--c:${f[3]};animation-delay:${f[4]}s"></i>`).join('')}
+    <div class="ivfin"><span class="ivlogo">${I('lap')}</span><h3>Portofolio Digital <br>dengan Canva</h3><p>8 materi · 7 aktivitas · praktik langsung</p></div></div>
+</div>
+<div class="ivcap0" aria-live="polite"><span id="ivtx"></span></div>
+<div class="ivctl"><button class="ivpb" id="ivpb" onclick="ivToggle()" aria-label="Jeda">${I('pause')}</button><div class="ivprog" role="group" aria-label="Bagian intro">${IVSC.map((s, k) => `<button onclick="ivSeek(${k})" title="${s.n}" aria-label="Putar bagian ${k + 1}: ${s.n}" style="flex:${s.d}"><i></i></button>`).join('')}</div><span class="ivtm" id="ivtm">0:00 / ${ivFmt(IVLEN)}</span><button class="ivpb" onclick="ivSeek(0)" aria-label="Putar ulang dari awal">${I('rst')}</button></div>`;
+}
+function ivFmt(s) {
+  s = Math.max(0, Math.floor(s));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+// IV: status pemutar yang sedang terbuka (null kalau tidak ada)
+var IV = null; // var: closeSh() bisa memanggilnya sebelum baris ini dijalankan
+function ivRun() {
+  clearInterval(IV && IV.id);
+  const root = document.getElementById('ivs');
+  if (!root) return;
+  IV = { t: 0, k: -1, ci: -1, paused: false, auto: false, last: performance.now(), root, end: false };
+  const tick = () => {
+    if (!root.isConnected) {
+      clearInterval(IV.id);
+      IV = null;
+      return;
+    }
+    const now = performance.now();
+    // tab disembunyikan: berhenti sementara, lanjut sendiri saat kembali
+    const hide = document.hidden;
+    if (hide && !IV.paused) {
+      IV.auto = true;
+      ivPause(true);
+    } else if (!hide && IV.auto) {
+      IV.auto = false;
+      ivPause(false);
+    }
+    if (!IV.paused) IV.t = Math.min(IVLEN, IV.t + (now - IV.last) / 1000);
+    IV.last = now;
+    ivShow();
+    if (IV.t >= IVLEN && !IV.end) {
+      IV.end = true;
+      ivPause(true, true);
+      ivEnd();
+    }
   };
-  im.src = IVPOS;
-})();
+  IV.id = setInterval(tick, 100);
+  ivShow(true);
+}
+// tampilkan adegan, teks, dan progres sesuai jam
+function ivShow(force) {
+  if (!IV) return;
+  let t = IV.t,
+    k = 0;
+  while (k < IVSC.length - 1 && t >= IVSC[k].d) {
+    t -= IVSC[k].d;
+    k++;
+  }
+  const r = IV.root;
+  if (k != IV.k || force) {
+    for (let j = 0; j < IVSC.length; j++) r.classList.remove('ivc' + j);
+    void r.offsetWidth; // mulai ulang animasi adegan
+    r.classList.add('ivc' + k);
+    if (IV.k >= 0 && k != IV.k && k == 4) sfx('ok');
+    IV.k = k;
+    IV.ci = -1;
+  }
+  const cs = IVSC[k].c;
+  let ci = 0;
+  cs.forEach((c, j) => t >= c[0] && (ci = j));
+  if (ci != IV.ci) {
+    IV.ci = ci;
+    const tx = document.getElementById('ivtx');
+    if (tx) {
+      tx.classList.remove('in');
+      void tx.offsetWidth;
+      tx.textContent = cs[ci][1];
+      tx.classList.add('in');
+    }
+  }
+  r.parentNode.querySelectorAll('.ivprog i').forEach((e, j) => {
+    const f = j < k ? 1 : j > k ? 0 : Math.min(1, t / IVSC[k].d);
+    e.style.transform = `scaleX(${f})`;
+  });
+  const tm = document.getElementById('ivtm');
+  if (tm) tm.textContent = ivFmt(IV.t) + ' / ' + ivFmt(IVLEN);
+}
+function ivPause(on, quiet) {
+  if (!IV) return;
+  IV.paused = on;
+  IV.root.classList.toggle('ivpz', on);
+  const b = document.getElementById('ivpb');
+  if (b) {
+    b.innerHTML = I(on ? 'play' : 'pause');
+    b.setAttribute('aria-label', on ? (IV.end ? 'Putar ulang' : 'Putar') : 'Jeda');
+  }
+}
+function ivToggle() {
+  if (!IV) return;
+  if (IV.end) return ivSeek(0);
+  IV.auto = false;
+  ivPause(!IV.paused);
+}
+function ivSeek(k) {
+  if (!IV) return;
+  IV.t = IVSC.slice(0, k).reduce((t, s) => t + s.d, 0);
+  IV.end = false;
+  IV.auto = false;
+  IV.last = performance.now();
+  ivPause(false);
+  ivShow(true);
+  const b = document.getElementById('ivgo');
+  if (b && k == 0) b.classList.remove('shim');
+}
 function introSheet() {
   const first = mN() == 0 && S.started;
-  setTimeout(() => {
-    const v = document.getElementById('ivv');
-    if (!v) return;
-    v.addEventListener('ended', ivEnd);
-    v.addEventListener('play', () => {
-      if (!S.iv && S.started) {
-        S.iv = 1;
-        save();
-      }
-    });
-    const p = v.play();
-    if (p && p.catch) p.catch(() => {});
-  }, 60);
-  return `<div class="ivw"><video id="ivv" controls playsinline preload="metadata" poster="${IVPOS}">${IVSRC.map((u) => `<source src="${u}" type="video/mp4">`).join('')}Browser ini tidak bisa memutar video.</video></div><div class="row" style="justify-content:space-between;margin-top:12px"><span></span><div class="row">${S.started ? `<button class="btn ${first ? '' : 'g'}" id="ivgo" onclick="S.iv=1;save();closeSh();${first ? 'goNext()' : "go('materi',firstM())"}">${first ? 'Mulai Materi 1' : 'Ke materi'} ${I('arr')}</button>` : `<button class="btn" onclick="closeSh();sheet('nama')">Mulai belajar ${I('arr')}</button>`}</div></div>`;
+  if (!S.iv && S.started) {
+    S.iv = 1;
+    save();
+  }
+  setTimeout(ivRun, 60);
+  return `<div class="ivw">${ivStage()}</div><div class="row" style="justify-content:space-between;margin-top:12px"><span></span><div class="row">${S.started ? `<button class="btn ${first ? '' : 'g'}" id="ivgo" onclick="S.iv=1;save();closeSh();${first ? 'goNext()' : "go('materi',firstM())"}">${first ? 'Mulai Materi 1' : 'Ke materi'} ${I('arr')}</button>` : `<button class="btn" id="ivgo" onclick="closeSh();sheet('nama')">Mulai belajar ${I('arr')}</button>`}</div></div>`;
 }
 function ivEnd() {
   const b = document.getElementById('ivgo');
@@ -6484,7 +6637,7 @@ const CRX = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|rgba?\(\s*[\d.]+[\s,]+
 const THSH = ['background', 'border', 'border-color', 'border-top', 'border-right', 'border-bottom', 'border-left', 'outline', 'text-decoration', 'mask'];
 const THTX = /^(color|caret-color|-webkit-text-fill-color|text-decoration-color|text-emphasis-color|--ink|--mute|--pd)$/;
 // dokumen (halaman Studio, buku contoh portofolio) tetap putih seperti kertas
-const THKEEP = /\.(stpg|stin|std[12]|pg[a-z0-9]*)\b/;
+const THKEEP = /\.(stpg|stin|std[12]|pg[a-z0-9]*|iv[a-z0-9]*)\b/;
 const THFILE = location.protocol == 'file:'; // stylesheet dari file lokal tidak bisa dibaca CSSOM
 const MQD = matchMedia('(prefers-color-scheme: dark)');
 let THK = 0, // 0 terang, 1 gelap (yang sedang dipakai)
@@ -6635,7 +6788,7 @@ function thEl(el, on) {
 }
 function thTree(root, on) {
   if (root.nodeType != 1) return;
-  const ok = (e) => !(e instanceof SVGElement) && !e.closest('.stpg,.pg');
+  const ok = (e) => !(e instanceof SVGElement) && !e.closest('.stpg,.pg,.ivs');
   if (root.hasAttribute('style') && ok(root)) thEl(root, on);
   root.querySelectorAll('[style]').forEach((e) => ok(e) && thEl(e, on));
 }
@@ -7329,7 +7482,7 @@ const fxOn = () => setG().fx && !setG().calm && !RM.matches;
     [...cand].forEach((el) => {
       if (wrap.has(el) || (el.parentElement && el.parentElement.closest('.rv'))) return;
       // isi yang dibuka-tutup (lipatan materi, slide, jendela kecil) tidak ikut: tingginya berubah-ubah, jadi bisa tertinggal tak terlihat
-      if (el.classList.contains('rv') || el.closest('.stpg,.pg,svg,.sld,.ab,.acc .ab,details,.say,.cqf,#ex7s')) return;
+      if (el.classList.contains('rv') || el.closest('.stpg,.pg,svg,.sld,.ab,.acc .ab,details,.say,.cqf,#ex7s,.ivw')) return;
       const r = el.getBoundingClientRect();
       let lim = vh;
       for (let a = el.parentElement; a && a !== root.parentElement; a = a.parentElement) {
@@ -7503,7 +7656,7 @@ function calmLoops() {
     const t = a.effect && a.effect.getTiming ? a.effect.getTiming() : null,
       el = a.effect && a.effect.target;
     if (!t || t.iterations !== Infinity || a.playState != 'running' || !el || !el.closest) return;
-    if (el.closest('#splash,.dots3,.dots,.eq,.run,.ldb,#ldb,.sh.radial')) return;
+    if (el.closest('#splash,.dots3,.dots,.eq,.run,.ldb,#ldb,.sh.radial,.ivs')) return;
     // dilepas (bukan sekadar dijeda) supaya lapisan grafisnya ikut dibuang; elemen kembali ke tampilan diamnya
     a.cancel();
   });
@@ -7573,7 +7726,7 @@ var IDLE = false;
   const isLoop = (a) => {
     const tm = a.effect && a.effect.getTiming ? a.effect.getTiming() : null,
       el = a.effect && a.effect.target;
-    return tm && tm.iterations === Infinity && el && el.closest && !el.closest('#splash,.dots3,.dots,.eq,.run,#ldb');
+    return tm && tm.iterations === Infinity && el && el.closest && !el.closest('#splash,.dots3,.dots,.eq,.run,#ldb,.ivs');
   };
   const behindSheet = (a) => document.documentElement.classList.contains('shon') && a.effect.target.closest('#view');
   let t = 0;

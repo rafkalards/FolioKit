@@ -2,17 +2,15 @@
    Cara kerja:
    - File inti (halaman, script.js, style.css, manifest) diambil dari internet dulu supaya selalu versi terbaru.
      Kalau offline atau internet lambat (lebih dari 3 detik), dipakai salinan yang tersimpan.
-   - File lain (huruf, ikon, video, Three.js) diambil dari simpanan dulu, lalu diperbarui diam-diam saat online.
+   - File lain (huruf, ikon, Three.js) diambil dari simpanan dulu, lalu diperbarui diam-diam saat online.
    Ganti VER kalau daftar FILES berubah. */
-const VER = 'foliokit-v5';
+const VER = 'foliokit-v6';
 const CORE = /\.(html|js|css|json)$/;
 const FILES = [
   'index.html',
   'style.css',
   'script.js',
   'manifest.json',
-  'intro.mp4',
-  'intro-poster.jpg',
   'fonts/fonts.css',
   'fonts/inter-var-latin.woff2',
   'fonts/inter-var-latin-ext.woff2',

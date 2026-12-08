@@ -14206,3 +14206,1478 @@ html.lite .js .ji::after {
 .tpc:hover {
   transform: none;
 }
+
+/* ===== Intro animasi (pengganti video intro) =====
+   Panggung 16:9 yang ukurannya ikut lebar (1em = 1/64 lebar panggung), jadi semua bagian membesar-mengecil bersama.
+   Tiap adegan .ivn<k> tampil saat panggung punya kelas .ivc<k>. Tampilan dasar tiap elemen = pose akhir,
+   jadi di mode Tenang/kurangi animasi gambar tetap lengkap. Semua animasi hanya transform/opacity. */
+.ivw {
+  aspect-ratio: auto;
+  container-type: inline-size;
+  background: #0f2b66;
+}
+.ivs {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  font-size: 10px;
+  font-size: 1.5625cqw;
+  background: #eaf3ff;
+  color: #0f2b66;
+  isolation: isolate;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ivs *,
+.ivs *::before,
+.ivs *::after {
+  box-sizing: border-box;
+}
+.ivn {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+.ivc0 .ivn0,
+.ivc1 .ivn1,
+.ivc2 .ivn2,
+.ivc3 .ivn3,
+.ivc4 .ivn4,
+.ivc5 .ivn5 {
+  display: block;
+}
+.ivn > * {
+  position: absolute;
+}
+.ivpz,
+.ivpz *,
+.ivpz *::before,
+.ivpz *::after {
+  animation-play-state: paused !important;
+}
+/* --- tokoh Raka (kotak 6em x 13em) --- */
+.ivrk {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6em;
+  height: 13em;
+}
+.ivrk > * {
+  position: absolute;
+  display: block;
+}
+.ivhd {
+  left: 0.9em;
+  top: 0;
+  width: 4.2em;
+  height: 4.4em;
+  border-radius: 50%;
+  background: #f2c19b;
+  z-index: 3;
+}
+.ivhd > i {
+  position: absolute;
+  display: block;
+}
+.ivhr {
+  left: -0.15em;
+  right: -0.15em;
+  top: -0.25em;
+  height: 1.9em;
+  border-radius: 2.3em 2.3em 0.6em 0.9em;
+  background: #2b2140;
+}
+.ivhr::after {
+  content: '';
+  position: absolute;
+  right: 0.2em;
+  top: 1.1em;
+  width: 1.7em;
+  height: 1em;
+  border-radius: 0 0 1.2em 1em;
+  background: #2b2140;
+}
+.ivey {
+  top: 2.15em;
+  width: 0.45em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: #1b1b2f;
+  animation: ivBlink 4s infinite;
+}
+.ivey.l {
+  left: 1.15em;
+}
+.ivey.r {
+  left: 2.6em;
+}
+.ivck {
+  top: 2.85em;
+  width: 0.7em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: #f49b9b;
+  opacity: 0.65;
+}
+.ivck.l {
+  left: 0.6em;
+}
+.ivck.r {
+  left: 2.9em;
+}
+.ivmo,
+.ivmo2 {
+  left: 1.55em;
+  top: 2.95em;
+  width: 1.1em;
+  height: 0.55em;
+  border: 0.22em solid #7a2e2e;
+}
+.ivmo {
+  border-top: 0;
+  border-radius: 0 0 1em 1em;
+}
+.ivmo2 {
+  top: 3.15em;
+  border-bottom: 0;
+  border-radius: 1em 1em 0 0;
+  opacity: 0;
+}
+.ivbd {
+  left: 0.6em;
+  top: 4.1em;
+  width: 4.8em;
+  height: 4.8em;
+  border-radius: 1.6em 1.6em 0.7em 0.7em;
+  background: #3b7be8;
+  z-index: 2;
+}
+.ivbd > i {
+  position: absolute;
+  display: block;
+}
+.ivcol {
+  left: 1.55em;
+  top: 0;
+  width: 1.7em;
+  height: 0.9em;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.ivar {
+  top: 0.4em;
+  width: 1.1em;
+  height: 4.2em;
+  border-radius: 0.6em;
+  background: #2f6bd6;
+  transform-origin: 50% 0.5em;
+}
+.ivar.l {
+  left: -0.75em;
+}
+.ivar.r {
+  right: -0.75em;
+}
+.ivar::after {
+  content: '';
+  position: absolute;
+  left: 0.05em;
+  bottom: -0.5em;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #f2c19b;
+}
+.ivlg {
+  top: 8.5em;
+  width: 1.35em;
+  height: 4.3em;
+  border-radius: 0.5em;
+  background: #24324f;
+  transform-origin: 50% 0.3em;
+  z-index: 1;
+}
+.ivlg.l {
+  left: 1.5em;
+}
+.ivlg.r {
+  left: 3.15em;
+}
+.ivlg::after {
+  content: '';
+  position: absolute;
+  left: -0.2em;
+  bottom: -0.35em;
+  width: 1.9em;
+  height: 0.8em;
+  border-radius: 0.5em 0.8em 0.3em 0.3em;
+  background: #1a1a2a;
+}
+@keyframes ivBlink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes ivLeg {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(24deg);
+  }
+  75% {
+    transform: rotate(-24deg);
+  }
+}
+@keyframes ivBob {
+  to {
+    transform: translateY(-0.35em);
+  }
+}
+@keyframes ivHide {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ivShowA {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ivPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ivUp {
+  from {
+    opacity: 0;
+    transform: translateY(1.2em);
+  }
+}
+@keyframes ivFromUp {
+  from {
+    opacity: 0;
+    transform: translateY(-2em) scale(0.85);
+  }
+}
+/* jalan: kaki dan tangan berayun bergantian, badan naik-turun */
+.ivwalk .ivlg.l,
+.ivwalk4 .ivlg.l {
+  animation: ivLeg 0.7s ease-in-out 5;
+}
+.ivwalk .ivlg.r,
+.ivwalk4 .ivlg.r {
+  animation: ivLeg 0.7s ease-in-out 5 reverse;
+}
+.ivwalk .ivar.l,
+.ivwalk4 .ivar.l {
+  animation: ivLeg 0.7s ease-in-out 5 reverse;
+}
+.ivwalk4 .ivar.r {
+  animation: ivLeg 0.7s ease-in-out 5;
+}
+.ivwalk {
+  animation: ivBob 0.35s ease-in-out 10 alternate;
+}
+.ivwalk4 .ivlg,
+.ivwalk4 .ivar {
+  animation-iteration-count: 9 !important;
+  animation-delay: 0.6s !important;
+}
+/* --- konfeti --- */
+.ivcf {
+  left: 50%;
+  top: 30%;
+  width: 0;
+  height: 0;
+  z-index: 8;
+}
+.ivcf i {
+  position: absolute;
+  width: 0.6em;
+  height: 1em;
+  border-radius: 0.15em;
+  background: var(--c);
+  opacity: 0;
+  animation: ivConf 1.9s ease-out both;
+}
+.ivcf1 i {
+  animation-delay: calc(4.2s + var(--d));
+}
+.ivcf2 {
+  left: 26%;
+  top: 22%;
+}
+.ivcf2 i {
+  animation-delay: calc(2.5s + var(--d));
+}
+@keyframes ivConf {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  8% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.28em), -7em) rotate(var(--r));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 0.45em), 12em) rotate(calc(var(--r) * 3));
+  }
+}
+/* --- adegan 1: jalan di kota --- */
+.ivsky {
+  inset: 0;
+  background: linear-gradient(#bcdaff, #eaf4ff 72%);
+}
+.ivsun {
+  left: 47em;
+  top: 2.5em;
+  width: 7em;
+  height: 7em;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe6 0 30%, #fde68a 45%, rgba(253, 230, 138, 0) 70%);
+}
+.ivcl {
+  width: 9em;
+  height: 2.4em;
+  border-radius: 2em;
+  background: #fff;
+  opacity: 0.9;
+  animation: ivCloud 34s linear infinite alternate;
+}
+.ivcl::before {
+  content: '';
+  position: absolute;
+  left: 2em;
+  top: -1.4em;
+  width: 3.8em;
+  height: 3.2em;
+  border-radius: 50%;
+  background: #fff;
+}
+.ivcl.a {
+  left: 5em;
+  top: 5em;
+}
+.ivcl.b {
+  left: 28em;
+  top: 3em;
+  transform: scale(0.7);
+  animation-duration: 44s;
+  animation-direction: alternate-reverse;
+}
+@keyframes ivCloud {
+  to {
+    transform: translateX(9em);
+  }
+}
+.ivcity {
+  left: 0;
+  right: 0;
+  bottom: 6em;
+  height: 18em;
+}
+.ivbl {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  border-radius: 0.4em 0.4em 0 0;
+  background-color: #9cc0f2;
+  background-image: radial-gradient(#dbeafe 0.32em, transparent 0.38em);
+  background-size: 1.8em 2.1em;
+  background-position: 0.2em 0.6em;
+}
+.ivbl:nth-child(even) {
+  background-color: #b4d0f6;
+}
+.ivgr {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6em;
+  background: #c9dcf6;
+  border-top: 0.5em solid #a9c7ef;
+}
+.ivw1 {
+  left: 0;
+  bottom: 4.6em;
+  width: 6em;
+  height: 13em;
+  z-index: 3;
+  transform: translateX(29em);
+  animation: ivIn1 3.5s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+}
+@keyframes ivIn1 {
+  from {
+    transform: translateX(-8em);
+  }
+}
+.ivn0 .ivar.r {
+  transform: rotate(-150deg);
+  animation: ivRaise 0.6s 3.6s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+@keyframes ivRaise {
+  from {
+    transform: rotate(0);
+  }
+}
+/* ijazah di tangan kanan */
+.ivn0 .ivar.r::before {
+  content: '';
+  position: absolute;
+  left: -0.5em;
+  bottom: -1em;
+  width: 2.1em;
+  height: 0.8em;
+  border-radius: 0.35em;
+  background: linear-gradient(90deg, #fff 0 42%, #dc2626 42% 56%, #fff 56%);
+  box-shadow: inset -0.25em 0 0 #e9dcb5;
+  z-index: 2;
+}
+/* topi toga */
+.ivcap {
+  left: 0.3em;
+  top: -1.4em;
+  width: 5.4em;
+  height: 2.6em;
+  z-index: 4;
+  animation: ivToss 1.3s 4.2s cubic-bezier(0.3, 0, 0.5, 1) both;
+}
+.ivcap::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5.4em;
+  height: 1.3em;
+  background: #1f2a44;
+  clip-path: polygon(50% 0, 100% 45%, 50% 100%, 0 45%);
+}
+.ivcap::after {
+  content: '';
+  position: absolute;
+  left: 1.3em;
+  top: 0.9em;
+  width: 2.8em;
+  height: 1.3em;
+  border-radius: 0 0 0.5em 0.5em;
+  background: #1f2a44;
+  box-shadow: 1.9em -0.2em 0 -0.55em #fbbf24;
+}
+@keyframes ivToss {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-7em) rotate(200deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+/* --- adegan 2: kirim lamaran --- */
+.ivwall {
+  inset: 0;
+  background: linear-gradient(#e4eeff, #f4f8ff);
+}
+.ivwin {
+  left: 4em;
+  top: 3.5em;
+  width: 12em;
+  height: 9.5em;
+  border-radius: 0.6em;
+  background: linear-gradient(#bcdaff, #e7f2ff);
+  border: 0.55em solid #fff;
+  box-shadow: 0 0.4em 1.2em rgba(30, 79, 176, 0.14);
+}
+.ivwin i {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 0.45em;
+  margin-left: -0.22em;
+  background: #fff;
+}
+.ivwin::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0.45em;
+  margin-top: -0.22em;
+  background: #fff;
+}
+.ivclk {
+  left: 45em;
+  top: 3em;
+  width: 5.6em;
+  height: 5.6em;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.45em solid #2d6fd6;
+  box-shadow: 0 0.3em 0.8em rgba(30, 79, 176, 0.18);
+}
+.ivclk i {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  display: block;
+  width: 0.34em;
+  margin-left: -0.17em;
+  border-radius: 0.2em;
+  background: #0f2b66;
+  transform-origin: 50% 100%;
+}
+.ivclk .h {
+  height: 1.3em;
+  transform: rotate(60deg);
+  animation: ivSpin 3s 4.4s linear both;
+}
+.ivclk .m {
+  height: 2em;
+  animation: ivSpin 0.5s 4.4s linear 6;
+}
+@keyframes ivSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ivclk .h {
+  animation-name: ivSpinH;
+}
+@keyframes ivSpinH {
+  from {
+    transform: rotate(60deg);
+  }
+  to {
+    transform: rotate(420deg);
+  }
+}
+.ivshelf {
+  left: 22em;
+  top: 7.6em;
+  width: 13em;
+  height: 0.7em;
+  border-radius: 0.3em;
+  background: #c79a6b;
+}
+.ivshelf::before {
+  content: '';
+  position: absolute;
+  left: 1em;
+  bottom: 0.7em;
+  width: 7em;
+  height: 3em;
+  background: linear-gradient(90deg, #7c3aed 0 16%, transparent 16% 20%, #2d6fd6 20% 34%, transparent 34% 38%, #f59e0b 38% 50%, transparent 50% 54%, #34d399 54% 68%);
+  border-radius: 0.2em 0.2em 0 0;
+}
+.ivme {
+  left: 29em;
+  top: 9.6em;
+  width: 6em;
+  height: 13em;
+}
+.ivme .ivlg {
+  display: none;
+}
+.ivtype .ivar.l {
+  transform: rotate(-38deg);
+  animation: ivTyL 0.22s ease-in-out 18 alternate;
+}
+.ivtype .ivar.r {
+  transform: rotate(38deg);
+  animation: ivTyR 0.22s ease-in-out 18 alternate;
+}
+@keyframes ivTyL {
+  from {
+    transform: rotate(-30deg);
+  }
+  to {
+    transform: rotate(-42deg);
+  }
+}
+@keyframes ivTyR {
+  from {
+    transform: rotate(42deg);
+  }
+  to {
+    transform: rotate(30deg);
+  }
+}
+.ivn1 .ivmo {
+  opacity: 0;
+  animation: ivHide 0.3s 4.6s both;
+}
+.ivn1 .ivmo2 {
+  opacity: 1;
+  animation: ivShowA 0.3s 4.6s both;
+}
+.ivsw {
+  left: 5em;
+  top: 0.8em;
+  width: 0.8em;
+  height: 1.1em;
+  border-radius: 50% 0 50% 50%;
+  background: #7cc4ff;
+  transform: rotate(-45deg);
+  z-index: 5;
+  animation: ivSweat 0.6s 5s both;
+}
+@keyframes ivSweat {
+  from {
+    opacity: 0;
+    transform: rotate(-45deg) translate(0.6em, -0.6em);
+  }
+}
+.ivq {
+  left: 2.9em;
+  top: -1.8em;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #fff;
+  color: #7c3aed;
+  font: 700 1.9em/1.5 Poppins, sans-serif;
+  font-style: normal;
+  text-align: center;
+  box-shadow: 0 0.1em 0.3em rgba(30, 79, 176, 0.2);
+  animation: ivPop 0.5s 5.6s both;
+}
+.ivdesk {
+  left: 10em;
+  right: 10em;
+  top: 20.4em;
+  height: 1.5em;
+  border-radius: 0.5em;
+  background: #3d63ad;
+  z-index: 3;
+}
+.ivdesk::before,
+.ivdesk::after {
+  content: '';
+  position: absolute;
+  top: 1.5em;
+  width: 1.3em;
+  height: 16em;
+  background: #2f4f8f;
+}
+.ivdesk::before {
+  left: 2em;
+}
+.ivdesk::after {
+  right: 2em;
+}
+.ivlap {
+  left: 27.6em;
+  top: 14.4em;
+  width: 9em;
+  height: 6.1em;
+  border-radius: 0.5em 0.5em 0.15em 0.15em;
+  background: linear-gradient(#cdd9ec, #aebfdb);
+  z-index: 4;
+}
+.ivlap i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.5em;
+  height: 1.5em;
+  margin: -0.75em 0 0 -0.75em;
+  border-radius: 50%;
+  background: #eef4fd;
+}
+.ivmug {
+  left: 39em;
+  top: 17.6em;
+  width: 2.1em;
+  height: 2.8em;
+  border-radius: 0.2em 0.2em 0.6em 0.6em;
+  background: #fff;
+  z-index: 4;
+}
+.ivmug::after {
+  content: '';
+  position: absolute;
+  right: -0.9em;
+  top: 0.6em;
+  width: 1.1em;
+  height: 1.2em;
+  border: 0.3em solid #fff;
+  border-left: 0;
+  border-radius: 0 0.6em 0.6em 0;
+}
+.ivmug i {
+  position: absolute;
+  left: 0.6em;
+  top: -2.2em;
+  width: 0.7em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  animation: ivSteam 2.2s ease-out infinite;
+}
+@keyframes ivSteam {
+  0% {
+    opacity: 0;
+    transform: translateY(1em) scaleX(0.6);
+  }
+  40% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1.4em) scaleX(1.4);
+  }
+}
+.ivmail {
+  inset: 0;
+  z-index: 6;
+}
+.ivmail i {
+  position: absolute;
+  left: 31em;
+  top: 14em;
+  display: flex;
+  width: 2.8em;
+  height: 2.8em;
+  padding: 0.35em;
+  border-radius: 0.6em;
+  background: #fff;
+  color: #2d6fd6;
+  box-shadow: 0 0.3em 0.8em rgba(30, 79, 176, 0.25);
+  opacity: 0;
+  animation: ivFly 1.3s calc(0.5s + var(--j) * 1.2s) ease-in both;
+}
+.ivmail svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes ivFly {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(1em, -1em) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(17em, -10em) rotate(18deg) scale(0.8);
+  }
+}
+.ivmsg {
+  left: 46em;
+  top: 11.5em;
+  width: 14em;
+  padding: 1em 1.1em;
+  border-radius: 0.9em;
+  background: #fff;
+  box-shadow: 0 0.6em 1.6em rgba(30, 79, 176, 0.18);
+  opacity: 0;
+  animation: ivMsg 4.3s 0.2s both;
+  z-index: 5;
+}
+.ivmsg b {
+  display: block;
+  font: 600 1.3em/1.2 Poppins, sans-serif;
+}
+.ivmsg span {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 1.05em;
+  color: #5b6f91;
+}
+.ivbar {
+  position: relative;
+  display: block;
+  height: 0.6em;
+  margin-top: 0.8em;
+  border-radius: 1em;
+  background: #e2ebf8;
+  overflow: hidden;
+}
+.ivbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1em;
+  background: #2d6fd6;
+  transform-origin: left;
+  animation: ivLoad 1.2s 0.4s ease-in-out 3;
+}
+@keyframes ivLoad {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ivMsg {
+  0% {
+    opacity: 0;
+    transform: translateY(1em);
+  }
+  8%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.6em);
+  }
+}
+.ivphn {
+  left: 48em;
+  top: 10.5em;
+  width: 9em;
+  height: 9em;
+  padding-top: 1.4em;
+  border-radius: 1.4em;
+  background: #fff;
+  border: 0.5em solid #1e293b;
+  text-align: center;
+  box-shadow: 0 0.6em 1.6em rgba(15, 43, 102, 0.22);
+  animation: ivPop 0.5s 4.6s both;
+  z-index: 5;
+}
+.ivphn b {
+  display: block;
+  font: 700 3.4em/1 Poppins, sans-serif;
+  color: #dc2626;
+}
+.ivphn span {
+  display: block;
+  margin-top: 0.2em;
+  font-size: 1.2em;
+  color: #5b6f91;
+}
+/* --- adegan 3: ide portofolio dan editor --- */
+.ivme2 {
+  left: 5em;
+  top: 13em;
+  width: 6em;
+  height: 13em;
+  z-index: 3;
+}
+.ivn2 .ivar.r {
+  transform: rotate(-150deg);
+  animation: ivRaise 0.5s 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.ivbulb {
+  left: 1.4em;
+  top: -5em;
+  display: flex;
+  width: 3.4em;
+  height: 3.4em;
+  padding: 0.4em;
+  border-radius: 50%;
+  color: #b45309;
+  background: radial-gradient(circle, #fff7d1 0 45%, rgba(253, 230, 138, 0.7) 60%, rgba(253, 230, 138, 0) 72%);
+  animation: ivPop 0.5s 0.5s both;
+}
+.ivbulb svg {
+  width: 100%;
+  height: 100%;
+}
+.ived {
+  left: 17em;
+  top: 2.6em;
+  width: 44em;
+  height: 27.5em;
+  border-radius: 1em;
+  background: #fff;
+  box-shadow: 0 1.6em 3em -1em rgba(15, 43, 102, 0.38);
+  overflow: hidden;
+  transform-origin: 10% 70%;
+  animation: ivEd 0.8s 1.5s cubic-bezier(0.2, 0.9, 0.3, 1.08) both;
+  z-index: 4;
+}
+@keyframes ivEd {
+  from {
+    opacity: 0;
+    transform: scale(0.15) translate(-12em, 6em);
+  }
+}
+.ivtop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 2.8em;
+  padding: 0 1em;
+  background: linear-gradient(90deg, #7d2ae8, #2d6fd6);
+  color: #fff;
+}
+.ivtop i {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+}
+.ivtop span {
+  margin-left: 0.6em;
+  font: 600 1.15em Poppins, sans-serif;
+}
+.ivtool {
+  position: absolute;
+  left: 0;
+  top: 2.8em;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  width: 4.2em;
+  padding: 1em 0.9em;
+  background: #f3eefc;
+}
+.ivtool i {
+  height: 2.4em;
+  border-radius: 0.5em;
+  background: #ddd0f7;
+}
+.ivpg {
+  position: absolute;
+  left: 6.2em;
+  top: 4.2em;
+  right: 2em;
+  bottom: 2em;
+  border-radius: 0.6em;
+  background: #f7f9fd;
+  border: 0.15em dashed #cbd6ea;
+}
+.ivpg > * {
+  position: absolute;
+  display: block;
+  animation: ivFromUp 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+.ivph {
+  left: 2em;
+  top: 1.8em;
+  width: 6em;
+  height: 6em;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c7d2fe, #818cf8);
+  animation-delay: 2.6s !important;
+}
+.ivph::after {
+  content: '';
+  position: absolute;
+  left: 1.9em;
+  top: 1.2em;
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 50%;
+  background: #eef2ff;
+  box-shadow: 0 2.6em 0 0.9em #eef2ff;
+  clip-path: circle(2.9em at 1.1em 1.6em);
+}
+.ivnm {
+  left: 4.8em;
+  top: 1.2em;
+  font: 700 2em/1 Poppins, sans-serif;
+  color: #0f2b66;
+  white-space: nowrap;
+  animation-delay: 3.2s !important;
+}
+.ivjob {
+  left: 7.4em;
+  top: 3.9em;
+  font: 600 1.3em/1 Poppins, sans-serif;
+  color: #2d6fd6;
+  white-space: nowrap;
+  animation-delay: 3.6s !important;
+}
+.ivkr {
+  left: 2em;
+  right: 2em;
+  top: 9.6em;
+  display: flex !important;
+  gap: 1.2em;
+  animation: none !important;
+}
+.ivkr i {
+  flex: 1;
+  height: 7.5em;
+  border-radius: 0.6em;
+  animation: ivFromUp 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+.ivkr i:nth-child(1) {
+  background: linear-gradient(135deg, #fde68a, #f59e0b);
+  animation-delay: 4.2s;
+}
+.ivkr i:nth-child(2) {
+  background: linear-gradient(135deg, #bbf7d0, #22c55e);
+  animation-delay: 4.6s;
+}
+.ivkr i:nth-child(3) {
+  background: linear-gradient(135deg, #fbcfe8, #ec4899);
+  animation-delay: 5s;
+}
+.ivct {
+  left: 1.9em;
+  bottom: 1.2em;
+  font-size: 1.05em;
+  color: #476089;
+  white-space: nowrap;
+  animation-delay: 5.6s !important;
+}
+.ivcur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 1.5em;
+  height: 2.1em;
+  background: #0f172a;
+  clip-path: polygon(0 0, 0 100%, 30% 74%, 50% 100%, 64% 94%, 45% 68%, 86% 68%);
+  transform: translate(24em, 23em);
+  animation: ivCur 4.4s 2.2s ease-in-out both;
+  z-index: 3;
+}
+@keyframes ivCur {
+  0% {
+    transform: translate(34em, 22em);
+  }
+  15% {
+    transform: translate(11em, 9em);
+  }
+  30% {
+    transform: translate(19em, 7.5em);
+  }
+  48% {
+    transform: translate(13em, 17em);
+  }
+  64% {
+    transform: translate(22em, 17em);
+  }
+  80% {
+    transform: translate(31em, 17em);
+  }
+  100% {
+    transform: translate(24em, 23em);
+  }
+}
+.ivok {
+  position: absolute;
+  right: 2.2em;
+  bottom: 2.3em;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.5em 1em;
+  border-radius: 2em;
+  background: #16a34a;
+  color: #fff;
+  font: 600 1.15em Poppins, sans-serif;
+  box-shadow: 0 0.4em 1em rgba(22, 163, 74, 0.35);
+  animation: ivPop 0.5s 6.6s both;
+  z-index: 4;
+}
+.ivok svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+/* --- adegan 4: jalur belajar --- */
+.ivsoft {
+  inset: 0;
+  background: linear-gradient(160deg, #eef5ff, #dce9fd);
+}
+.ivsoft.b {
+  background: linear-gradient(160deg, #f3f8ff, #d9e8ff);
+}
+.ivpath {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.ivpath path {
+  fill: none;
+  stroke: #a3c3f1;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 12;
+}
+.ivst {
+  left: calc(var(--x) * 1em);
+  top: calc(var(--y) * 1em);
+  width: 11em;
+  margin: -2.4em 0 0 -5.5em;
+  text-align: center;
+  z-index: 2;
+}
+.ivst span {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.8em;
+  height: 4.8em;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.32em solid #bcd5f7;
+  color: #2d6fd6;
+  box-shadow: 0 0.4em 1em rgba(30, 79, 176, 0.14);
+}
+.ivst span > svg {
+  width: 2.2em;
+  height: 2.2em;
+}
+.ivst span i {
+  position: absolute;
+  right: -0.5em;
+  top: -0.5em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #fff;
+  animation: ivPop 0.45s var(--t) both;
+}
+.ivst span i svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.ivst b {
+  display: block;
+  margin-top: 0.35em;
+  font: 600 1.35em/1.2 Poppins, sans-serif;
+  color: #0f2b66;
+}
+.ivst small {
+  display: block;
+  font-size: 1.05em;
+  color: #5b6f91;
+}
+.ivw4 {
+  left: 0;
+  top: 0;
+  width: 6em;
+  height: 13em;
+  z-index: 3;
+  transform: translate(56em, 3.8em);
+  animation: ivPath 6.6s 0.6s linear both;
+}
+.ivw4 .ivrk {
+  transform: scale(0.55);
+  transform-origin: 50% 100%;
+}
+@keyframes ivPath {
+  0% {
+    transform: translate(3em, 7.8em);
+  }
+  11% {
+    transform: translate(9.9em, 2.8em);
+  }
+  23%,
+  27% {
+    transform: translate(16em, -2.2em);
+  }
+  38% {
+    transform: translate(22.6em, 2.8em);
+  }
+  50%,
+  54% {
+    transform: translate(30em, 7.8em);
+  }
+  65% {
+    transform: translate(37em, 1.8em);
+  }
+  77%,
+  81% {
+    transform: translate(44em, -4.2em);
+  }
+  90% {
+    transform: translate(51.5em, 0.2em);
+  }
+  100% {
+    transform: translate(56em, 3.8em);
+  }
+}
+/* --- adegan 5: dipanggil interview --- */
+.ivme5 {
+  left: 15em;
+  top: 11em;
+  width: 6em;
+  height: 13em;
+  z-index: 3;
+}
+.ivjoy {
+  animation: ivJump 0.6s 2.6s ease-out 3;
+}
+@keyframes ivJump {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-3.2em);
+  }
+}
+.ivjoy .ivar.l {
+  transform: rotate(150deg);
+  animation: ivRaise 0.4s 2.4s ease-out both;
+}
+.ivjoy .ivar.r {
+  transform: rotate(-150deg);
+  animation: ivRaise 0.4s 2.4s ease-out both;
+}
+.ivjoy .ivmo {
+  height: 0.9em;
+  background: #7a2e2e;
+}
+.ivcall {
+  left: 34em;
+  top: 4.6em;
+  width: 13em;
+  height: 24em;
+  border-radius: 2em;
+  background: #0f172a;
+  box-shadow: 0 1.4em 2.6em -0.8em rgba(15, 23, 42, 0.5);
+  animation: ivRing 0.12s 0.3s 12 alternate;
+  z-index: 4;
+}
+@keyframes ivRing {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+.ivscr {
+  position: absolute;
+  inset: 0.8em;
+  display: block;
+  border-radius: 1.4em;
+  background: linear-gradient(#dbeafe, #f5f9ff);
+}
+.ivnt {
+  position: absolute;
+  left: 1.5em;
+  right: 1.5em;
+  top: 3.2em;
+  padding: 1em;
+  border-radius: 1em;
+  background: #fff;
+  box-shadow: 0 0.4em 1em rgba(15, 43, 102, 0.18);
+  z-index: 2;
+  animation: ivFromUp 0.5s 1.1s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+.ivnt b {
+  display: block;
+  font: 600 1.25em/1.2 Poppins, sans-serif;
+  color: #15803d;
+}
+.ivnt span {
+  display: block;
+  margin-top: 0.35em;
+  font-size: 1em;
+  line-height: 1.4;
+  color: #334155;
+}
+/* --- adegan 6: penutup --- */
+.ivend {
+  inset: 0;
+  background: linear-gradient(135deg, #0f2b66, #2d6fd6 60%, #7c3aed);
+}
+.ivfc {
+  transform: rotate(var(--r));
+  width: 6em;
+  height: 8em;
+  border-radius: 0.8em;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1em 2em rgba(0, 0, 0, 0.25);
+  animation: ivFloat 4s ease-in-out infinite alternate;
+}
+.ivfc::before {
+  content: '';
+  display: block;
+  height: 2.2em;
+  border-radius: 0.8em 0.8em 0 0;
+  background: var(--c);
+}
+@keyframes ivFloat {
+  to {
+    transform: translateY(-1.2em) rotate(calc(var(--r) * -0.4));
+  }
+}
+.ivfin {
+  left: 0;
+  right: 0;
+  top: 7.5em;
+  text-align: center;
+  color: #fff;
+}
+.ivlogo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5em;
+  height: 5em;
+  border-radius: 1.2em;
+  background: rgba(255, 255, 255, 0.18);
+  animation: ivPop 0.6s 0.2s both;
+}
+.ivlogo svg {
+  width: 2.6em;
+  height: 2.6em;
+  color: #fff;
+}
+.ivfin h3 {
+  margin: 0.35em 0 0.25em;
+  font: 700 3.2em/1.15 Poppins, sans-serif;
+  color: #fff;
+  animation: ivUp 0.7s 0.5s both;
+}
+.ivfin p {
+  margin: 0;
+  font-size: 1.5em;
+  opacity: 0.88;
+  animation: ivUp 0.7s 0.8s both;
+}
+/* --- teks cerita: di bawah gambar seperti subtitle, jadi adegan tidak tertutup di layar kecil --- */
+.ivcap0 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(2.7em + 12px);
+  padding: 10px 16px 2px;
+  background: #0f2b66;
+  color: #fff;
+  font-size: 14px;
+  font-size: clamp(13px, 1.9cqw, 17px);
+  line-height: 1.35;
+  text-align: center;
+}
+.ivcap0 span.in {
+  animation: ivUp 0.45s both;
+}
+/* --- tombol pemutar --- */
+.ivctl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #0f2b66;
+  color: #fff;
+}
+.ivpb {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  cursor: pointer;
+}
+.ivpb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+.ivpb svg {
+  width: 18px;
+  height: 18px;
+}
+.ivprog {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.ivprog button {
+  position: relative;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ivprog button::before,
+.ivprog i {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.25);
+}
+.ivprog i {
+  display: block;
+  background: #93c5fd;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.1s linear;
+}
+.ivprog button:hover::before {
+  background: rgba(255, 255, 255, 0.4);
+}
+.ivtm {
+  flex: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+@media (max-width: 460px) {
+  .ivtm {
+    display: none;
+  }
+  .ivctl {
+    gap: 8px;
+    padding: 6px 8px;
+  }
+}
+/* kurangi animasi: animasi intro yang berulang cukup sekali (langsung ke pose akhir), bukan berputar tiap frame */
+@media (prefers-reduced-motion: reduce) {
+  .ivs *,
+  .ivs *::before,
+  .ivs *::after {
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+  }
+}

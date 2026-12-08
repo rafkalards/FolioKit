@@ -129,7 +129,7 @@ Buka https://rafkalards.github.io/FolioKit/ di browser HP atau laptop.
 
 ### Tanpa internet
 
-1. Buka link di atas sekali waktu ada internet. Materi, gambar, dan video intro otomatis kesimpan di browser.
+1. Buka link di atas sekali waktu ada internet. Materi, gambar, dan animasi intro otomatis kesimpan di browser.
 2. Habis itu link yang sama tetap bisa dibuka walaupun lagi nggak ada sinyal, asal di HP atau laptop dan browser yang sama.
 3. Biar lebih gampang, pasang sebagai aplikasi:
    - Android (Chrome): menu ⋮, lalu Tambahkan ke layar utama atau Instal aplikasi.
@@ -157,8 +157,6 @@ FolioKit/
 ├── index.html          kerangka halaman
 ├── style.css           semua tampilan
 ├── script.js           semua logika dan isi materi
-├── intro.mp4           video intro
-├── intro-poster.jpg    sampul video intro
 ├── sw.js               penyimpan file buat mode offline
 ├── manifest.json       nama dan ikon aplikasi
 ├── fonts/              font Poppins dan Inter
