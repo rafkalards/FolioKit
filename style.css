@@ -14253,3 +14253,7 @@ html.lite .js .ji::after {
   min-width: 0;
   line-height: 1.3;
 }
+/* kartu Gaya template tidak naik saat disorot: geser 3px membuat kartu goyang kalau kursor di tepi bawahnya */
+.tpc:hover {
+  transform: none;
+}
