@@ -2440,6 +2440,27 @@ html.vt .scr {
     opacity: 0;
   }
 }
+/* variabel kartu miring hanya dipakai kartunya sendiri: tidak diwariskan, jadi isi kartu tidak ikut dihitung ulang tiap gerakan mouse */
+@property --rx {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --ry {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --shx {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --shy {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 10px;
+}
 .tilt {
   transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
   transition:
@@ -4888,9 +4909,12 @@ html.tx .scr {
 }
 .vis [data-path] {
   transition:
-    left 0.8s cubic-bezier(0.6, 0, 0.3, 1),
-    top 0.8s cubic-bezier(0.6, 0, 0.3, 1),
+    translate 0.8s cubic-bezier(0.6, 0, 0.3, 1),
     opacity 0.4s;
+}
+/* satuan cqw/cqh untuk gerakan translate di gambaran materi */
+.vis {
+  container-type: size;
 }
 .vp {
   background: #fff;

@@ -2051,8 +2051,23 @@ function fx() {
     if (el._fx) return;
     el._fx = 1;
     el.classList.add('tilt', 'glow');
+    // dihitung paling banyak sekali per frame: mouse bisa mengirim 125-1000 gerakan per detik,
+    // dan tiap baca posisi + tulis gaya memaksa browser menghitung ulang
+    let ev = null,
+      raf = 0,
+      box = null,
+      gen = -1; // ukuran kartu diukur sekali saat kursor masuk (diulang kalau ada yang digulir)
+    el.addEventListener('pointerenter', () => (box = null));
     el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect(),
+      ev = e;
+      if (!raf) raf = requestAnimationFrame(tiltF);
+    });
+    const tiltF = () => {
+      raf = 0;
+      const e = ev;
+      if (!e || !el.isConnected) return;
+      if (gen != pxGen) (box = null), (gen = pxGen);
+      const r = box || (box = el.getBoundingClientRect()),
         x = (e.clientX - r.left) / r.width,
         y = (e.clientY - r.top) / r.height;
       el.style.setProperty('--mx', x * 100 + '%');
@@ -2064,8 +2079,11 @@ function fx() {
       // bayangan bergeser berlawanan arah miring, supaya kartu terasa terangkat
       el.style.setProperty('--shx', ((0.5 - x) * 14).toFixed(1) + 'px');
       el.style.setProperty('--shy', (8 + (y - 0.5) * 12).toFixed(1) + 'px');
-    });
+    };
     el.addEventListener('pointerleave', () => {
+      ev = null;
+      cancelAnimationFrame(raf);
+      raf = 0;
       el.style.setProperty('--rx', '0deg');
       el.style.setProperty('--ry', '0deg');
     });
@@ -3246,13 +3264,17 @@ function visRun(root) {
         return [+a, b.split(',')];
       }),
     }));
+  // gerakan memakai translate (diurus kartu grafis) dari titik awal, bukan left/top yang memaksa hitung ulang tata letak tiap frame;
+  // satuan cqw/cqh mengikuti ukuran kotak .vis, jadi tetap pas saat layar berubah ukuran
+  const pos = (m, c) => {
+    const o = m.p[0][1];
+    m.e.style.left = o[0] + '%';
+    m.e.style.top = o[1] + '%';
+    m.e.style.translate = c[0] == o[0] && c[1] == o[1] ? '' : `calc(${c[0] - o[0]} * 1cqw) calc(${c[1] - o[1]} * 1cqh)`;
+  };
   if (RM.matches) {
     els.forEach((e) => e.classList.add('on'));
-    mv.forEach((m) => {
-      const l = m.p[m.p.length - 1][1];
-      m.e.style.left = l[0] + '%';
-      m.e.style.top = l[1] + '%';
-    });
+    mv.forEach((m) => pos(m, m.p[m.p.length - 1][1]));
     return;
   }
   // jam sendiri yang hanya maju saat animasi berjalan: berhenti di posisinya saat mode hemat (IDLE),
@@ -3283,8 +3305,7 @@ function visRun(root) {
         const k = c.join();
         if (m.e._c !== k) {
           m.e._c = k;
-          m.e.style.left = c[0] + '%';
-          m.e.style.top = c[1] + '%';
+          pos(m, c);
         }
       });
     };
@@ -6037,7 +6058,12 @@ function mDone(b, i) {
 }
 /* cahaya mendekat mengikuti kursor */
 let pxF = 0,
-  pxE = null;
+  pxE = null,
+  pxC = null; // posisi elemen disimpan sebentar supaya tidak diukur ulang tiap frame (ukur setelah tulis gaya = hitung ulang paksa)
+let pxGen = 0; // naik setiap ada yang digulir/ukuran layar berubah: posisi tersimpan dianggap basi
+const pxDrop = () => ((pxC = null), pxGen++);
+addEventListener('scroll', pxDrop, { capture: true, passive: true });
+addEventListener('resize', pxDrop, { passive: true });
 document.addEventListener(
   'pointermove',
   (e) => {
@@ -6048,8 +6074,12 @@ document.addEventListener(
       pxF = 0;
       const ev = pxE;
       // baca semua posisi dulu, baru tulis semua gaya (kalau diselang-seling, browser menghitung ulang tata letak berkali-kali)
-      const els = [...document.querySelectorAll('.at,.stg,.bd,.kc,.op,.flip .ff')],
-        rs = els.map((el) => el.getBoundingClientRect());
+      const now = performance.now();
+      if (!pxC || now - pxC.t > 400 || !pxC.els.every((el) => el.isConnected)) {
+        const els = [...document.querySelectorAll('.at,.stg,.bd,.kc,.op,.flip .ff')];
+        pxC = { t: now, els, rs: els.map((el) => el.getBoundingClientRect()) };
+      }
+      const { els, rs } = pxC;
       els.forEach((el, k) => {
         const r = rs[k];
         if (!r.width) return;
