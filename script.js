@@ -3151,10 +3151,10 @@ const VIS = [
       ['FOTO', 0],
     ];
     return `<div class="vis" data-len="8.5">
- ${F.map((f, k) => `<div class="a vfile ${f[1] ? '' : 'bad'}" data-on="${0.2 + k * 0.12}" data-off="${2.2 + k * 0.35}" data-path="0:${10 + k * 16},18;${1.6 + k * 0.35}:50,46" style="left:${10 + k * 16}%;top:18%">${f[0]}</div>`).join('')}
- <div class="a vfun" data-on="0.6"></div><div class="a vlab" data-on="0.8" style="left:4%;top:12%;padding:3px 9px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px #bcd6f6">Saringan: relevan · berkualitas · terbukti</div>
+ ${F.map((f, k) => `<div class="a vfile ${f[1] ? '' : 'bad'}" data-on="${0.2 + k * 0.12}" data-off="${1.95 + [4, 2, 0, 1, 3, 5][k] * 0.45}" data-path="0:${10 + k * 16},30;${1.4 + [4, 2, 0, 1, 3, 5][k] * 0.45}:50,54" style="left:${10 + k * 16}%;top:30%">${f[0]}</div>`).join('')}
+ <div class="a vfun" data-on="0.6"></div><div class="a vlab" data-on="0.8" style="left:4%;top:4%;padding:3px 9px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px #bcd6f6">Saringan: relevan · berkualitas · terbukti</div>
  ${['#93c5fd', '#fcd34d', '#c4b5fd'].map((c, k) => `<div class="a vout pop" data-on="${4.4 + k * 0.35}" style="left:${36 + k * 14}%;top:82%;background:${c}"></div>`).join('')}
- <div class="a vlab v2l" data-on="5.6" style="left:72%;top:76%">3–6 karya terbaik</div><div class="a vlab" data-on="3.6" style="left:4%;top:44%;color:#b91c1c">✗ tidak nyambung<br>dibuang</div></div>`;
+ <div class="a vlab v2l" data-on="5.6" style="left:72%;top:76%">3–6 karya terbaik</div><div class="a vlab" data-on="3.6" style="left:4%;top:52%;color:#b91c1c">✗ tidak nyambung<br>dibuang</div></div>`;
   },
   () => {
     const M2 = [
@@ -3183,11 +3183,11 @@ const VIS = [
  ]
    .map(
      (c, k) =>
-       `<div class="a vsw grow" data-on="${2.2 + k * 0.3}" style="left:${10 + k * 28}%;width:24%;background:${c[0]}"></div><div class="a vlab" data-on="${2.4 + k * 0.3}" style="left:${10 + k * 28}%;top:16%;font-size:10px">${c[1]}%</div>`,
+       `<div class="a vsw grow" data-on="${2.2 + k * 0.3}" style="left:${10 + k * 28}%;width:24%;background:${c[0]}"></div><div class="a vlab" data-on="${2.4 + k * 0.3}" style="left:${10 + k * 28}%;top:16%;width:24%;text-align:center;font-size:10px">${c[1]}%</div>`,
    )
    .join('')}<span class="vlab">Warna</span></div>
  <div class="a vcell" style="left:51%"><div class="a vaa pop" data-on="3.6">Aa</div>${[70, 50, 60].map((w, k) => `<i class="a vl grow" data-on="${4 + k * 0.25}" style="left:12%;top:${52 + k * 10}%;width:${w}%;height:${k ? 6 : 9}px"></i>`).join('')}<span class="vlab">Tipografi</span></div>
- <div class="a vcell" style="left:75.5%">${[0, 1, 2].map((k) => `<div class="a vmini" style="left:${6 + k * 31}%"><i class="vmh" data-on="${5.2 + k * 0.2}" style="opacity:1;transform:none"></i></div>`).join('')}<div class="a vlab" data-on="5.9" style="left:0;right:0;top:70%;text-align:center;color:#15803d">✓ sama semua</div><span class="vlab">Konsistensi</span></div></div>`,
+ <div class="a vcell" style="left:75.5%">${[0, 1, 2].map((k) => `<div class="a vmini" style="left:${6 + k * 31}%"><i class="vmh" data-on="${5.2 + k * 0.2}" style="opacity:1;transform:none"></i></div>`).join('')}<div class="a vlab v5k" data-on="5.9" style="left:0;right:0;top:70%;text-align:center;color:#15803d">✓ sama semua</div><span class="vlab">Konsistensi</span></div></div>`,
   () => {
     const ST = ['Template', 'Isi data', 'Karya', 'Rapikan'];
     return `<div class="vis" data-len="8">
@@ -3208,7 +3208,7 @@ const VIS = [
  ]
    .map(
      (b, k) =>
-       `<div class="a vbadge v6b" data-on="${2.8 + k * 0.6}" data-path="0:18,46;${2.8 + k * 0.6}:58,${22 + k * 28}" style="left:18%;top:46%"><i style="background:${b[1]}">${b[0]}</i><span>${b[2]}</span></div>`,
+       `<div class="a vbadge v6b" data-on="${2.8 + k * 0.6}" data-path="0:66,${22 + k * 28};${2.8 + k * 0.6}:58,${22 + k * 28}" style="left:66%;top:${22 + k * 28}%"><i style="background:${b[1]}">${b[0]}</i><span>${b[2]}</span></div>`,
    )
    .join('')}</div>`,
   () => `<div class="vis" data-len="9">
