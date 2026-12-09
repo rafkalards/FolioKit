@@ -3163,7 +3163,7 @@ html.lite .js .ji::after { animation: auto ease 0s 1 normal none running none; }
 .cedrng { display: flex; align-items: center; gap: 6px; font: 500 12px Inter, sans-serif; color: var(--mute); white-space: nowrap; flex: 0 0 auto; }
 .cedrng input { width: 78px; accent-color: var(--p); }
 .cedpdf { flex: 0 0 auto; }
-.cedpop { position: fixed; z-index: 70; min-width: 210px; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: rgba(15, 43, 102, 0.2) 0px 16px 36px; animation: 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) 0s 1 normal both running cedPop; }
+.cedpop { position: fixed; z-index: 70; min-width: 210px; max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: rgba(15, 43, 102, 0.2) 0px 16px 36px; animation: 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) 0s 1 normal both running cedPop; }
 @keyframes cedPop { 
   0% { opacity: 0; transform: translateY(-4px) scale(0.97); }
 }
@@ -3324,7 +3324,11 @@ html.lite .js .ji::after { animation: auto ease 0s 1 normal none running none; }
   .cedrail button span { display: none; }
   .cedrail button { flex: 0 0 auto; min-width: 0px; width: 44px; }
   .cedpan { inset: 0px auto 0px 56px; width: 280px; height: auto; }
-  .cedft { display: none; }
+  .cedft { padding: 3px 6px; gap: 4px; }
+  .cedthi { --k: 0.04; border-radius: 5px; }
+  .cedth small { left: 5px; bottom: 4px; font-size: 9px; line-height: 13px; padding: 0px 4px; }
+  .cedadd { width: 36px; height: 36px; font-size: 20px; }
+  .cedzl { min-width: 40px; }
 }
 #stprint { display: none; }
 @media print {

@@ -2966,7 +2966,14 @@ function ivaRiserAt(at, t, d) {
 // dijalankan tiap detak jam intro: jadwalkan bunyi 0,4 detik ke depan
 function ivaRun() {
   if (!IV || IV.paused || S.ivm) return;
-  const ac = muCtx();
+  // browser tanpa Web Audio (lama / bawaan aplikasi): intro tetap jalan tanpa musik dan efek, narasi tetap
+  if (!(window.AudioContext || window.webkitAudioContext)) return;
+  let ac;
+  try {
+    ac = muCtx();
+  } catch (e) {
+    return;
+  }
   if (ac.state != 'running') return;
   if (!IVA.seg) ivaSeg();
   const ev = IVA.ev || (IVA.ev = ivaBuild()),
@@ -7620,7 +7627,10 @@ function cvMenu(btn) {
   document.body.appendChild(m);
   const r = btn.getBoundingClientRect();
   m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left)) + 'px';
-  m.style.top = (r.bottom + m.offsetHeight + 8 > innerHeight ? r.top - m.offsetHeight - 6 : r.bottom + 6) + 'px';
+  // di bawah tombol kalau muat, di atasnya kalau tidak, dan selalu di dalam layar (layar pendek: menu bisa digulir)
+  let top = r.bottom + m.offsetHeight + 8 > innerHeight ? r.top - m.offsetHeight - 6 : r.bottom + 6;
+  top = Math.max(8, Math.min(top, innerHeight - m.offsetHeight - 8));
+  m.style.top = top + 'px';
   const f = m.querySelector('button');
   if (f) f.focus();
   setTimeout(() => {
