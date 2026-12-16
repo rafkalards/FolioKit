@@ -549,8 +549,32 @@ function loadUser(uid) {
       S.ev = Object.assign(def().ev, o.ev || {});
       S.pre = Object.assign(def().pre, o.pre || {});
       S.tour = o.tour || {};
+      stFix();
     }
   } catch (e) {}
+}
+// data tersimpan yang rusak sebagian (diubah manual, cadangan lama, atau versi lain) tidak boleh membuat layar gagal:
+// setiap isian yang jenisnya tidak cocok dengan bawaan diganti nilai bawaan
+function stFix() {
+  const D = def(),
+    obj = (v) => v && typeof v == 'object' && !Array.isArray(v);
+  for (const k in D) {
+    const d = D[k],
+      v = S[k];
+    if (obj(d)) {
+      if (!obj(v)) S[k] = d;
+      else for (const j in d) if (d[j] !== null && v[j] != null && typeof v[j] != typeof d[j] && !(obj(d[j]) && obj(v[j]))) v[j] = d[j];
+      for (const j in d) if (obj(d[j]) && !obj(S[k][j])) S[k][j] = d[j];
+    } else if (d !== null && typeof v != typeof d && !(typeof d == 'number' && typeof v == 'boolean')) S[k] = d;
+  }
+  ['tg', 'mk', 'acc', 'sim', 'sv'].forEach((k) => S[k] != null && typeof S[k] != 'object' && typeof S[k] != 'string' && typeof S[k] != 'number' && (S[k] = null));
+  if (S.tg != null && !obj(S.tg)) S.tg = null;
+  ['set', 'st'].forEach((k) => k in S && !obj(S[k]) && delete S[k]);
+  if ('cv' in S && S.cv !== null && !(obj(S.cv) && Array.isArray(S.cv.pg) && S.cv.pg.length && S.cv.pg.every((p) => obj(p) && Array.isArray(p.el)))) S.cv = null;
+  if (S.cv) {
+    S.cv.pg.forEach((p) => (p.el = p.el.filter((e) => obj(e) && ['tx', 'sh', 'img', 'ln'].includes(e.t))));
+    if (!Array.isArray(S.cv.up)) S.cv.up = [];
+  }
 }
 const save = () => {
   if (!UID) return;
@@ -5692,6 +5716,7 @@ function bakLoad(inp) {
       S.ev = Object.assign(def().ev, n.ev || {});
       S.pre = Object.assign(def().pre, n.pre || {});
       S.tour = n.tour || {};
+      stFix();
       save();
       hdr();
       sfx('ok');
@@ -6925,6 +6950,69 @@ function cvMake(key, tp) {
   }
   return { bg, el };
 }
+/* ---------- foto Studio di IndexedDB ----------
+   localStorage cuma ~5 MB dan dipakai bersama progres belajar; foto disimpan terpisah di IndexedDB (jauh lebih besar)
+   dan di S cukup ditulis rujukannya "idb:<kunci>". Kalau IndexedDB tidak tersedia (mode privat tertentu), foto tetap
+   disimpan langsung di S seperti sebelumnya. IMGC: salinan di memori supaya tampilan tetap bisa dibuat langsung. */
+const IMGC = new Map();
+let IMGDB = null;
+const cvSrc = (s) => (typeof s == 'string' && s.startsWith('idb:') ? IMGC.get(s.slice(4)) || '' : s || '');
+const idbReq = (r) => new Promise((ok, no) => ((r.onsuccess = () => ok(r.result)), (r.onerror = () => no(r.error))));
+const idbSt = (m) => IMGDB.transaction('i', m).objectStore('i');
+function imgPut(url) {
+  if (!IMGDB || !/^data:image\//.test(url)) return Promise.resolve(url);
+  const k = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  IMGC.set(k, url);
+  return idbReq(idbSt('readwrite').put(url, k)).then(
+    () => 'idb:' + k,
+    () => (IMGC.delete(k), url),
+  );
+}
+// semua tempat foto di data Studio (baru dan lama)
+function imgRefs(fn) {
+  const d = S.cv;
+  if (d) {
+    (d.up || []).forEach((u) => u && fn(u, 's'));
+    (d.pg || []).forEach((p) => (p.el || []).forEach((e) => e && e.t == 'img' && fn(e, 'src')));
+  }
+  if (S.st) {
+    if (S.st.foto) fn(S.st, 'foto');
+    (S.st.karya || []).forEach((k) => k && k.img && fn(k, 'img'));
+  }
+}
+// pindahkan foto yang masih tersimpan langsung (data:) ke IndexedDB; yang sama cukup disimpan sekali
+async function imgMove() {
+  if (!IMGDB) return 0;
+  const todo = [];
+  imgRefs((o, f) => /^data:image\//.test(o[f]) && todo.push([o, f]));
+  if (!todo.length) return 0;
+  const same = new Map();
+  for (const [o, f] of todo) {
+    if (!same.has(o[f])) same.set(o[f], await imgPut(o[f]));
+    o[f] = same.get(o[f]);
+  }
+  save();
+  return todo.length;
+}
+const IMGREADY = (async () => {
+  try {
+    if (!window.indexedDB) return;
+    const r = indexedDB.open('pdc_img', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('i');
+    IMGDB = await Promise.race([idbReq(r), new Promise((_, no) => setTimeout(() => no('lama'), 4000))]);
+    const st = idbSt('readonly'),
+      [ks, vs] = await Promise.all([idbReq(st.getAllKeys()), idbReq(st.getAll())]);
+    ks.forEach((k, j) => IMGC.set(k, vs[j]));
+    // buang foto yang tidak dipakai lagi (setelah foto lama dipindahkan)
+    await imgMove();
+    const used = new Set();
+    imgRefs((o, f) => typeof o[f] == 'string' && o[f].startsWith('idb:') && used.add(o[f].slice(4)));
+    const st2 = idbSt('readwrite');
+    ks.forEach((k) => !used.has(k) && (st2.delete(k), IMGC.delete(k)));
+  } catch (e) {
+    IMGDB = null;
+  }
+})();
 const cvTplPages = (tp) => ['sampul', 'tentang', 'karya', 'kontak'].map((k) => cvMake(k, tp));
 const cvD = () => {
   if (!S.cv || !S.cv.pg || !S.cv.pg.length) {
@@ -6955,7 +7043,7 @@ function cvElH(e) {
   }
   if (e.t == 'img') {
     st += `border-radius:${Math.min(e.rad || 0, Math.min(e.w, e.h) / 2)}px;`;
-    return `<div class="cvpe cvpim${e.src ? '' : ' cvpnone'}" data-id="${e.id}" style="${st}">${e.src ? `<i style="background-image:url('${e.src}');background-size:${e.fit || 'cover'}"></i>` : `<i></i><b>${I('dl')}<span>Taruh fotomu</span></b>`}</div>`;
+    return `<div class="cvpe cvpim${e.src ? '' : ' cvpnone'}" data-id="${e.id}" style="${st}">${e.src ? `<i style="background-image:url('${cvSrc(e.src)}');background-size:${e.fit || 'cover'}"></i>` : `<i></i><b>${I('dl')}<span>Taruh fotomu</span></b>`}</div>`;
   }
   if (e.t == 'ln') {
     st += `height:${e.bw}px;background:${e.c};border-radius:${e.bw}px;`;
@@ -7019,6 +7107,13 @@ SCR.studio = () => {
 };
 AFT.studio = () => {
   cvD();
+  // foto dari IndexedDB belum termuat (baru buka halaman) atau masih ada foto lama: gambar ulang setelah siap
+  IMGREADY.then(imgMove).then((n) => {
+    if (cur.r == 'studio' && (n || [...document.querySelectorAll('#ced .cvpim i,#ced .cedup button')].some((x) => !/url\(.+\)/.test(x.style.backgroundImage)))) {
+      cvAll();
+      if (CV.tab == 'up') cvPan();
+    }
+  });
   CV.edit = null;
   if (CV.sel && !cvGet(CV.sel)) CV.sel = null;
   cvAll();
@@ -7029,6 +7124,7 @@ AFT.studio = () => {
     CV.ro.observe(ws);
   }
   ws.addEventListener('wheel', cvWheel, { passive: false });
+  cvPinch(ws);
   const st = document.getElementById('cedst');
   st.addEventListener('pointerdown', cvDown);
   st.addEventListener('dblclick', cvDbl);
@@ -7078,6 +7174,56 @@ function cvZoom(k) {
   else CV.z = Math.max(0.15, Math.min(3, Math.round(((CV.zz || 0.5) * (k > 0 ? 1.2 : 1 / 1.2)) * 100) / 100));
   cvFit();
 }
+// cubit dua jari di ruang kerja (HP/tablet): perbesar/perkecil halaman, titik di antara jari tetap di tempatnya
+function cvPinch(ws) {
+  let P = null;
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  ws.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length != 2) return;
+      const D = CV.drag;
+      if (D) {
+        // jari kedua turun saat menggeser elemen: batalkan geserannya, lanjut cubit
+        const el = cvGet(D.id);
+        if (el && D.o) Object.assign(el, D.o);
+        D.moved = 0;
+        cvUp();
+        cvStage();
+      }
+      const r = ws.getBoundingClientRect(),
+        t = e.touches;
+      P = { d: dist(t), z: CV.zz || 1, cx: (t[0].clientX + t[1].clientX) / 2 - r.left, cy: (t[0].clientY + t[1].clientY) / 2 - r.top, sl: ws.scrollLeft, st: ws.scrollTop };
+      // elemen yang disentuh bisa digambar ulang saat dipilih; gerakan jari tetap dikirim ke elemen lamanya
+      // (yang sudah lepas dari halaman), jadi dengarkan juga di situ
+      P.tg = [...new Set([...t].map((x) => x.target))].filter((x) => x && x != ws);
+      P.tg.forEach((x) => x.addEventListener('touchmove', mv, { passive: false }));
+    },
+    { passive: true },
+  );
+  const mv = (e) => {
+      if (!P || e.touches.length != 2 || e.__pz) return;
+      e.__pz = 1;
+      e.preventDefault();
+      const z = Math.max(0.15, Math.min(3, P.z * (dist(e.touches) / P.d)));
+      CV.z = Math.round(z * 1000) / 1000;
+      cvFit();
+      const k = CV.zz / P.z;
+      ws.scrollLeft = (P.sl + P.cx) * k - P.cx;
+      ws.scrollTop = (P.st + P.cy) * k - P.cy;
+    };
+  ws.addEventListener('touchmove', mv, { passive: false });
+  const end = (e) => {
+    if (P && e.touches.length < 2) {
+      (P.tg || []).forEach((x) => x.removeEventListener('touchmove', mv));
+      P = null;
+    }
+  };
+  ws.addEventListener('touchend', end, { passive: true });
+  ws.addEventListener('touchcancel', end, { passive: true });
+  // Safari iPhone: jangan ikut memperbesar seluruh halaman
+  ws.addEventListener('gesturestart', (e) => e.preventDefault());
+}
 function cvWheel(e) {
   if (!e.ctrlKey && !e.metaKey) return;
   e.preventDefault();
@@ -7106,6 +7252,7 @@ function cvSel(id, keepTab) {
 /* ---------- geser, ubah ukuran, putar ---------- */
 function cvDown(ev) {
   if (ev.button > 0) return;
+  if (CV.drag && CV.drag.pid != ev.pointerId) return; // jari kedua: dipakai untuk cubit, bukan geser elemen lain
   const h = ev.target.closest('[data-h]'),
     n = ev.target.closest('.cvpe');
   let e;
@@ -7463,7 +7610,7 @@ function cvImgFile(f, cb) {
         const png = c.toDataURL('image/png');
         if (png.length < 260000) url = png;
       }
-      cb({ s: url, w: c.width, h: c.height });
+      imgPut(url).then((s) => cb({ s, w: c.width, h: c.height }));
     };
     im.onerror = () => toast('Gambarnya nggak bisa dibuka. Coba file lain.');
     im.src = r.result;
@@ -7720,7 +7867,7 @@ function cvPan() {
 <p class="cedlb">Gaya cepat</p><div class="cedtxg"><button onclick="cvAddTx('k')"><b style="letter-spacing:3px;font-size:11px">LABEL KECIL</b></button><button onclick="cvAddTx('l')"><span>• Daftar poin</span></button><button onclick="cvAddTx('q')"><i style="font-family:Georgia,serif">“Kutipan”</i></button></div>
 <p class="cedhint">Klik dua kali teks di halaman untuk mengetik. Tarik sudutnya untuk memperbesar huruf, tarik sisinya untuk melebarkan kotak.</p>`;
   if (t == 'up')
-    H = `<label class="btn cedupb">${I('dl')} Unggah gambar<input type="file" accept="image/*" multiple onchange="cvUpload(this)"></label><p class="cedhint">Foto dan karyamu dikecilkan otomatis supaya muat di penyimpanan browser. Pilih bingkai foto di halaman dulu kalau mau langsung mengisinya.</p>${d.up.length ? `<div class="cedupg">${d.up.map((u, j) => `<div class="cedup"><button onclick="cvUseImg(${j})" aria-label="Pakai gambar ${j + 1}" style="background-image:url('${u.s}')"></button><button class="cedupx" onclick="cvUpDel(${j})" aria-label="Hapus gambar ${j + 1} dari daftar">${I('x')}</button></div>`).join('')}</div>` : `<div class="cedemp">${I('dl')}<b>Belum ada gambar</b><small>Unggah foto profil dan 3 sampai 6 karya terbaikmu.</small></div>`}`;
+    H = `<label class="btn cedupb">${I('dl')} Unggah gambar<input type="file" accept="image/*" multiple onchange="cvUpload(this)"></label><p class="cedhint">Foto dan karyamu dikecilkan otomatis supaya muat di penyimpanan browser. Pilih bingkai foto di halaman dulu kalau mau langsung mengisinya.</p>${d.up.length ? `<div class="cedupg">${d.up.map((u, j) => `<div class="cedup"><button onclick="cvUseImg(${j})" aria-label="Pakai gambar ${j + 1}" style="background-image:url('${cvSrc(u.s)}')"></button><button class="cedupx" onclick="cvUpDel(${j})" aria-label="Hapus gambar ${j + 1} dari daftar">${I('x')}</button></div>`).join('')}</div>` : `<div class="cedemp">${I('dl')}<b>Belum ada gambar</b><small>Unggah foto profil dan 3 sampai 6 karya terbaikmu.</small></div>`}`;
   if (t == 'bg') {
     const cur = cvPage().bg;
     H = `<p class="cedlb">Warna latar halaman ${d.cur + 1}</p><div class="cedbgs">${CVBG.map((c, j) => `<button class="${cur == c ? 'on' : ''}" style="background:${c}" onclick="cvBg(CVBG[${j}])" aria-label="Latar ${j + 1}"></button>`).join('')}<label class="cedbgc" title="Warna lain"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#ffffff'}" oninput="cvBg(this.value)" aria-label="Pilih warna latar lain"></label></div><button class="btn g sm" style="margin-top:12px" onclick="cvBg(cvPage().bg,1)">Pakai latar ini di semua halaman</button>`;
