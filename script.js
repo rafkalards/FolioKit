@@ -949,7 +949,7 @@ function wShine() {
   let n = 0;
   const run = () => {
     if (!el.isConnected) return;
-    const skip = RM.matches || h.classList.contains("calm") || h.classList.contains("shon") || document.hidden || IDLE;
+    const skip = RM.matches || h.classList.contains("calm") || h.classList.contains("shon") || document.hidden || IDLE || REST;
     if (!skip) {
       el.animate([{ backgroundPosition: "100% 0" }, { backgroundPosition: "0 0" }], { duration: 1540, easing: "ease-in-out" });
       n++;
@@ -5022,7 +5022,7 @@ function navPush(r, i) {
     document.documentElement.classList.remove('shon');
     if (typeof IDLE == 'undefined' || !IDLE)
       document.getAnimations().forEach((a) => {
-        if (a.__shp && a.playState == 'paused') a.play();
+        if (a.__shp && a.playState == 'paused' && !(REST && a.effect.target.closest('#view'))) a.play();
         a.__shp = 0;
       });
     if (was && fromPop !== true && !INGO) {
@@ -6585,7 +6585,7 @@ function w3dRun(T, c) {
     if (!document.contains(c)) return stop();
     raf = requestAnimationFrame(loop);
     if (document.hidden || document.documentElement.classList.contains('hid')) return;
-    if (now - lastR < 30 || (typeof IDLE != 'undefined' && IDLE)) return; // 30 fps sudah mulus; berhenti saat mode hemat
+    if (now - lastR < 30 || (typeof IDLE != 'undefined' && IDLE) || REST) return; // 30 fps sudah mulus; berhenti saat mode hemat
     tA += lastR ? Math.min(now - lastR, 50) : 0;
     lastR = now;
     const t = tA / 1000;
@@ -9013,7 +9013,7 @@ var IDLE = false;
     if (!IDLE) return;
     IDLE = false;
     document.getAnimations().forEach((a) => {
-      if (a.playState == 'paused' && isLoop(a) && !behindSheet(a)) a.play();
+      if (a.playState == 'paused' && isLoop(a) && !behindSheet(a) && !(REST && a.effect.target.closest('#view'))) a.play();
     });
   };
   ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((ev) => addEventListener(ev, wake, { passive: true, capture: true }));
@@ -9022,6 +9022,51 @@ var IDLE = false;
     if (IDLE) setTimeout(() => IDLE && sleep(), 400);
   }).observe(document.getElementById('view'), { childList: true });
   wake();
+}
+
+/* ===== Ilustrasi Beranda dan halaman awal: gerak 8 detik lalu diam (pilihan pemilik) =====
+   Saat layar dibuka semua hiasan bergerak 8 detik, lalu berhenti di posisinya (kartu grafis istirahat).
+   Kursor di atas gambar/judul (atau disentuh) menggerakkannya lagi; 2 detik setelah kursor keluar, diam lagi. */
+var REST = false;
+{
+  const HOT = '.htop,.wel h1';
+  const RT = ['home', 'welcome'];
+  let t = 0;
+  const loops = () =>
+    document.getAnimations().filter((a) => {
+      const tm = a.effect && a.effect.getTiming ? a.effect.getTiming() : null,
+        el = a.effect && a.effect.target;
+      return tm && tm.iterations === Infinity && el && el.closest && el.closest('#view');
+    });
+  const rest = () => {
+    if (!cur || !RT.includes(cur.r)) return;
+    REST = true;
+    loops().forEach((a) => a.playState == 'running' && a.pause());
+  };
+  const play = () => {
+    REST = false;
+    if (IDLE || document.hidden || document.documentElement.classList.contains('shon')) return;
+    loops().forEach((a) => a.playState == 'paused' && a.play());
+  };
+  const arm = (ms) => {
+    clearTimeout(t);
+    t = setTimeout(rest, ms);
+  };
+  new MutationObserver(() => {
+    if (REST) play();
+    arm(8000);
+  }).observe(document.getElementById('view'), { childList: true });
+  const hot = (e) => e && e.closest && e.closest(HOT);
+  addEventListener('pointerover', (e) => {
+    if (!hot(e.target)) return;
+    clearTimeout(t);
+    if (REST) play();
+    if (e.pointerType != 'mouse') arm(8000); // sentuhan: tidak ada "kursor keluar", jadi diam lagi setelah 8 detik
+  }, { passive: true });
+  addEventListener('pointerout', (e) => {
+    if (e.pointerType == 'mouse' && hot(e.target) && !hot(e.relatedTarget)) arm(2000);
+  }, { passive: true });
+  arm(8000);
 }
 
 /* pengaman: kalau ada isi efek scroll yang terlanjur tersembunyi di dalam lipatan materi, langsung tampilkan saat lipatan dibuka */
