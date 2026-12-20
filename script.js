@@ -88,6 +88,7 @@ const P = {
   ai: '<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
   dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  upl: '<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
 };
@@ -482,6 +483,7 @@ function srcSheet() {
         `<button class="srci" onclick="vPick('${v[0]}','${esc(v[1]).replace(/'/g, '&#39;')}')"><span>${I('play')} ${esc(v[1])}</span><small>Dipakai di Materi ${v[2]}</small></button>`,
     )
     .join('')}
+<p class="srch">Landasan teori</p>${REFT.map((r) => `<div class="srci"><span>${r}</span></div>`).join('')}
 <p class="srch">Model pengembangan</p><div class="srci"><span>Hannafin, M. J., &amp; Peck, K. L. (1988). <i>The Design, Development, and Evaluation of Instructional Software</i>. New York: Macmillan.</span></div>`;
 }
 /* ---------- data ---------- */
@@ -530,6 +532,7 @@ const def = () => ({
   link: '',
   acc: null,
   cq: {},
+  fq: {},
   bd: {},
   sim: null,
   simOk: 0,
@@ -610,6 +613,7 @@ const pct = () =>
   Math.round(((mN() + aN() + (prN() == 4 ? 1 : 0) + (S.ev.tries ? 1 : 0) + (S.rf.done ? 1 : 0)) / 18) * 100);
 function lock(r, i) {
   if (S.prev && ROLE.edit) return '';
+  if (r == 'materi' && !S.pre.done && !S.pre.skip && mN() == 0) return 'Kerjakan tes awal dulu ya, cuma 8 soal.';
   if (r == 'materi' && i > 0 && !S.md[i - 1]) return `Selesaikan Materi ${i} dulu ya, biar urut.`;
   if (r == 'konsep' && mN() < 8) return 'Peta konsep terbuka setelah 8 materi selesai.';
   if (r == 'akt' || /^a\d$/.test(r))
@@ -1059,7 +1063,7 @@ SCR.home = () => {
   const ci = { materi: 0, praktik: 2, evaluasi: 3, refleksi: 4 }[n.r] ?? (/^a\d$/.test(n.r) ? 1 : -1);
   return `<div class="home home2"><div class="card hello"><div class="htop">${buildH()}${skyH()}</div><div class="hmid stagger"><span class="tag">${I('home')} Beranda</span><h2 data-type>${salam()}${nm}.</h2><p class="lead">${msg}</p>
  <div class="nextc glowb"><span class="ic">${I(n.ic)}</span><div style="flex:1;min-width:0"><small>${p == 0 ? 'Mulai dari' : p >= 100 ? 'Sudah selesai' : n.r == 'materi' && S.sr && S.sr[n.i] > 0 ? 'Lanjut dari terakhir' : 'Berikutnya'}</small><b>${n.l}</b>${lanjut || durN ? `<span class="nxs">${lanjut ? `Slide ${S.sr[n.i] + 1} dari ${M[n.i].p.length + 5}` : ''}${lanjut && durN ? ', ' : ''}${durN ? `sekitar ${durN} menit${lanjut ? ' lagi' : ''}` : ''}</span>` : ''}</div></div>
- <div class="row" style="margin-top:6px">${!S.iv && mN() == 0 ? `<button class="btn big shim" onclick="sheet('intro')">${I('play')} Tonton intro, lalu mulai</button><button class="link" onclick="S.iv=1;save();goNext()">Lewati intro</button>` : ''}<button class="btn big shim" ${!S.iv && mN() == 0 ? 'hidden' : ''} onclick="go('${n.r}',${n.i})">${p == 0 ? 'Mulai belajar' : p >= 100 ? 'Buka rapor' : 'Lanjut belajar'} ${I('arr')}</button></div></div><div class="hring" title="Progres belajar ${p}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bgc" cx="18" cy="18" r="15"/><circle class="fgc" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="${(94.25 * (1 - p / 100)).toFixed(2)}"/></svg><b>${p}%</b><small>progres</small></div></div>
+ <div class="row" style="margin-top:6px">${!S.iv && mN() == 0 ? `<button class="btn big shim" onclick="sheet('intro')">${I('play')} Tonton intro, lalu mulai</button>` : ''}<button class="btn big shim" ${!S.iv && mN() == 0 ? 'hidden' : ''} onclick="go('${n.r}',${n.i})">${p == 0 ? 'Mulai belajar' : p >= 100 ? 'Buka rapor' : 'Lanjut belajar'} ${I('arr')}</button></div></div><div class="hring" title="Progres belajar ${p}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bgc" cx="18" cy="18" r="15"/><circle class="fgc" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="${(94.25 * (1 - p / 100)).toFixed(2)}"/></svg><b>${p}%</b><small>progres</small></div></div>
  <div class="hgrid">
  <div class="card path">${ROLE.edit && !S.prev && !S.phint ? `<div class="phint"><span class="ic">${I('eye')}</span><div><b>Lagi menguji course ini?</b><small>Nyalakan Mode pratinjau biar semua bagian kebuka tanpa ngerjain dari awal.</small></div><button class="btn sm" onclick="sheet('prev')">Buka</button><button class="x" aria-label="Tutup petunjuk" onclick="S.phint=1;save();this.closest('.phint').remove()">${I('x')}</button></div>` : ''}<div class="pathh"><h3>Alur belajarmu</h3><span class="pathm">${doneN()} dari 18 langkah${sisa ? `, sekitar ${sisa} menit lagi` : ', semua udah beres'}</span></div><div class="tln">${st
    .map((s, k) => {
@@ -1358,7 +1362,7 @@ SCR.materi = (i) => {
     next = i < 7 ? lock('materi', i + 1) : 'x';
   const row = (ic, cl, t, body) =>
     `<div class="acc"><button class="ah" aria-expanded="false" onclick="acc(this)"><span class="ic ${cl}">${typeof ic == 'number' ? `<b class="nb">${ic}</b>` : I(ic)}</span><b>${t}</b><span class="ck">${I('chk')}</span><span class="cv">${I('dn')}</span></button><div class="ab"><div><div class="ai">${body}</div></div></div></div>`;
-  const listBody = `<div class="vcard"><div class="vhd"><span>${I('play')} Gambaran singkat</span><button class="link" onclick="visReplay(this)">${I('rst')} Putar ulang</button></div>${VIS[i]()}<p class="vcap">${VCAP[i]}</p></div><div class="grp">Isi materi</div>${m.p.map((x, j) => row(j + 1, 'num', x[0], `<p>${hl(x[1])}</p>`)).join('')}<div class="grp">Lihat dan coba</div>${row('spark', 'e', 'Contoh yang bisa kamu coba', `<div class="exw">${exH(i)}</div>`)}${row('copy', '', 'Kartu bolak-balik', `<p class="small" style="margin-bottom:8px">Klik kartu untuk membaliknya. Coba tebak dulu isinya sebelum dibalik.</p><div class="flips">${m.p.map((x, j) => `<button class="flip" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))" aria-pressed="false"><span class="fi"><span class="ff"><small>Kartu ${j + 1}</small><b>${x[0]}</b><em>Klik untuk lihat penjelasan</em></span><span class="fbk">${x[1]}</span></span></button>`).join('')}</div>`)}${m.v ? row('play', 'v', 'Video: ' + m.v[1], ytB(m.v[0], m.v[1])) : ''}${row('warn', 'w', 'Yang sering salah', `<ul>${m.h.map((x) => `<li>${x}</li>`).join('')}</ul>`)}${row('bulb', 'w', 'Tips singkat', `<p>${m.tip}</p>`)}${row('target', 'e', 'Cek cepat: 1 soal' + (S.cq[i] ? ' · benar' : ''), cqH(i))}${row('chk', 'e', 'Yang perlu kamu ingat', `<ul>${TK[i].map((t) => `<li>${t}</li>`).join('')}</ul>`)}`;
+  const listBody = `<div class="vcard"><div class="vhd"><span>${I('play')} Gambaran singkat</span><button class="link" onclick="visReplay(this)">${I('rst')} Putar ulang</button></div>${VIS[i]()}<p class="vcap">${VCAP[i]}</p></div><div class="grp">Isi materi</div>${row('target', 'e req', 'Tujuan belajar', `<p class="small" style="margin-bottom:8px">Setelah materi ini, kamu bisa:</p>${tjH(i)}`)}${m.p.map((x, j) => row(j + 1, 'num', x[0], `<p>${hl(x[1])}</p>`)).join('')}${row('book', 'e req', 'Landasan teori', ldH(i))}<div class="grp">Lihat dan coba</div>${row('spark', 'e', 'Contoh yang bisa kamu coba', `<div class="exw">${exH(i)}</div>`)}${row('copy', '', 'Kartu bolak-balik', `<p class="small" style="margin-bottom:8px">Klik kartu untuk membaliknya. Coba tebak dulu isinya sebelum dibalik.</p><div class="flips">${m.p.map((x, j) => `<button class="flip" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))" aria-pressed="false"><span class="fi"><span class="ff"><small>Kartu ${j + 1}</small><b>${x[0]}</b><em>Klik untuk lihat penjelasan</em></span><span class="fbk">${x[1]}</span></span></button>`).join('')}</div>`)}${m.v ? row('play', 'v', 'Video: ' + m.v[1], ytB(m.v[0], m.v[1])) : ''}${row('warn', 'w', 'Yang sering salah', `<ul>${m.h.map((x) => `<li>${x}</li>`).join('')}</ul>`)}${row('bulb', 'w', 'Tips singkat', `<p>${m.tip}</p>`)}${row('target', 'e req', 'Evaluasi formatif: 3 soal' + (fqOk(i) ? ' · tuntas' : ''), fqH(i))}${row('chk', 'e', 'Yang perlu kamu ingat', `<ul>${TK[i].map((t) => `<li>${t}</li>`).join('')}</ul>`)}`;
   const lbl = S.md[i]
     ? i == 7
       ? mN() == 8
@@ -3448,18 +3452,20 @@ function slides(i) {
   o.push(
     `<div class="st1" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="s-h" style="margin-bottom:0">${I('play')} Gambaran singkat</div><button class="link" onclick="visReplay(this)">${I('rst')} Putar ulang</button></div><div style="height:12px"></div><div class="st2">${VIS[i]()}<p class="vcap">${VCAP[i]}</p></div><div class="s-goal st3">${I('target')}<span><b>Di materi ini:</b> ${m.s}</span></div>`,
   );
+  o.push(`<div class="s-h st1">${I('target')} Tujuan belajar</div><p class="small st2" style="margin-bottom:10px">Setelah materi ini, kamu bisa:</p><div class="st2">${tjH(i)}</div>`);
   m.p.forEach((x, j) =>
     o.push(
       `<div class="s-sub"><div class="st1"><div class="ill2" style="--c1:${c[0]};--c2:${c[1]}"><span class="o2"></span><span class="o1"></span><span class="core">${I(SIC[i][j] || 'book')}</span><b class="nb2">${j + 1}</b></div></div><div class="s-txt"><span class="s-num st2">Bagian ${j + 1} dari ${m.p.length}</span><h3 class="st2">${x[0]}</h3><p class="st3">${hl(x[1])}</p></div></div>`,
     ),
   );
+  o.push(`<div class="s-h st1">${I('book')} Landasan teori</div><p class="small st2" style="margin-bottom:10px">Yang kamu pelajari tadi didukung oleh para ahli dan penelitian berikut.</p><div class="st2">${ldH(i)}</div>`);
   o.push(
     `<div class="s-h st1">${I('spark')} Coba sendiri</div><div class="exw st2">${exH(i)}</div>${i == 1 || i == 5 || i == 6 ? `<div class="st3" style="margin-top:12px"><button class="btn sm g" onclick="sheet('book')">${I('doc')} Lihat contoh portofolio jadi</button></div>` : ''}`,
   );
   o.push(
     `<div class="s-h st1">${I('bulb')} Hindari dan tips</div><div class="s-two st2"><div class="s-box w"><h4>${I('warn')} Yang sering salah</h4><ul>${m.h.map((x) => `<li>${x}</li>`).join('')}</ul></div><div class="s-box t"><h4>${I('bulb')} Tips</h4><p>${m.tip}</p></div></div>${m.v ? `<div class="st3" style="margin-top:14px"><p class="small" style="margin-bottom:6px">Video contoh</p>${ytB(m.v[0], m.v[1])}</div>` : ''}`,
   );
-  o.push(`<div class="s-h st1">${I('target')} Cek cepat</div><div class="st2">${cqH(i)}</div>`);
+  o.push(`<div class="s-h st1">${I('target')} Evaluasi formatif · 3 soal</div><div class="st2">${fqH(i)}</div>`);
   o.push(
     `<div class="s-h st1">${I('chk')} Yang perlu kamu ingat</div><ul class="sumL">${TK[i].map((t, k) => `<li style="--k:${k}"><b>${I('chk')}</b>${t}</li>`).join('')}</ul><p class="small st4"></p>`,
   );
@@ -3473,6 +3479,8 @@ function slShow(k, dir) {
     n = all.length,
     i = cur.i;
   k = Math.max(0, Math.min(n - 1, k));
+  const fqk = all.findIndex((x) => x.querySelector('.fqw'));
+  if (fqk >= 0 && k > fqk && !fqOk(i) && !(S.prev && ROLE.edit)) k = fqk;
   SL.k = k;
   R.sl = R.sl || {};
   R.sl[i] = k;
@@ -3507,7 +3515,7 @@ function slShow(k, dir) {
   if (nx) {
     const last = k == n - 1;
     nx.classList.remove('mph', 'ldb', 'done', 'run');
-    nx.disabled = false;
+    nx.disabled = k == fqk && !fqOk(i) && !(S.prev && ROLE.edit);
     nx.style.width = nx.style.height = nx.style.minWidth = '';
     nx.innerHTML = last
       ? S.md[i]
@@ -3524,6 +3532,7 @@ function slStep(d) {
   const t = document.getElementById('slt');
   if (!t) return;
   const n = t.children.length;
+  if (d > 0 && t.children[SL.k] && t.children[SL.k].querySelector('.fqw') && !fqGate(cur.i)) return;
   if (d > 0 && SL.k == n - 1) {
     const b = document.getElementById('sln');
     if (S.md[cur.i]) doneM(cur.i);
@@ -3574,7 +3583,7 @@ function setMode(m) {
 }
 function listDone(b, i) {
   if (!S.md[i]) {
-    const rows = [...document.querySelectorAll('#pb .acc')].filter((a) => a.querySelector('.ic.num'));
+    const rows = [...document.querySelectorAll('#pb .acc')].filter((a) => a.querySelector('.ic.num, .ic.req'));
     const left = rows.filter((a) => !a.classList.contains('seen')).length;
     if (left) {
       toast(`Buka dulu semua bagian isi materi. Masih ${left} lagi.`, 'info');
@@ -3582,6 +3591,7 @@ function listDone(b, i) {
       return;
     }
   }
+  if (!fqGate(i)) return;
   mDone(b, i);
 }
 /* ===== peta materi ===== */
@@ -4171,10 +4181,10 @@ SCR.pre = () => {
       .map((x, k) => `<div style="--k:${k}"><span>${I(x[0])}</span><b>${x[1]}</b><small>${x[2]}</small></div>`)
       .join(
         '',
-      )}</div><div class="pre3d" aria-hidden="true"><div class="p3s"><div class="p3c c1"><i>A</i><i>B</i><i class="ok">C</i><i>D</i></div><div class="p3c c2"><i>A</i><i class="ok">B</i><i>C</i><i>D</i></div><div class="p3c c3"><b>?</b></div></div><span class="p3o o1"></span><span class="p3o o2"></span><span class="p3o o3"></span></div><p class="pretip">Soalnya sama persis kayak evaluasi di akhir. Dari situ kelihatan seberapa jauh kamu berkembang.</p></div><div class="pf"><button class="btn g" onclick="S.pre.skip=1;save();go('materi',firstM())">Lewati</button><button class="btn shim" onclick="R.pre.st=1;go('pre',0,'f')">Mulai tes awal ${I('arr')}</button></div></article>`;
+      )}</div><div class="pre3d" aria-hidden="true"><div class="p3s"><div class="p3c c1"><i>A</i><i>B</i><i class="ok">C</i><i>D</i></div><div class="p3c c2"><i>A</i><i class="ok">B</i><i>C</i><i>D</i></div><div class="p3c c3"><b>?</b></div></div><span class="p3o o1"></span><span class="p3o o2"></span><span class="p3o o3"></span></div><p class="pretip">Soalnya sama persis kayak evaluasi di akhir. Dari situ kelihatan seberapa jauh kamu berkembang.</p></div><div class="pf"><button class="btn shim" onclick="R.pre.st=1;go('pre',0,'f')">Mulai tes awal ${I('arr')}</button></div></article>`;
   const q = QZ[t.i],
     a = t.a[t.i];
-  return `<article class="card pane"><div class="ph"><div class="row" style="justify-content:space-between"><span class="tag">Tes awal · Soal ${t.i + 1} dari ${QZ.length}</span><button class="link" onclick="S.pre.skip=1;save();R.pre=null;go('materi',firstM())">Lewati tes</button></div><div class="qbar" style="margin-top:12px"><i style="width:${(t.i / QZ.length) * 100}%"></i></div></div><div class="pb scroll"><p class="q">${q[0]}</p><div class="opts">${q[1].map((o, j) => `<button class="op ${a === j ? 'on' : ''}" onclick="preA(${j})"><span class="l">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div></div><div class="pf"><span class="small prem"></span><button class="btn" ${a == null ? 'disabled' : ''} onclick="${t.i < QZ.length - 1 ? 'preN()' : "loadBtn(this,preN,'Menyimpan...')"}">${t.i < QZ.length - 1 ? 'Soal berikutnya' : 'Selesai'} ${I('arr')}</button></div></article>`;
+  return `<article class="card pane"><div class="ph"><div class="row" style="justify-content:space-between"><span class="tag">Tes awal · Soal ${t.i + 1} dari ${QZ.length}</span></div><div class="qbar" style="margin-top:12px"><i style="width:${(t.i / QZ.length) * 100}%"></i></div></div><div class="pb scroll"><p class="q">${q[0]}</p><div class="opts">${q[1].map((o, j) => `<button class="op ${a === j ? 'on' : ''}" onclick="preA(${j})"><span class="l">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div></div><div class="pf"><span class="small prem"></span><button class="btn" ${a == null ? 'disabled' : ''} onclick="${t.i < QZ.length - 1 ? 'preN()' : "loadBtn(this,preN,'Menyimpan...')"}">${t.i < QZ.length - 1 ? 'Soal berikutnya' : 'Selesai'} ${I('arr')}</button></div></article>`;
 };
 function preA(j) {
   R.pre.a[R.pre.i] = j;
@@ -5776,6 +5786,82 @@ function accSave() {
 }
 
 /* ===== cek cepat ===== */
+/* ===== tujuan belajar tiap materi ===== */
+const TJ = [
+  ['Menjelaskan arti portofolio digital dengan kata-katamu sendiri', 'Membedakan CV dan portofolio', 'Menyebutkan tiga fungsi portofolio buat pelamar kerja'],
+  ['Menyebutkan lima bagian utama portofolio', 'Menentukan isi yang pas untuk tiap bagian', 'Menjelaskan kenapa bagian karya paling penting'],
+  ['Memilih karya memakai tiga saringan', 'Menentukan 3 sampai 6 karya terbaik untuk satu posisi', 'Menyesuaikan isi portofolio dengan pekerjaan yang dilamar'],
+  ['Mengenali bagian-bagian tampilan Canva', 'Memakai template, teks, elemen, dan unggahan', 'Mengatur desain lewat toolbar'],
+  ['Mengatur layout dengan jarak tepi dan ruang kosong', 'Memilih warna yang kontras dan tidak ramai', 'Membatasi jenis huruf dan menjaga konsistensi'],
+  ['Menyusun portofolio dari template sampai halaman karya', 'Menulis keterangan karya berisi masalah, peran, dan hasil', 'Mengikuti urutan halaman yang disarankan'],
+  ['Memeriksa portofolio sebelum dibagikan', 'Memilih format simpan yang tepat', 'Membagikan tautan Canva dengan akses hanya lihat'],
+  ['Menilai portofolio sendiri dengan rubrik 1 sampai 4', 'Mengurutkan perbaikan dari yang paling penting', 'Merefleksikan hasil dan meminta masukan'],
+];
+/* ===== landasan teori tiap materi: [isi, sumber singkat] (daftar lengkap di REFT) ===== */
+const LD = [
+  [
+    ['Portofolio adalah kumpulan karya yang <b>dipilih dengan sengaja</b> untuk menunjukkan usaha, perkembangan, dan pencapaian seseorang. Jadi bukan tumpukan semua file.', 'Paulson, Paulson, & Meyer (1991)'],
+    ['Portofolio elektronik memakai teknologi supaya karya dalam berbagai bentuk (gambar, video, tautan) bisa dikumpulkan dan dibagikan dengan mudah.', 'Barrett (2007)'],
+    ['Studi pelacakan mata menemukan perekrut rata-rata cuma melihat sebuah CV sekitar 7 detik sebelum memutuskan. Bukti karya yang jelas membantumu menang di detik-detik awal itu.', 'Ladders (2018)'],
+  ],
+  [
+    ['Orang membaca layar dengan pola seperti huruf F: baris atas dan sisi kiri paling banyak dilihat. Karena itu nama, posisi, dan judul tiap bagian ditaruh di atas dan kiri.', 'Nielsen (2006)'],
+    ['Perusahaan mencari bukti kompetensi seperti komunikasi, kerja tim, berpikir kritis, dan teknologi. Bagian skill dan karya adalah tempat kamu menunjukkan bukti itu.', 'NACE (2021)'],
+    ['Susunan profil, pendidikan, skill, karya, dan kontak dipakai di panduan portofolio Canva supaya pembaca tahu harus mencari apa di mana.', 'Unesa (2025); Masoem University (2026)'],
+  ],
+  [
+    ['Portofolio yang baik punya <b>kriteria pemilihan</b> yang jelas. Tiga saringan di materi ini (relevan, berkualitas, terbukti) adalah kriteria itu.', 'Paulson, Paulson, & Meyer (1991)'],
+    ['Ada dua wajah portofolio: tempat kerja yang menyimpan semua karya, dan portofolio presentasi yang berisi karya pilihan untuk pembaca tertentu. Yang dikirim ke perekrut adalah yang kedua.', 'Barrett (2010)'],
+  ],
+  [
+    ['Canva adalah aplikasi desain berbasis web dengan banyak template, jadi orang tanpa latar belakang desain tetap bisa membuat karya yang rapi.', 'Jurnal SOLMA (2024)'],
+    ['Template mengurangi beban berpikir pemula: susunannya sudah jadi, jadi perhatianmu bisa fokus ke isi. Ini sejalan dengan teori beban kognitif.', 'Sweller (1988)'],
+    ['Canva juga dipakai di perkuliahan pengembangan portofolio karena hasilnya bisa langsung disimpan dan dibagikan.', 'Journal ASDKVI (2025)'],
+  ],
+  [
+    ['Desain yang rapi berdiri di atas empat prinsip: <b>kontras, pengulangan, perataan, dan kedekatan</b>. Layout dan konsistensi di materi ini memakai prinsip tersebut.', 'Williams (2015)'],
+    ['Hierarki tulisan dibuat lewat beda ukuran dan ketebalan, bukan dengan menambah banyak jenis huruf.', 'Lupton (2010)'],
+    ['Teks biasa butuh kontras minimal <b>4,5 : 1</b> dengan latarnya supaya tetap terbaca, termasuk oleh orang yang penglihatannya kurang.', 'W3C, WCAG 2.1 (2018)'],
+  ],
+  [
+    ['Orang lebih mudah paham kalau gambar dan penjelasannya ditaruh berdekatan (prinsip kedekatan ruang). Taruh keterangan tepat di samping atau di bawah karyanya.', 'Mayer (2009)'],
+    ['Pola masalah, peran, dan hasil mirip metode STAR (Situation, Task, Action, Result) yang biasa dipakai perekrut saat wawancara. Keteranganmu sekaligus jadi bahan jawaban wawancara.', 'Metode STAR'],
+    ['Halaman pertama yang sudah rapi jadi patokan gaya halaman berikutnya. Mengulang gaya yang sama membuat semua halaman terasa satu kesatuan.', 'Williams (2015)'],
+  ],
+  [
+    ['PDF dibuat supaya tampilan dokumen sama di perangkat apa pun. Itu sebabnya PDF dipilih untuk lamaran lewat email.', 'ISO 32000-1 (2008)'],
+    ['Tautan Canva bisa diatur jadi hanya lihat, bisa komentar, atau bisa edit. Untuk perekrut, pakai hanya lihat supaya desainmu tidak bisa diubah orang lain.', 'Pusat Bantuan Canva'],
+    ['Umpan balik dari orang lain membantu kita melihat jarak antara hasil sekarang dan target. Makanya minta teman membaca sebelum dikirim.', 'Hattie & Timperley (2007)'],
+  ],
+  [
+    ['Rubrik dengan skala yang jelas membuat penilaian lebih adil dan membantu pemilik karya tahu bagian mana yang perlu diperbaiki.', 'Brookhart (2013)'],
+    ['Umpan balik paling berguna menjawab tiga pertanyaan: targetku apa, sejauh mana aku sekarang, dan langkah berikutnya apa.', 'Hattie & Timperley (2007)'],
+    ['Refleksi adalah inti portofolio. Dengan merenungkan karyanya, pemilik jadi paham kekuatan dan kekurangannya sendiri.', 'Zubizarreta (2009)'],
+  ],
+];
+/* daftar pustaka landasan teori (APA) */
+const REFT = [
+  'Barrett, H. C. (2007). Researching electronic portfolios and learner engagement: The REFLECT initiative. <i>Journal of Adolescent &amp; Adult Literacy, 50</i>(6), 436–449.',
+  'Barrett, H. C. (2010). Balancing the two faces of ePortfolios. <i>Educação, Formação &amp; Tecnologias, 3</i>(1), 6–14.',
+  'Brookhart, S. M. (2013). <i>How to create and use rubrics for formative assessment and grading</i>. ASCD.',
+  'Canva. (t.t.). Membagikan desain. Pusat Bantuan Canva.',
+  'Hattie, J., &amp; Timperley, H. (2007). The power of feedback. <i>Review of Educational Research, 77</i>(1), 81–112.',
+  'International Organization for Standardization. (2008). <i>ISO 32000-1: Document management — Portable document format — Part 1: PDF 1.7</i>.',
+  'Ladders, Inc. (2018). <i>Eye-tracking study</i>.',
+  'Lupton, E. (2010). <i>Thinking with type</i> (2nd ed.). Princeton Architectural Press.',
+  'Mayer, R. E. (2009). <i>Multimedia learning</i> (2nd ed.). Cambridge University Press.',
+  'National Association of Colleges and Employers. (2021). <i>Competencies for a career-ready workforce</i>.',
+  'Nielsen, J. (2006). <i>F-shaped pattern for reading web content</i>. Nielsen Norman Group.',
+  'Paulson, F. L., Paulson, P. R., &amp; Meyer, C. A. (1991). What makes a portfolio a portfolio? <i>Educational Leadership, 48</i>(5), 60–63.',
+  'Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. <i>Cognitive Science, 12</i>(2), 257–285.',
+  'W3C. (2018). <i>Web Content Accessibility Guidelines (WCAG) 2.1</i>.',
+  'Williams, R. (2015). <i>The non-designer\'s design book</i> (4th ed.). Peachpit Press.',
+  'Zubizarreta, J. (2009). <i>The learning portfolio: Reflective practice for improving student learning</i> (2nd ed.). Jossey-Bass.',
+];
+/* landasan teori tiap materi: kotak isi + sumber */
+const ldH = (i) =>
+  `<div class="ldl">${LD[i].map((x) => `<div class="s-box t ldi"><p>${x[0]}</p><small>${I('book')} ${x[1]}</small></div>`).join('')}</div><p class="small" style="margin-top:10px">Daftar pustaka lengkapnya ada di menu Sumber materi.</p>`;
+const tjH = (i) => `<ul class="sumL tjl">${TJ[i].map((t, k) => `<li style="--k:${k}"><b>${I('target')}</b>${t}</li>`).join('')}</ul>`;
 const CQ = [
   [
     'Apa bedanya CV dan portofolio?',
@@ -5806,26 +5892,105 @@ const CQ = [
     1,
   ],
 ];
-function cqH(i) {
-  const q = CQ[i],
-    d = S.cq[i];
-  return `<div class="cqw"><p class="q" style="font-size:15px">${q[0]}</p><div class="opts">${q[1].map((o, j) => `<button class="op ${d && j == q[2] ? 'ok' : ''}" ${d ? 'disabled' : ''} onclick="cq(${i},${j},this)"><span class="l">${'ABC'[j]}</span><span>${o}</span></button>`).join('')}</div><div class="cqf">${d ? `<div class="fb ok">${I('chk')}<span>Benar. Kamu sudah paham bagian ini.</span></div>` : ''}</div></div>`;
+/* ===== evaluasi formatif tiap materi: 3 soal, harus benar semua sebelum materi selesai =====
+   soal 1 = CQ[i]. Format [soal, pilihan, kunci, penjelasan]. S.fq[i][j]: 1 = benar di percobaan pertama, 2 = benar setelah mencoba lagi. */
+const CQW = [
+  'CV menyebut kemampuan, portofolio memperlihatkan bukti karyanya. Keduanya saling melengkapi.',
+  'Karya adalah bukti langsung kemampuanmu, makanya bagian ini paling lama diperhatikan.',
+  'Tiga sampai enam karya terbaik cukup untuk meyakinkan tanpa bikin perekrut capek.',
+  'Karya sendiri masuk lewat menu Unggahan, lalu tinggal diseret ke halaman.',
+  'Dua jenis huruf (satu judul, satu isi) bikin halaman rapi. Bedakan lewat ukuran dan ketebalan.',
+  'Masalah, peran, dan hasil menjelaskan apa yang kamu kerjakan dan dampaknya.',
+  'Hanya lihat menjaga desainmu supaya tidak diubah orang lain.',
+  'Informasi yang salah paling merugikan, jadi itu yang dibereskan duluan.',
+];
+const FQX = [
+  [
+    ['Menurut Paulson dkk. (1991), karya di portofolio sebaiknya...', ['Dimasukkan semuanya biar kelihatan banyak', 'Dipilih dengan sengaja sesuai tujuan', 'Diurutkan dari yang paling lama'], 1, 'Portofolio adalah kumpulan yang dipilih, bukan gudang semua file.'],
+    ['Rani melamar jadi desainer dan cuma menulis "mahir Canva" di CV. Apa yang paling membantu dia?', ['Mengganti tulisannya jadi "sangat mahir"', 'Memperbesar huruf di CV', 'Melampirkan portofolio berisi 3 desain dengan keterangan'], 2, 'Perekrut lebih percaya bukti daripada klaim.'],
+  ],
+  [
+    ['Menurut pola baca huruf F (Nielsen, 2006), informasi terpenting sebaiknya ditaruh di...', ['Bagian atas dan kiri', 'Pojok kanan bawah', 'Tengah halaman paling bawah'], 0, 'Baris atas dan sisi kiri paling banyak dilihat saat orang memindai halaman.'],
+    ['Berapa skill yang disarankan di bagian Skill?', ['Cukup dua', 'Sebanyak mungkin', '5 sampai 8, dikelompokkan'], 2, 'Terlalu sedikit kurang meyakinkan, terlalu banyak susah dibaca.'],
+  ],
+  [
+    ['Mana yang <b>bukan</b> termasuk tiga saringan karya?', ['Relevan dengan posisi', 'Jumlah like di media sosial', 'Peran dan hasilnya jelas'], 1, 'Saringannya relevan, berkualitas, dan terbukti. Jumlah like tidak menunjukkan kemampuan kerja.'],
+    ['Dimas melamar staf administrasi. Karya mana yang paling tepat ia tonjolkan?', ['Laporan kegiatan organisasi yang ia susun rapi', 'Foto liburan ke pantai', 'Sketsa iseng di buku catatan'], 0, 'Laporan yang rapi membuktikan ketelitian dan kemampuan administrasi.'],
+  ],
+  [
+    ['Ukuran desain yang cocok untuk portofolio di Canva adalah...', ['Story Instagram', 'Presentasi (16:9)', 'Kartu nama'], 1, 'Presentasi 16:9 lega untuk karya dan enak dibuka di laptop maupun HP.'],
+    ['Kamu tidak sengaja menghapus elemen di Canva. Cara tercepat mengembalikannya?', ['Membuat desain baru', 'Menutup Canva lalu membuka lagi', 'Menekan Ctrl+Z'], 2, 'Ctrl+Z (Cmd+Z di Mac) membatalkan langkah terakhir.'],
+  ],
+  [
+    ['Menurut WCAG 2.1, teks biasa sebaiknya punya kontras dengan latarnya minimal...', ['4,5 : 1', '1,5 : 1', 'Bebas, asal warnanya bagus'], 0, 'Kontras 4,5 : 1 membuat teks tetap terbaca, termasuk oleh orang yang penglihatannya kurang.'],
+    ['Judul halaman 2 di kiri atas, halaman 3 di tengah, halaman 4 di kanan. Prinsip apa yang dilanggar?', ['Warna', 'Konsistensi (pengulangan)', 'Ruang kosong'], 1, 'Posisi judul yang sama di tiap halaman membuat portofolio terasa satu kesatuan.'],
+  ],
+  [
+    ['Urutan halaman yang disarankan adalah...', ['Kontak, karya, sampul, skill', 'Karya saja, tanpa profil', 'Sampul, profil, pendidikan, skill, karya, kontak'], 2, 'Urutan ini mengenalkan dirimu dulu, lalu membuktikan lewat karya, dan ditutup dengan cara menghubungimu.'],
+    ['Menurut prinsip kedekatan ruang (Mayer, 2009), keterangan karya sebaiknya ditaruh...', ['Tepat di dekat karyanya', 'Di halaman terakhir', 'Di file terpisah'], 0, 'Gambar dan penjelasan yang berdekatan lebih cepat dipahami.'],
+  ],
+  [
+    ['Format file yang paling tepat untuk lampiran email lamaran adalah...', ['Screenshot layar', 'PDF', 'Tautan edit Canva'], 1, 'PDF tampil sama di perangkat apa pun.'],
+    ['Nama file mana yang paling jelas?', ['final_fix_banget2.pdf', 'Untitled design.pdf', 'NamaLengkap_Portofolio_Posisi.pdf'], 2, 'Perekrut langsung tahu file itu milik siapa dan untuk posisi apa.'],
+  ],
+  [
+    ['Di rubrik 1 sampai 4, target minimal tiap poin adalah...', ['3', '1', 'Harus 4 semua'], 0, 'Nilai 3 berarti sudah baik. Poin di bawah 3 yang diperbaiki duluan.'],
+    ['Tiga pertanyaan umpan balik menurut Hattie & Timperley (2007) adalah...', ['Siapa, kapan, di mana', 'Targetku apa, sejauh mana aku sekarang, langkah berikutnya apa', 'Berapa halaman, berapa warna, berapa huruf'], 1, 'Tiga pertanyaan ini membantu kamu tahu posisi sekarang dan langkah berikutnya.'],
+  ],
+];
+const fqs = (i) => [[...CQ[i], CQW[i]], ...FQX[i]];
+const fqOk = (i) => !!S.md[i] || fqs(i).every((_, j) => S.fq && S.fq[i] && S.fq[i][j]);
+const fqSc = (i) => fqs(i).filter((_, j) => S.fq && S.fq[i] && S.fq[i][j] == 1).length;
+function fqH(i) {
+  const Q = fqs(i),
+    d = (S.fq && S.fq[i]) || {},
+    ok = fqOk(i);
+  return `<div class="fqw" data-i="${i}"><p class="small fqi">Jawab ketiga soal sampai benar. Salah? Baca penjelasannya, lalu coba lagi.</p>${Q.map((q, j) => {
+    const done = d[j] || S.md[i];
+    return `<div class="cqw" data-j="${j}"><p class="q" style="font-size:15px"><span class="fqn">${j + 1}</span> ${q[0]}</p><div class="opts">${q[1].map((o, k) => `<button class="op ${done && k == q[2] ? 'ok' : ''}" ${done ? 'disabled' : ''} onclick="cq(${i},${j},${k},this)"><span class="l">${'ABC'[k]}</span><span>${o}</span></button>`).join('')}</div><div class="cqf">${done ? `<div class="fb ok">${I('chk')}<span>Benar. ${q[3]}</span></div>` : ''}</div></div>`;
+  }).join('')}<div class="fqr" aria-live="polite">${fqR(i)}</div></div>`;
 }
-function cq(i, j, b) {
-  const q = CQ[i],
-    f = b.closest('.cqw').querySelector('.cqf');
-  if (j == q[2]) {
-    b.parentNode.querySelectorAll('.op').forEach((x) => (x.disabled = true));
+function fqR(i) {
+  const n = fqs(i).length,
+    b = fqs(i).filter((_, j) => S.fq && S.fq[i] && S.fq[i][j]).length;
+  if (!fqOk(i)) return `<div class="fb">${I('lock')}<span>${b} dari ${n} soal benar. Materi bisa diselesaikan setelah semua soal benar.</span></div>`;
+  if (!S.fq || !S.fq[i]) return `<div class="fb ok">${I('chk')}<span>Evaluasi formatif materi ini sudah tuntas.</span></div>`;
+  const sc = fqSc(i);
+  return `<div class="fb ok">${I('chk')}<span>Tuntas! Benar di percobaan pertama: ${sc} dari ${n}.${sc < n ? ' Coba baca lagi bagian yang tadi salah biar makin mantap.' : ' Mantap, kamu paham materi ini.'}</span></div>`;
+}
+function cqH(i) {
+  return fqH(i);
+}
+function cq(i, j, k, b) {
+  const q = fqs(i)[j],
+    w = b.closest('.cqw'),
+    f = w.querySelector('.cqf');
+  R.fqa = R.fqa || {};
+  const key = i + '_' + j;
+  R.fqa[key] = (R.fqa[key] || 0) + 1;
+  if (k == q[2]) {
+    w.querySelectorAll('.op').forEach((x) => (x.disabled = true));
     b.classList.add('ok');
-    S.cq[i] = 1;
+    S.fq = S.fq || {};
+    S.fq[i] = S.fq[i] || {};
+    S.fq[i][j] = R.fqa[key] == 1 ? 1 : 2;
+    if (fqOk(i)) S.cq[i] = 1;
     save();
     sfx('ok');
-    f.innerHTML = `<div class="fb ok">${I('chk')}<span>Benar. Kamu sudah paham bagian ini.</span></div>`;
+    f.innerHTML = `<div class="fb ok">${I('chk')}<span>Benar. ${q[3]}</span></div>`;
   } else {
     b.classList.add('no');
     b.disabled = true;
     sfx('no');
-    f.innerHTML = `<div class="fb no">${I('x')}<span>Belum tepat. Coba buka lagi bagian isi materi di atas, lalu pilih jawaban lain.</span></div>`;
+    f.innerHTML = `<div class="fb no">${I('x')}<span>Belum tepat. Baca lagi bagian isi materi atau landasannya, lalu pilih jawaban lain.</span></div>`;
+  }
+  const r = b.closest('.fqw').querySelector('.fqr');
+  if (r) r.innerHTML = fqR(i);
+  const n = document.getElementById('sln');
+  if (n && fqOk(i)) n.disabled = false;
+  if (fqOk(i) && k == q[2]) {
+    const nx = [...b.closest('.fqw').querySelectorAll('.cqw')].find((x) => x.querySelector('.op:not([disabled])'));
+    if (!nx) toast('Evaluasi formatif tuntas. Materi ini bisa diselesaikan.', 'chk');
   }
 }
 
@@ -5833,7 +5998,7 @@ function cq(i, j, b) {
 const BD = [
   ['mulai', 'Langkah pertama', 'Selesai materi 1', 'flag', () => S.md[0]],
   ['buku', 'Kutu buku', 'Selesai 8 materi', 'book', () => mN() == 8],
-  ['teliti', 'Teliti', 'Semua cek cepat benar', 'target', () => CQ.every((_, i) => S.cq[i])],
+  ['teliti', 'Teliti', 'Semua evaluasi formatif benar di percobaan pertama', 'target', () => CQ.every((_, i) => S.fq && S.fq[i] && fqSc(i) == fqs(i).length)],
   ['akt', 'Pemecah soal', 'Selesai 7 aktivitas', 'task', () => aN() == 7],
   ['sim', 'Perancang', 'Simulasi lolos semua cek', 'spark', () => S.simOk],
   ['desainer', 'Desainer', 'Selesai praktik di Canva', 'lap', () => prN() == 4],
@@ -6077,8 +6242,17 @@ function morph(b, cb) {
   sfx('ok');
   setTimeout(cb, 750);
 }
+/* materi belum boleh diselesaikan sebelum evaluasi formatif tuntas (kecuali Mode pratinjau) */
+function fqGate(i) {
+  if (S.md[i] || fqOk(i) || (S.prev && ROLE.edit)) return true;
+  const left = fqs(i).length - fqs(i).filter((_, j) => S.fq && S.fq[i] && S.fq[i][j]).length;
+  toast(`Jawab benar dulu evaluasi formatifnya. Masih ${left} soal lagi.`, 'lock');
+  sfx('no');
+  return false;
+}
 function mDone(b, i) {
   if (S.md[i]) return doneM(i);
+  if (!fqGate(i)) return;
   morph(b, () => doneM(i));
 }
 /* cahaya mendekat mengikuti kursor */
@@ -6738,7 +6912,7 @@ const CVTAB = [
   ['tpl', 'Template', 'grid'],
   ['el', 'Elemen', 'spark'],
   ['tx', 'Teks', 'doc'],
-  ['up', 'Unggah', 'dl'],
+  ['up', 'Unggah', 'upl'],
   ['bg', 'Latar', 'pal'],
   ['ly', 'Lapisan', 'lines'],
   ['ck', 'Cek', 'chk'],
@@ -7043,7 +7217,7 @@ function cvElH(e) {
   }
   if (e.t == 'img') {
     st += `border-radius:${Math.min(e.rad || 0, Math.min(e.w, e.h) / 2)}px;`;
-    return `<div class="cvpe cvpim${e.src ? '' : ' cvpnone'}" data-id="${e.id}" style="${st}">${e.src ? `<i style="background-image:url('${cvSrc(e.src)}');background-size:${e.fit || 'cover'}"></i>` : `<i></i><b>${I('dl')}<span>Taruh fotomu</span></b>`}</div>`;
+    return `<div class="cvpe cvpim${e.src ? '' : ' cvpnone'}" data-id="${e.id}" style="${st}">${e.src ? `<i style="background-image:url('${cvSrc(e.src)}');background-size:${e.fit || 'cover'}"></i>` : `<i></i><b>${I('upl')}<span>Taruh fotomu</span></b>`}</div>`;
   }
   if (e.t == 'ln') {
     st += `height:${e.bw}px;background:${e.c};border-radius:${e.bw}px;`;
@@ -7773,7 +7947,7 @@ function cvTb() {
     if (e.t == 'sh')
       mid = `${cvCol('fill', e.fill, 'Warna isi')}${CVSH[e.sh] && !CVSH[e.sh][1] ? `<label class="cedrng" title="Garis tepi">Tepi<input type="range" min="0" max="20" value="${e.bw || 0}" oninput="cvSet('bw',this.value)" aria-label="Tebal garis tepi"></label>${cvCol('bd', e.bd || '#0f172a', 'Warna garis tepi')}` : ''}${e.sh == 'rect' || e.sh == 'round' ? `<label class="cedrng" title="Sudut membulat">Sudut<input type="range" min="0" max="200" value="${e.rad || 0}" oninput="cvSet('rad',this.value)" aria-label="Sudut membulat"></label>` : ''}<select class="cedff" onchange="cvSet('sh',this.value);cvTb()" aria-label="Bentuk">${Object.keys(CVSH).map((k) => `<option value="${k}" ${e.sh == k ? 'selected' : ''}>${CVSH[k][0]}</option>`).join('')}</select>`;
     if (e.t == 'img')
-      mid = `<button class="btn g sm" onclick="cvPickImg()">${I('dl')}<span>${e.src ? 'Ganti foto' : 'Pilih foto'}</span></button>${e.src ? `<button class="btn g sm" onclick="cvTog('fit','contain','cover')">${e.fit == 'contain' ? 'Isi penuh' : 'Tampil utuh'}</button>` : ''}<label class="cedrng" title="Sudut membulat">Sudut<input type="range" min="0" max="400" value="${e.rad || 0}" oninput="cvSet('rad',this.value)" aria-label="Sudut membulat"></label>`;
+      mid = `<button class="btn g sm" onclick="cvPickImg()">${I('upl')}<span>${e.src ? 'Ganti foto' : 'Pilih foto'}</span></button>${e.src ? `<button class="btn g sm" onclick="cvTog('fit','contain','cover')">${e.fit == 'contain' ? 'Isi penuh' : 'Tampil utuh'}</button>` : ''}<label class="cedrng" title="Sudut membulat">Sudut<input type="range" min="0" max="400" value="${e.rad || 0}" oninput="cvSet('rad',this.value)" aria-label="Sudut membulat"></label>`;
     if (e.t == 'ln') mid = `${cvCol('c', e.c, 'Warna garis')}<label class="cedrng" title="Tebal garis">Tebal<input type="range" min="1" max="40" value="${e.bw}" oninput="cvSet('bw',this.value)" aria-label="Tebal garis"></label>`;
     mid += `${sep}${e.lk ? `<button class="ib tg on" onclick="cvLock()" aria-label="Buka kunci" aria-pressed="true" title="Buka kunci">${I('lock')}</button>` : ''}<button class="ib" onclick="cvDup()" aria-label="Duplikat (Ctrl+D)" title="Duplikat (Ctrl+D)">${I('copy')}</button><button class="ib cedrm" onclick="cvDel()" aria-label="Hapus (Delete)" title="Hapus (Delete)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button class="ib" onclick="cvMenu(this)" aria-label="Lainnya: transparansi, kunci, lapisan, posisi" aria-haspopup="true" title="Lainnya"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button>`;
   }
@@ -7867,7 +8041,7 @@ function cvPan() {
 <p class="cedlb">Gaya cepat</p><div class="cedtxg"><button onclick="cvAddTx('k')"><b style="letter-spacing:3px;font-size:11px">LABEL KECIL</b></button><button onclick="cvAddTx('l')"><span>• Daftar poin</span></button><button onclick="cvAddTx('q')"><i style="font-family:Georgia,serif">“Kutipan”</i></button></div>
 <p class="cedhint">Klik dua kali teks di halaman untuk mengetik. Tarik sudutnya untuk memperbesar huruf, tarik sisinya untuk melebarkan kotak.</p>`;
   if (t == 'up')
-    H = `<label class="btn cedupb">${I('dl')} Unggah gambar<input type="file" accept="image/*" multiple onchange="cvUpload(this)"></label><p class="cedhint">Foto dan karyamu dikecilkan otomatis supaya muat di penyimpanan browser. Pilih bingkai foto di halaman dulu kalau mau langsung mengisinya.</p>${d.up.length ? `<div class="cedupg">${d.up.map((u, j) => `<div class="cedup"><button onclick="cvUseImg(${j})" aria-label="Pakai gambar ${j + 1}" style="background-image:url('${cvSrc(u.s)}')"></button><button class="cedupx" onclick="cvUpDel(${j})" aria-label="Hapus gambar ${j + 1} dari daftar">${I('x')}</button></div>`).join('')}</div>` : `<div class="cedemp">${I('dl')}<b>Belum ada gambar</b><small>Unggah foto profil dan 3 sampai 6 karya terbaikmu.</small></div>`}`;
+    H = `<label class="btn cedupb">${I('upl')} Unggah gambar<input type="file" accept="image/*" multiple onchange="cvUpload(this)"></label><p class="cedhint">Foto dan karyamu dikecilkan otomatis supaya muat di penyimpanan browser. Pilih bingkai foto di halaman dulu kalau mau langsung mengisinya.</p>${d.up.length ? `<div class="cedupg">${d.up.map((u, j) => `<div class="cedup"><button onclick="cvUseImg(${j})" aria-label="Pakai gambar ${j + 1}" style="background-image:url('${cvSrc(u.s)}')"></button><button class="cedupx" onclick="cvUpDel(${j})" aria-label="Hapus gambar ${j + 1} dari daftar">${I('x')}</button></div>`).join('')}</div>` : `<div class="cedemp">${I('upl')}<b>Belum ada gambar</b><small>Unggah foto profil dan 3 sampai 6 karya terbaikmu.</small></div>`}`;
   if (t == 'bg') {
     const cur = cvPage().bg;
     H = `<p class="cedlb">Warna latar halaman ${d.cur + 1}</p><div class="cedbgs">${CVBG.map((c, j) => `<button class="${cur == c ? 'on' : ''}" style="background:${c}" onclick="cvBg(CVBG[${j}])" aria-label="Latar ${j + 1}"></button>`).join('')}<label class="cedbgc" title="Warna lain"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#ffffff'}" oninput="cvBg(this.value)" aria-label="Pilih warna latar lain"></label></div><button class="btn g sm" style="margin-top:12px" onclick="cvBg(cvPage().bg,1)">Pakai latar ini di semua halaman</button>`;

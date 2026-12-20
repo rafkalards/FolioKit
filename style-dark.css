@@ -3350,3 +3350,13 @@ html.lite .js .ji::after { animation: auto ease 0s 1 normal none running none; }
   html.stprinting #stprint .cvpprt:last-child { break-after: auto; }
   html.stprinting #stprint .cvpnone > b { display: none; }
 }
+.ldl { display: grid; gap: 10px; }
+.ldi p { margin: 0px 0px 6px; }
+.ldi small { display: flex; align-items: center; gap: 6px; font-weight: 600; opacity: 0.8; }
+.ldi small svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.fqw .cqw + .cqw { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(37, 99, 235, 0.22); }
+.fqn { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 4px; border-radius: 50%; background: rgb(44, 58, 82); color: rgb(156, 187, 252); font-size: 12px; font-weight: 700; vertical-align: 1px; }
+.fqi { margin-bottom: 12px; }
+.fqr { margin-top: 16px; }
+.fqr .fb:not(.ok) { background: rgb(41, 54, 77); color: rgb(175, 200, 254); }
+#sln:disabled { opacity: 0.55; cursor: not-allowed; }

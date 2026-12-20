@@ -19,8 +19,8 @@ for(let k=0;k<40;k++){if(await p.evaluate(()=>!/Menyiapkan/.test(document.body.i
 step='turBeranda';await p.waitForTimeout(1800);if(await p.locator('#tour').count()){let k=0;while(await p.locator('#tour').count()&&k<10){await shot('tur_home_'+k);await tap('#tour .tnx');k++;await p.waitForTimeout(300)}}else fail.push('tur beranda tidak muncul');
 // intro: mungkin sheet video terbuka atau tombol di beranda
 if(await p.evaluate(()=>document.getElementById('sh').classList.contains('on'))){await shot('intro_sheet');await p.evaluate(()=>closeSh());await idle()}
-if(await p.locator('#view button.link',{hasText:'Lewati intro'}).count())await tap('#view button.link','Lewati intro');
-else if(await p.evaluate(()=>cur.r!='materi'))await tap('#view button','Mulai belajar');
+if(await p.locator('#view button',{hasText:'Tonton intro'}).count()){await tap('#view button','Tonton intro');await p.waitForTimeout(800);await shot('intro_dari_beranda');await p.evaluate(()=>closeSh());await idle();await p.evaluate(()=>go('home'));await idle()}
+if(await p.evaluate(()=>cur.r!='materi'&&cur.r!='pre'))await tap('#view button','Mulai belajar');
 step='tesAwal';await expect(()=>cur.r=='pre','harusnya masuk Tes awal');await shot('pre_intro');await tap('#view .pf .btn','Mulai tes awal');
 for(let j=0;j<8;j++){await tap(`#view .op >> nth=${j%4}`);if(j==0)await shot('pre_q');await tap('#view .pf .btn',/Soal berikutnya|Selesai/)}
 for(let k=0;k<30;k++){if(await p.evaluate(()=>S.pre.done))break;await p.waitForTimeout(150)}await idle();await shot('pre_hasil');await expect(()=>S.pre.done&&S.pre.sc!=null,'nilai tes awal tidak tersimpan');
@@ -36,8 +36,8 @@ for(let i=0;i<8;i++){step='materi'+(i+1);await expect(i=>cur.r=='materi'&&cur.i=
   const vis=await p.evaluate(()=>{const s=document.querySelector('.sld.on'),pb=document.getElementById('pb');const r=s.getBoundingClientRect(),q=pb.getBoundingClientRect();return Math.abs(r.height-q.height)<3&&s.innerText.trim().length>20});
   if(!vis)fail.push(`${step} slide ${k+1}: kosong/terpotong`);
   if(i<2||k==0||k==ns-2||k==ns-1)await shot(`m${i+1}_s${k+1}`);
-  const hasCq=await p.evaluate(()=>!!document.querySelector('.sld.on .cqw'));
-  if(hasCq){const ci=await p.evaluate(()=>CQ[cur.i][2]);const wrong=ci==0?1:0;await tap(`.sld.on .cqw .op >> nth=${wrong}`);await expect(()=>/Belum/.test(document.querySelector('.sld.on .cqf').textContent),'umpan balik salah tidak muncul');await tap(`.sld.on .cqw .op >> nth=${ci}`);await expect(()=>/Benar/.test(document.querySelector('.sld.on .cqf').textContent),'umpan balik benar tidak muncul');await shot(`m${i+1}_cek`)}
+  const hasCq=await p.evaluate(()=>!!document.querySelector('.sld.on .fqw'));
+  if(hasCq){await expect(()=>document.getElementById('sln').disabled,'Lanjut harus terkunci sebelum evaluasi formatif tuntas');const Q=await p.evaluate(()=>fqs(cur.i).map(q=>q[2]));for(let j=0;j<Q.length;j++){const ci=Q[j],wrong=ci==0?1:0;if(j==0){await tap(`.sld.on .cqw >> nth=0 >> .op >> nth=${wrong}`);await expect(()=>/Belum/.test(document.querySelector('.sld.on .cqw .cqf').textContent),'umpan balik salah tidak muncul')}await tap(`.sld.on .cqw >> nth=${j} >> .op >> nth=${ci}`)}await expect(()=>/Benar/.test(document.querySelector('.sld.on .cqf').textContent)&&fqOk(cur.i)&&!document.getElementById('sln').disabled,'evaluasi formatif tidak tuntas');await shot(`m${i+1}_cek`)}
   if(k<ns-1){await tap('#sln');}
  }
  await expect(()=>/Sudah paham/.test(document.getElementById('sln').textContent),'tombol Sudah paham tidak ada di slide terakhir');
