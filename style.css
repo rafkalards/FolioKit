@@ -16065,3 +16065,13 @@ html.lite .js .ji::after {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* ===== Nama wajib diisi ===== */
+#nmH.err {
+  color: #dc2626;
+  font-weight: 600;
+}
+#nmI[aria-invalid='true'] {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}

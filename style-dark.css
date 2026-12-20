@@ -3360,3 +3360,5 @@ html.lite .js .ji::after { animation: auto ease 0s 1 normal none running none; }
 .fqr { margin-top: 16px; }
 .fqr .fb:not(.ok) { background: rgb(41, 54, 77); color: rgb(175, 200, 254); }
 #sln:disabled { opacity: 0.55; cursor: not-allowed; }
+#nmH.err { color: rgb(251, 142, 130); font-weight: 600; }
+#nmI[aria-invalid="true"] { border-color: rgb(220, 38, 38); box-shadow: rgba(220, 38, 38, 0.15) 0px 0px 0px 3px; }

@@ -994,8 +994,25 @@ function startNow(nv) {
   sfx('up');
   go('home', 0, 'f');
 }
+/* nama wajib: minimal 2 huruf, bukan cuma spasi/simbol */
+function nmOk(v) {
+  v = String(v || '').trim();
+  if (v.length >= 2 && /\p{L}/u.test(v)) return true;
+  const i = document.getElementById('nmI'),
+    h = document.getElementById('nmH');
+  if (i) {
+    i.setAttribute('aria-invalid', 'true');
+    i.focus();
+  }
+  if (h) {
+    h.className = 'small err';
+    h.textContent = v ? (v.length < 2 ? 'Nama minimal 2 huruf ya.' : 'Nama harus berisi huruf ya.') : 'Isi namamu dulu ya, nanti dipakai di sertifikat.';
+  }
+  sfx('no');
+  return false;
+}
 function nameSheet() {
-  return `<div class="nmw"><div class="nml">${shelfH()}</div><div class="nmr"><span class="tag">${I('spark')} Sebelum mulai</span><h4>Mau dipanggil siapa?</h4><p class="small">Boleh dikosongkan.</p><form class="nm" onsubmit="event.preventDefault();const v=this.querySelector('input').value;loadBtn(this.querySelector('button'),()=>{closeSh();startNow(v)},'Menyiapkan...')"><input id="nmI" maxlength="24" placeholder="Nama panggilanmu" autocomplete="given-name" aria-label="Nama panggilan" value="${esc(S.name)}"><button class="btn" type="submit">Mulai belajar ${I('arr')}</button></form><button class="link" onclick="closeSh();startNow('')">Lewati, langsung mulai</button></div></div>`;
+  return `<div class="nmw"><div class="nml">${shelfH()}</div><div class="nmr"><span class="tag">${I('spark')} Sebelum mulai</span><h4>Mau dipanggil siapa?</h4><p class="small" id="nmH">Wajib diisi, nanti dipakai di sertifikatmu.</p><form class="nm" onsubmit="event.preventDefault();const v=this.querySelector('input').value;if(!nmOk(v))return;loadBtn(this.querySelector('button'),()=>{closeSh();startNow(v)},'Menyiapkan...')"><input id="nmI" maxlength="24" placeholder="Nama panggilanmu" autocomplete="given-name" aria-label="Nama panggilan" required aria-required="true" aria-describedby="nmH" oninput="this.removeAttribute('aria-invalid')" value="${esc(S.name)}"><button class="btn" type="submit">Mulai belajar ${I('arr')}</button></form></div></div>`;
 }
 /* ---------- beranda ---------- */
 /* Perkiraan waktu belajar (menit). Kasar saja, buat gambaran pengguna, bukan target. */
@@ -3045,7 +3062,9 @@ function ivaDuck(on) {
   if (IVA.mb) IVA.mb.gain.setTargetAtTime(on ? 0.4 : 1, AC.currentTime, 0.15);
 }
 // kalimat berikutnya antre (tidak memotong yang sedang dibacakan); jeda, lompat, dan bisu menghentikannya lewat ivaStop()
+const IVSAY = false; // narasi suara dimatikan atas permintaan pemilik (terdengar seperti AI); teks tetap tampil, musik dan efek tetap
 function ivaSay(tx) {
+  if (!IVSAY) return;
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
   const tok = IVA.tok;
   if (!IV || IV.paused || S.ivm) return;
@@ -5757,6 +5776,11 @@ function accSave() {
   const t = i.value.trim().slice(0, 24),
     old = S.name || '';
   if (t === old) return;
+  if (t.length < 2) {
+    toast('Nama minimal 2 huruf, karena dipakai di sertifikat.', 'info');
+    sfx('no');
+    return;
+  }
   S.name = t;
   if (!S.cname || S.cname === old) S.cname = t;
   save();
