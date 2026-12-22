@@ -10,7 +10,7 @@ Buka di sini: https://rafkalards.github.io/FolioKit/
 
 Banyak fresh graduate punya karya, tapi bingung cara menyusunnya jadi portofolio yang enak dilihat perekrut. FolioKit kami bikin buat bantu itu, mulai dari kenalan sama portofolio sampai punya portofolio jadi di Canva.
 
-Materinya dibagi jadi slide-slide pendek, ada contoh dan kuis kecil di tiap materi. Setelah itu ada latihan, praktik langsung di Canva, evaluasi, dan sertifikat buat yang lulus.
+Materinya dibagi jadi slide-slide pendek, ada contoh, landasan teori, dan soal di tiap materi. Contohnya bisa disesuaikan sama bidang yang diincar: desain, administrasi, pemasaran, pendidikan, atau IT dan data. Di tiap materi juga ada satu tugas kecil, jadi pas masuk praktik bahan portofolionya udah siap disalin ke Canva.
 
 FolioKit dibuat untuk tugas mata kuliah Pengembangan Multimedia Pembelajaran, Prodi Teknologi Pendidikan, Universitas Negeri Jakarta, pakai model pengembangan Hannafin dan Peck.
 
@@ -29,20 +29,20 @@ Kelompok 1, Teknologi Pendidikan A, Universitas Negeri Jakarta
 Tiap tahap baru kebuka kalau tahap sebelumnya udah selesai, jadi belajarnya urut.
 
 ```
-Intro → Tes awal → 8 Materi → Peta konsep → 7 Aktivitas → Praktik di Canva → Evaluasi → Refleksi → Rapor dan sertifikat
+Intro → Pre-test → 8 Materi → Peta konsep → 7 Aktivitas → Praktik di Canva → Post-test → Refleksi → Rapor dan sertifikat
 ```
 
 | Tahap | Isinya |
 | --- | --- |
-| Intro | Video pembuka 53 detik. |
-| Tes awal | 8 soal buat lihat pemahaman awal. Nilainya nanti dibandingin sama evaluasi akhir. |
-| Materi | 8 topik. Bisa dibaca model slide (Cerita) atau model ringkasan. |
+| Intro | Animasi pembuka 47 detik. |
+| Pre-test | 16 soal, dua buat tiap materi. Hasilnya nunjukin materi mana yang perlu dibaca pelan. |
+| Materi | 8 topik. Bisa dibaca model slide (Cerita) atau model ringkasan. Tiap materi ditutup 3 soal evaluasi formatif. |
 | Peta konsep | Rangkuman semua materi dalam satu gambar. |
 | Aktivitas | 7 latihan, boleh diulang sampai benar. |
 | Praktik | 4 langkah bikin portofolio beneran di Canva, ada juga simulasinya. |
-| Evaluasi | 8 soal akhir. |
-| Refleksi | Menilai portofolio sendiri. |
-| Rapor | Ringkasan progres, kenaikan nilai, lencana, dan sertifikat. |
+| Post-test | Soal yang sama dengan pre-test, urutannya diacak, ada pembahasannya. |
+| Refleksi | Menilai portofolio sendiri pakai rubrik 1 sampai 4. |
+| Rapor | Kenaikan nilai dari pre-test ke post-test (N-gain), hasil per materi, lencana, dan sertifikat. |
 
 ## Materi
 
@@ -57,7 +57,20 @@ Intro → Tes awal → 8 Materi → Peta konsep → 7 Aktivitas → Praktik di C
 | 7 | Publikasi Portofolio | Cek ulang, simpan, lalu bagikan ke orang yang tepat. |
 | 8 | Evaluasi dan Perbaikan | Cara menilai portofolio sendiri lalu memperbaikinya satu per satu. |
 
-Di tiap materi ada gambaran singkat, contoh, kartu bolak-balik, video, dan satu soal cek cepat.
+Urutan di tiap materi: gambaran singkat, tujuan belajar, isi materi, landasan teori, contoh yang bisa dicoba, video, kesalahan yang sering terjadi, 3 soal evaluasi formatif, lalu tugas kecil buat portofolio sendiri.
+
+| Materi | Tugas kecilnya |
+| --- | --- |
+| 1 | Ubah satu klaim di CV jadi bukti |
+| 2 | Tulis profil dan skill |
+| 3 | Pilih tiga karya |
+| 4 | Siapkan Canva |
+| 5 | Cek warna kebaca atau tidak |
+| 6 | Tulis keterangan karya |
+| 7 | Siapkan nama file dan email lamaran |
+| 8 | Minta pendapat dua orang |
+
+Semua isiannya kesimpan di menu Bahan portofolio.
 
 ## Aktivitas
 
@@ -80,7 +93,8 @@ Di tiap materi ada gambaran singkat, contoh, kartu bolak-balik, video, dan satu 
 
 - Contoh portofolio berbentuk buku 8 halaman, ada versi yang benar dan versi yang kurang tepat, lengkap dengan penjelasannya.
 - Kak Folio, tempat tanya jawab soal portofolio dan Canva. Jawabannya udah disiapin, jadi tetap jalan tanpa internet.
-- Sertifikat yang bisa diunduh kalau nilai evaluasi minimal 70.
+- Studio, tempat bikin portofolio langsung di web lalu disimpan jadi PDF. Template-nya terisi dari tugas materi.
+- Sertifikat yang bisa diunduh kalau nilai post-test minimal 70.
 - 8 lencana buat pencapaian tertentu.
 - Contoh gaya template Canva.
 - Tur singkat di tiap halaman buat pengguna baru.
@@ -96,6 +110,10 @@ Di tiap materi ada gambaran singkat, contoh, kartu bolak-balik, video, dan satu 
 | Beranda | Materi |
 | --- | --- |
 | <img src="docs/preview/home.jpg" alt="Beranda"> | <img src="docs/preview/materi.jpg" alt="Materi"> |
+
+| Tugas portofolio di tiap materi | Post-test dengan pembahasan |
+| --- | --- |
+| <img src="docs/preview/tugas.jpg" alt="Tugas portofolio"> | <img src="docs/preview/post-test.jpg" alt="Post-test"> |
 
 | Peta konsep | Aktivitas |
 | --- | --- |

@@ -22,7 +22,7 @@
  *  10. Materi
  *  11. Aktivitas
  *  12. Praktik
- *  13. Evaluasi
+ *  13. Pre-test dan post-test (fungsi bersama, post-test, rapor)
  *  14. Refleksi
  *  15. Rapor
  *  16. Panel
@@ -40,8 +40,8 @@
  *  28. Contoh portofolio jadi (16:9, benar vs kurang tepat)
  *  29. Kamus istilah
  *  30. Ikon tambahan dan kapabilitas AI/unduhan
- *  31. Perbandingan tes awal vs evaluasi
- *  32. Tes awal
+ *  31. (dipindah ke bagian 13)
+ *  32. Pre-test
  *  33. Peta konsep
  *  34. Tur panduan
  *  35. Kak Folio versi bawaan (tanpa internet)
@@ -101,6 +101,39 @@ const esc = (s) =>
 
 /* ---------- konten ---------- */
 
+/* Rubrik penilaian 1 sampai 4, dipakai di Materi 8, contoh Raka, dan Refleksi */
+const RUB = [
+  [
+    'Kelengkapan isi',
+    [
+      'Masih banyak bagian yang kosong.',
+      'Lima bagian ada, tapi karya belum diberi keterangan.',
+      'Lengkap, tiap karya ada peran dan hasilnya.',
+      'Lengkap dan sudah disesuaikan dengan posisi yang dilamar.',
+    ],
+  ],
+  [
+    'Kerapian desain',
+    [
+      'Sulit dibaca, warna dan huruf campur aduk.',
+      'Terbaca, tapi jarak dan posisi judul masih berubah-ubah.',
+      'Rapi dan gayanya sama di semua halaman.',
+      'Rapi, dan karya utamanya langsung menonjol.',
+    ],
+  ],
+  [
+    'Kesan pertama',
+    [
+      'Nama dan posisi susah ditemukan.',
+      'Nama kelihatan, tapi posisinya belum jelas.',
+      'Nama, posisi, dan bidang terbaca dalam 10 detik.',
+      'Dalam 10 detik, pembaca sudah ingat satu karyamu.',
+    ],
+  ],
+];
+
+/* Isi tiap bagian materi: [judul, penjelasan, kotak tambahan].
+   Kotak tambahan: { k: judul, l: [daftar], n: 1 = langkah bernomor } atau { x: [judul, teks], y: [judul, teks], s: 1 = netral } untuk perbandingan. */
 const M = [
   {
     t: 'Konsep Portofolio Digital',
@@ -108,19 +141,49 @@ const M = [
     p: [
       [
         'Apa itu portofolio digital?',
-        'Kumpulan bukti kemampuanmu, misalnya karya, proyek, sertifikat, dan pengalaman. Semuanya disusun rapi dan bisa dibuka online.',
+        'Kumpulan bukti kemampuanmu yang disusun rapi dan bisa dibuka online. Semua bidang bisa punya, bukan cuma desainer.',
+        {
+          k: 'Yang bisa jadi bukti',
+          l: [
+            'Hasil kerja: laporan, tabel data, modul, desain, kode, atau video',
+            'Kegiatan: magang, organisasi, kepanitiaan, atau relawan',
+            'Pengakuan: sertifikat, piagam, atau tanggapan atasan dan dosen',
+          ],
+        },
       ],
       [
         'Bedanya dengan CV',
         'CV bilang kamu bisa. Portofolio menunjukkan buktinya. Keduanya saling melengkapi, bukan saling menggantikan.',
+        {
+          x: ['Di CV', '"Mampu mengelola acara."'],
+          y: ['Di portofolio', '"Seminar karier, 180 peserta. Aku menyusun jadwal dan memimpin 12 panitia. Acara selesai tepat waktu."'],
+          s: 1,
+        },
       ],
       [
         'Fungsinya',
         'Ada tiga: menunjukkan kompetensi, menyimpan karyamu di satu tempat, dan membantu perekrut menilai kamu sebelum wawancara.',
+        {
+          k: 'Kapan dipakai',
+          l: [
+            'Saat melamar: dikirim bersama CV.',
+            'Saat wawancara: dibuka sambil kamu cerita prosesnya.',
+            'Setelah bekerja: jadi catatan perkembanganmu.',
+          ],
+        },
       ],
       [
         'Manfaatnya buat kamu',
         'Perekrut lebih cepat paham kemampuanmu, kamu lebih pede waktu wawancara, dan isinya bisa diperbarui kapan saja tanpa cetak ulang.',
+        {
+          k: 'Cara mengubah klaim jadi bukti',
+          n: 1,
+          l: [
+            'Tulis satu klaim, misalnya "teliti".',
+            'Ingat satu kejadian yang menunjukkannya.',
+            'Tulis apa yang kamu kerjakan dan apa hasilnya.',
+          ],
+        },
       ],
     ],
     h: [
@@ -137,20 +200,57 @@ const M = [
     p: [
       [
         'Profil diri',
-        'Nama, satu kalimat posisi (misalnya "Desainer Grafis, fresh graduate"), dan 2 sampai 3 kalimat tentang minatmu.',
+        'Nama, satu kalimat posisi (misalnya "Staf Administrasi, fresh graduate"), dan 2 sampai 3 kalimat tentang kekuatanmu.',
+        {
+          k: 'Rumus profil tiga kalimat',
+          n: 1,
+          l: [
+            'Siapa kamu: lulusan apa dan fokus di bidang apa.',
+            'Bisa apa: dua kemampuan utamamu.',
+            'Buktinya: satu hasil yang pernah kamu capai.',
+          ],
+        },
       ],
       [
         'Pendidikan dan pengalaman',
-        'Kampus, jurusan, tahun lulus, lalu magang, organisasi, atau kepanitiaan yang nyambung dengan bidangmu. Singkat saja.',
+        'Kampus, jurusan, tahun lulus, lalu magang, organisasi, atau kepanitiaan yang nyambung dengan bidangmu. Yang terbaru ditaruh paling atas.',
+        {
+          x: ['Kurang jelas', 'Panitia seminar'],
+          y: ['Lebih jelas', 'Koordinator acara seminar karier (2025). Menyusun jadwal dan memimpin 12 panitia.'],
+        },
       ],
-      ['Skill', 'Cukup 5 sampai 8 skill. Kelompokkan biar gampang dibaca, misalnya Desain, Aplikasi, Komunikasi.'],
+      [
+        'Skill',
+        'Cukup 5 sampai 8 skill. Kelompokkan biar gampang dibaca, misalnya Keahlian utama, Aplikasi, dan Kerja tim.',
+        {
+          x: ['Kurang jelas', 'Microsoft Office 90%, rajin, jujur'],
+          y: ['Lebih jelas', 'Excel: rumus dan tabel pivot, dipakai di Karya 1'],
+        },
+      ],
       [
         'Proyek atau karya',
         'Bagian paling penting. Tiap karya diberi judul, peranmu, alat yang dipakai, dan hasilnya.',
+        {
+          k: 'Isi satu halaman karya',
+          l: [
+            'Judul yang spesifik, bukan "Karya 1"',
+            'Satu sampai tiga gambar yang jelas',
+            'Keterangan: masalahnya, peranmu, dan hasilnya',
+            'Tautan ke karya aslinya kalau ada',
+          ],
+        },
       ],
       [
         'Kontak',
         'Email aktif, LinkedIn, dan nomor yang bisa dihubungi. Taruh di akhir dan pastikan semuanya masih aktif.',
+        {
+          k: 'Cek dulu',
+          l: [
+            'Email memakai nama asli, bukan julukan.',
+            'Tautan LinkedIn kebuka ke profilmu.',
+            'Alamat rumah lengkap tidak perlu ditulis.',
+          ],
+        },
       ],
     ],
     h: ['Profil kepanjangan, isinya cerita hidup', 'Skill cuma daftar tanpa bukti karya', 'Lupa mencantumkan kontak'],
@@ -163,21 +263,59 @@ const M = [
     p: [
       [
         'Pilih informasi yang relevan',
-        'Mulai dari tujuanmu. Kalau melamar jadi desainer, informasi soal hobi memasak mungkin tidak perlu.',
+        'Mulai dari lowongannya. Catat kemampuan yang diminta, lalu pilih informasi yang menjawabnya. Hobi memasak, misalnya, tidak perlu ditulis kalau kamu melamar jadi staf administrasi.',
+        {
+          k: 'Cara membaca lowongan',
+          n: 1,
+          l: [
+            'Buka satu lowongan yang kamu incar.',
+            'Tandai 3 sampai 5 kata yang sering muncul, misalnya "teliti" atau "Excel".',
+            'Cari satu bukti untuk tiap kata itu.',
+          ],
+        },
       ],
       [
         'Pilih karya yang relevan',
         'Pakai tiga saringan: relevan dengan posisi, kualitasnya bikin kamu bangga, dan peran serta hasilnya jelas. Tiga sampai enam karya terbaik sudah cukup.',
+        {
+          k: 'Tanya ke tiap karya',
+          l: [
+            'Relevan: posisi ini butuh kemampuan yang ada di karya ini?',
+            'Berkualitas: aku bangga menunjukkannya?',
+            'Terbukti: aku bisa menjelaskan peran dan hasilnya?',
+          ],
+        },
+      ],
+      [
+        'Kalau belum punya karya',
+        'Tugas kuliah, organisasi, magang, dan kepanitiaan juga karya, asal kamu bisa menjelaskan peran dan hasilnya. Masih kosong? Buat satu proyek latihan kecil, lalu tulis terus terang bahwa itu proyek latihan.',
+        {
+          k: 'Sumber karya yang sering terlewat',
+          l: [
+            'Tugas akhir, laporan, atau presentasi kuliah',
+            'Notulen, jadwal, atau laporan kegiatan organisasi',
+            'Bantuan kecil untuk UMKM, sekolah, atau komunitas di dekatmu',
+          ],
+        },
       ],
       [
         'Sesuaikan dengan pekerjaan',
-        'Desainer menonjolkan karya visual. Staf administrasi menonjolkan pengalaman organisasi, ketelitian, dan sertifikat. Satu portofolio bisa disesuaikan untuk tiap lamaran.',
+        'Satu portofolio bisa disesuaikan untuk tiap lamaran. Simpan satu versi lengkap, lalu tampilkan halaman yang paling cocok dengan posisinya.',
+        {
+          k: 'Yang ditonjolkan tiap bidang beda',
+          l: [
+            'Administrasi: kerapian dokumen dan ketelitian data',
+            'Pemasaran: ide promosi dan angka hasilnya',
+            'Pendidikan: modul, media ajar, dan tanggapan peserta',
+            'Desain: karya visual beserta prosesnya',
+          ],
+        },
       ],
     ],
     h: [
       'Memasukkan semua karya yang pernah dibuat',
       'Karya tanpa keterangan peran dan hasil',
-      'Gambar buram atau resolusinya kecil',
+      'Karya kelompok tanpa menyebut bagian yang kamu kerjakan',
     ],
     tip: 'Uji tiap karya: kalau dihapus, apakah perekrut kehilangan bukti penting? Kalau tidak, hapus saja.',
     v: ['wMyNU7E7208', 'Gini Cara Membuat Portofolio yang Dilirik HRD'],
@@ -189,18 +327,48 @@ const M = [
       [
         'Tampilan Canva',
         'Di beranda ada kolom cari template, tombol Buat desain, dan daftar desain terakhir. Untuk portofolio, pilih ukuran Presentasi (16:9) atau Website.',
+        {
+          k: 'Mulai desain baru',
+          n: 1,
+          l: [
+            'Masuk ke canva.com lewat laptop atau aplikasi HP.',
+            'Klik Buat desain, lalu pilih Presentasi (16:9).',
+            'Klik judul di bagian atas dan beri nama desainnya.',
+          ],
+        },
       ],
       [
         'Template',
         'Kerangka siap pakai. Ganti teks, warna, dan fotonya, tapi pertahankan susunannya supaya tetap rapi.',
+        {
+          k: 'Cara pakai template',
+          n: 1,
+          l: [
+            'Ketik "portofolio" atau "portfolio" di kolom cari.',
+            'Pilih yang simpel dan punya halaman untuk karya.',
+            'Ganti semua teks dan foto contoh sampai tidak ada yang tersisa.',
+          ],
+        },
       ],
       [
         'Teks dan elemen',
         'Menu Teks untuk judul dan isi, menu Elemen untuk bentuk, garis, ikon, dan foto. Karya sendiri dimasukkan lewat menu Unggahan.',
+        {
+          k: 'Elemen yang berguna buat portofolio',
+          l: [
+            'Bingkai (Frames): foto otomatis terpotong rapi',
+            'Tabel (Tables): jadwal, rekap, atau daftar',
+            'Bagan (Charts): angka hasil kerjamu',
+          ],
+        },
       ],
       [
         'Pengaturan desain',
         'Toolbar di atas kanvas dipakai untuk mengatur huruf, warna, ukuran, dan posisi. Klik kanan untuk duplikat atau kunci elemen.',
+        {
+          k: 'Jalan pintas (di Mac pakai Cmd)',
+          l: ['Ctrl+Z: membatalkan langkah terakhir', 'Ctrl+D: menggandakan elemen', 'Ctrl+G: menggabungkan beberapa elemen'],
+        },
       ],
     ],
     h: [
@@ -208,7 +376,7 @@ const M = [
       'Memakai elemen berlabel Pro tanpa sadar',
       'Tidak memberi nama file desain',
     ],
-    tip: 'Salah klik? Tekan Ctrl+Z (atau Cmd+Z di Mac) untuk membatalkan.',
+    tip: 'Elemen bergambar mahkota itu berbayar (Pro). Kalau muncul tanda air, ganti dengan elemen yang gratis.',
     v: ['ynwUuEELPYw', 'Belajar Canva untuk Pemula dari Nol'],
   },
   {
@@ -218,16 +386,52 @@ const M = [
       [
         'Layout',
         'Atur posisi dan susunan informasi. Pakai jarak tepi yang sama dan beri ruang kosong. Ruang kosong bikin mata tidak capek.',
+        {
+          k: 'Resep aman',
+          l: [
+            'Satu halaman, satu pesan utama.',
+            'Jarak tepi sama di semua halaman.',
+            'Yang berhubungan didekatkan, yang berbeda diberi jarak.',
+          ],
+        },
       ],
       [
         'Warna',
         'Satu warna utama, satu pendukung, sisanya netral. Pastikan teks kontras dengan latarnya, misalnya teks gelap di latar terang.',
+        {
+          k: 'Patokan 60 : 30 : 10',
+          l: [
+            '60% warna dominan, biasanya latar',
+            '30% warna utama untuk judul dan blok',
+            '10% warna aksen untuk hal yang penting',
+          ],
+        },
       ],
       [
         'Tipografi',
-        'Maksimal dua jenis huruf: satu untuk judul, satu untuk isi. Bedakan ukurannya, misalnya judul 32, subjudul 20, isi 14.',
+        'Maksimal dua jenis huruf: satu untuk judul, satu untuk isi. Bedakan ukurannya. Di kanvas Presentasi Canva, misalnya judul 60, subjudul 36, isi 24.',
+        {
+          k: 'Biar enak dibaca',
+          l: [
+            'Rata kiri untuk teks lebih dari dua baris.',
+            'Jarak antarbaris sekitar 1,5.',
+            'Huruf kapital semua cukup untuk label pendek.',
+          ],
+        },
       ],
-      ['Konsistensi', 'Gaya yang sama diulang di semua halaman. Warna, huruf, dan posisi judul jangan berubah-ubah.'],
+      [
+        'Konsistensi',
+        'Gaya yang sama diulang di semua halaman. Warna, huruf, dan posisi judul jangan berubah-ubah.',
+        {
+          k: 'Cara cepat menjaganya',
+          n: 1,
+          l: [
+            'Rapikan satu halaman sampai kamu puas.',
+            'Duplikat halaman itu, lalu ganti isinya.',
+            'Lihat semua halaman berjajar. Ada yang beda sendiri?',
+          ],
+        },
+      ],
     ],
     h: ['Terlalu banyak warna dan jenis huruf', 'Teks menumpuk tanpa jarak', 'Gaya berubah di tiap halaman'],
     tip: 'Coba sipitkan mata saat melihat desainmu. Kalau judul dan karya utama masih kelihatan jelas, susunannya sudah oke.',
@@ -237,22 +441,54 @@ const M = [
     t: 'Membuat Portofolio dengan Canva',
     s: 'Urutan kerja dari template kosong sampai portofolio siap diperiksa.',
     p: [
-      ['Menentukan template', 'Pilih template yang sesuai bidang dan tujuanmu. Yang simpel biasanya lebih aman.'],
+      [
+        'Menentukan template',
+        'Pilih template yang sesuai bidang dan tujuanmu. Yang simpel biasanya lebih aman.',
+        {
+          k: 'Cek sebelum memilih',
+          l: [
+            'Gratis, tidak ada ikon mahkota.',
+            'Ada halaman untuk karya, bukan cuma sampul.',
+            'Tulisannya masih terbaca di layar HP.',
+          ],
+        },
+      ],
       [
         'Memasukkan konten',
         'Isi profil, pendidikan, pengalaman, dan skill. Pakai kalimat pendek, bukan paragraf panjang.',
+        {
+          x: ['Terlalu umum', '"Saya pribadi yang pekerja keras, jujur, dan mudah beradaptasi di lingkungan baru."'],
+          y: ['Singkat dan ada isinya', '"Lulusan Administrasi yang terbiasa merapikan data. Terakhir, menata 500 arsip surat saat magang."'],
+        },
       ],
       [
         'Menyusun karya',
         'Unggah karya sebagai gambar yang jelas. Tambahkan keterangan 2 sampai 3 baris: masalahnya apa, peranmu apa, hasilnya apa.',
+        {
+          k: 'Kalimat siap isi',
+          l: [
+            'Masalah: "Sebelumnya ... sehingga ..."',
+            'Peran: "Aku mengerjakan ... memakai ..."',
+            'Hasil: "Sekarang ... jadi ..." (angka, waktu, atau tanggapan)',
+          ],
+        },
       ],
       [
         'Mengatur tampilan',
         'Terapkan layout, warna, huruf, dan konsistensi. Susunan yang disarankan: sampul, profil, pendidikan, skill, 3 sampai 4 halaman karya, lalu kontak.',
+        {
+          k: 'Rapikan dengan urutan ini',
+          n: 1,
+          l: [
+            'Samakan posisi judul dan jarak tepi.',
+            'Samakan warna dan jenis huruf.',
+            'Buang elemen yang tidak menambah informasi.',
+          ],
+        },
       ],
     ],
     h: ['Karya cuma ditempel tanpa keterangan', 'Halamannya kebanyakan', 'Urutan halaman loncat-loncat'],
-    tip: 'Kerjakan satu halaman sampai rapi dulu, baru pindah ke halaman berikutnya.',
+    tip: 'Tidak punya angka hasil? Pakai waktu yang dihemat, jumlah pemakai, atau tanggapan orang. Jangan mengarang.',
     v: ['lqKBnNoWVVU', 'Tutorial Lengkap Membuat Portofolio Digital dengan Canva'],
   },
   {
@@ -262,18 +498,65 @@ const M = [
       [
         'Memeriksa hasil',
         'Cek salah ketik, kelengkapan, kualitas gambar, dan tautan. Minta satu teman membacanya dua menit, biasanya dia menemukan yang kamu lewatkan.',
+        {
+          k: 'Cek singkat',
+          n: 1,
+          l: [
+            'Baca keras-keras supaya salah ketik lebih gampang ketahuan.',
+            'Klik semua tautan satu per satu.',
+            'Buka hasilnya di HP. Tulisannya masih terbaca?',
+          ],
+        },
+      ],
+      [
+        'Menjaga privasi dan izin',
+        'Portofolio bisa diteruskan ke siapa saja. Samarkan data orang lain, dan minta izin dulu sebelum menampilkan dokumen dari tempat magang atau kerja.',
+        {
+          k: 'Jangan ikut ditampilkan',
+          l: [
+            'Nomor KTP dan alamat lengkapmu',
+            'Data asli pelanggan, siswa, atau rekan kerja',
+            'Dokumen internal yang belum diizinkan',
+          ],
+        },
       ],
       [
         'Menyimpan',
         'PDF untuk lamaran lewat email, PNG atau JPG untuk media sosial. Beri nama file yang jelas, misalnya NamaLengkap_Portofolio_Posisi.pdf.',
+        {
+          k: 'Langkah di Canva',
+          n: 1,
+          l: [
+            'Klik Bagikan, lalu Unduh.',
+            'Pilih PDF Standar untuk dibaca di layar, PDF Cetak untuk dicetak.',
+            'Buka filenya dan coba klik tautannya. Di PNG dan JPG, tautan tidak bisa diklik.',
+          ],
+        },
       ],
       [
         'Membagikan',
         'Di Canva klik Bagikan, lalu atur akses jadi "hanya lihat". Buka tautannya di jendela penyamaran untuk memastikan orang lain bisa membukanya.',
+        {
+          k: 'Langkah di Canva',
+          n: 1,
+          l: [
+            'Ubah akses jadi "Siapa saja yang memiliki tautan".',
+            'Pilih izin untuk melihat saja, lalu salin tautannya.',
+            'Hapus halaman dan catatan yang tidak terpakai, karena bisa ikut terlihat.',
+          ],
+        },
       ],
       [
         'Menyesuaikan dengan pekerjaan',
         'Sebelum dikirim, pastikan isi dan karya yang tampil memang cocok dengan posisi yang kamu lamar.',
+        {
+          k: 'Isi email lamaran',
+          l: [
+            'Subjek: nama dan posisi yang dilamar',
+            'Dua atau tiga kalimat tentang siapa kamu dan buktimu',
+            'Lampiran PDF, ditambah tautan versi online',
+          ],
+        },
       ],
     ],
     h: [
@@ -288,18 +571,41 @@ const M = [
     t: 'Evaluasi dan Perbaikan',
     s: 'Cara menilai portofolio sendiri, lalu memperbaikinya satu per satu.',
     p: [
-      ['Cek kelengkapan', 'Lima bagian ada semua? Karyanya relevan? Informasinya benar?'],
+      [
+        'Cek kelengkapan',
+        'Lima bagian ada semua? Karyanya relevan? Informasinya benar? Cocokkan dengan skor di bawah ini.',
+        { k: 'Skor kelengkapan isi', n: 1, l: RUB[0][1] },
+      ],
       [
         'Cek desain',
         'Mudah dibaca, rapi, warnanya nyaman, hurufnya konsisten? Beri nilai 1 sampai 4 untuk tiap poin. Targetnya minimal 3.',
+        { k: 'Skor kerapian desain', n: 1, l: RUB[1][1] },
       ],
       [
         'Perbaikan',
         'Mulai dari yang paling penting: kesalahan informasi dulu, lalu masalah desain besar, terakhir detail kecil.',
+        {
+          k: 'Contoh urutannya',
+          n: 1,
+          l: [
+            'Salah informasi: nomor HP keliru, tautan mati, nama salah tulis',
+            'Masalah besar: karya tanpa keterangan, halaman terlalu padat',
+            'Detail kecil: ikon, jarak, dan pilihan kata',
+          ],
+        },
       ],
       [
         'Refleksi',
         'Tanya diri sendiri: kalau aku jadi perekrut, apa kesan pertamaku dalam 10 detik? Lalu minta pendapat orang lain.',
+        {
+          k: 'Tiga pertanyaan buat temanmu',
+          n: 1,
+          l: [
+            'Setelah 10 detik, menurutmu aku melamar jadi apa?',
+            'Karya mana yang paling kamu ingat?',
+            'Bagian mana yang bikin bingung?',
+          ],
+        },
       ],
     ],
     h: ['Menilai cuma dari selera sendiri', 'Memperbaiki semuanya sekaligus', 'Tidak minta pendapat orang lain'],
@@ -357,87 +663,200 @@ const PR = [
   },
 ];
 
+/* Soal pre-test dan post-test: 2 soal tiap materi (1 konsep, 1 penerapan), sama untuk kedua tes supaya hasilnya bisa dibandingkan.
+   Format: [soal, pilihan, kunci, materi, pembahasan]. Pembahasan tidak menyebut huruf pilihan karena urutannya diacak di post-test. */
 const QZ = [
   [
-    'Halaman portofoliomu terlalu padat, pembaca jadi susah fokus ke karya utama. Apa yang sebaiknya kamu lakukan?',
+    'Apa yang paling membedakan portofolio digital dari CV?',
     [
-      'Menambah informasi tentang diri di awal halaman',
-      'Mengurangi elemen yang tidak penting dan memperbesar karya utama',
-      'Menambah warna dan ikon biar lebih ramai',
-      'Membuat halaman baru untuk tiap jenis karya',
+      'Portofolio lebih panjang dan lebih berwarna daripada CV',
+      'Portofolio menunjukkan hasil kerjanya, CV merangkum riwayatnya',
+      'Portofolio hanya dibutuhkan pelamar di bidang desain dan seni',
+      'Portofolio dikirim sebagai pengganti CV supaya berkasnya ringkas',
     ],
     1,
-    4,
-    'Ruang kosong dan fokus ke karya utama bikin pembaca tidak bingung.',
-  ],
-  [
-    'Mana yang termasuk prinsip dasar desain portofolio?',
-    [
-      'Layout, warna, tipografi, konsistensi',
-      'Urutan abjad nama file',
-      'Jumlah folder di laptop',
-      'Ukuran layar perekrut',
-    ],
     0,
-    4,
-    'Empat prinsip ini dibahas di Materi 5.',
+    'CV merangkum riwayat dan kemampuan, portofolio menunjukkan hasil kerjanya. Karena itu keduanya dikirim bersama.',
   ],
   [
-    'Apa yang perlu dilakukan sebelum portofolio dibagikan?',
+    'Di CV, Rani menulis bahwa dia teliti. Bukti mana yang paling meyakinkan untuk portofolionya?',
     [
-      'Langsung dibagikan saja',
-      'Memeriksa kelengkapan, kualitas gambar, keterbacaan, dan kecocokan isi',
-      'Menghapus semua karya lama',
-      'Mengganti template',
+      'Sertifikat peserta webinar tentang produktivitas dan manajemen waktu',
+      'Foto meja kerjanya yang selalu tertata rapi',
+      'Arsip 500 surat yang ia tata, sehingga lebih cepat dicari',
+      'Tulisan "sangat teliti" yang dicetak tebal di sampul',
     ],
-    1,
-    6,
-    'Cek ulang dulu supaya kesan pertamanya baik.',
-  ],
-  [
-    'Karya yang ditampilkan sebaiknya...',
-    [
-      'Semua karya yang pernah dibuat',
-      'Karya yang relevan dengan bidang kerja yang dituju',
-      'Karya yang paling lama',
-      'Karya yang paling sedikit halamannya',
-    ],
-    1,
     2,
-    'Pilih yang nyambung dengan posisi yang kamu lamar.',
+    0,
+    'Bukti yang kuat menunjukkan apa yang dikerjakan dan apa hasilnya, bukan mengulang klaimnya.',
   ],
   [
-    'Urutan struktur portofolio yang umum adalah...',
+    'Susunan mana yang mengenalkan dirimu dulu, lalu menunjukkan bukti, lalu memberi cara menghubungi?',
     [
+      'Karya, kontak, profil, pendidikan dan pengalaman, skill',
+      'Kontak, skill, karya, pendidikan dan pengalaman, profil',
+      'Pendidikan dan pengalaman, kontak, karya, skill, profil',
       'Profil, pendidikan dan pengalaman, skill, karya, kontak',
-      'Kontak, karya, profil',
-      'Karya saja',
-      'Pendidikan saja',
+    ],
+    3,
+    1,
+    'Pembaca kenalan dulu lewat profil, melihat bukti di bagian karya, lalu tahu cara menghubungimu.',
+  ],
+  [
+    'Mana kalimat profil yang paling kuat untuk pelamar staf administrasi?',
+    [
+      '"Saya pribadi yang rajin, jujur, pekerja keras, dan siap bekerja di bawah tekanan."',
+      '"Lulusan Administrasi yang terbiasa merapikan data dan pernah menata 500 arsip."',
+      '"Saya anak pertama dari tiga bersaudara dan suka tantangan baru."',
+      '"Saya mencari pekerjaan yang bisa mengembangkan kemampuan diri."',
+    ],
+    1,
+    1,
+    'Kalimat itu menyebut siapa dia, bisa apa, dan satu buktinya. Tiga kalimat lain bisa ditulis siapa saja.',
+  ],
+  [
+    'Apa saja tiga saringan untuk memilih karya?',
+    [
+      'Terbaru, paling panjang, dan paling mahal pembuatannya',
+      'Paling banyak disukai di media sosial, paling berwarna, dan paling rumit',
+      'Relevan dengan posisi, berkualitas, serta jelas peran dan hasilnya',
+      'Dibuat sendirian, bergambar, dan belum pernah dipublikasikan',
+    ],
+    2,
+    2,
+    'Karya yang lolos adalah yang nyambung dengan posisi, bikin kamu bangga, dan bisa kamu jelaskan peran serta hasilnya.',
+  ],
+  [
+    'Dimas belum pernah bekerja dan merasa tidak punya karya. Apa langkah yang paling tepat?',
+    [
+      'Menunggu punya pengalaman kerja, baru membuat portofolio',
+      'Memakai karya temannya dulu sebagai contoh sementara',
+      'Mengisi halaman karya dengan sertifikat webinar',
+      'Mengolah tugas kuliah atau kegiatan organisasi jadi karya',
+    ],
+    3,
+    2,
+    'Tugas kuliah dan kegiatan organisasi bisa jadi karya, asal peran dan hasilnya ditulis dengan jelas.',
+  ],
+  [
+    'Apa kegunaan utama template di Canva?',
+    [
+      'Memberi susunan halaman siap pakai yang isinya bisa diganti',
+      'Menyimpan desain di perangkat supaya tetap bisa dibuka tanpa internet',
+      'Mengubah foto buram jadi gambar beresolusi tinggi',
+      'Mengatur siapa saja yang boleh membuka desainmu',
     ],
     0,
-    1,
-    'Dari kenalan, lihat bukti, sampai cara menghubungi.',
+    3,
+    'Template memberi susunan yang sudah rapi, jadi kamu bisa fokus mengganti isinya.',
   ],
   [
-    'Kamu mau membagikan tautan portofolio dari Canva ke perekrut. Akses yang tepat adalah...',
-    ['Bisa edit', 'Hanya lihat', 'Bisa komentar dan edit', 'Tidak perlu diatur'],
+    'Saat desain diunduh, muncul tanda air di salah satu gambar. Apa yang sebaiknya kamu lakukan?',
+    [
+      'Memotong bagian gambar yang ada tanda airnya',
+      'Mengganti gambar itu dengan elemen yang gratis',
+      'Mengunduh ulang desainnya dalam format PNG',
+      'Memperbesar gambarnya supaya tanda airnya samar',
+    ],
     1,
-    6,
-    'Dengan akses hanya lihat, isi portofoliomu tidak bisa diubah orang lain.',
+    3,
+    'Tanda air muncul karena elemennya berbayar (Pro). Ganti dengan elemen gratis supaya hasilnya bersih.',
   ],
   [
-    'Kamu melamar lewat email. Format yang paling aman untuk dilampirkan adalah...',
-    ['PDF', 'File Canva mentah', 'Foto layar dari HP', 'Dokumen Word yang belum dirapikan'],
+    'Cara mana yang paling menjaga konsistensi antarhalaman?',
+    [
+      'Menaruh judul di posisi, huruf, dan warna yang sama',
+      'Memberi warna berbeda supaya tiap halaman punya ciri',
+      'Memakai jenis huruf baru setiap ganti bagian',
+      'Menambah ikon yang berbeda di setiap halaman',
+    ],
+    0,
+    4,
+    'Konsistensi berarti gaya yang sama diulang, jadi semua halaman terasa satu kesatuan.',
+  ],
+  [
+    'Teks abu-abu muda di latar putih terlihat elegan, tapi susah dibaca di HP. Perbaikan mana yang paling tepat?',
+    [
+      'Menebalkan semua teksnya tanpa mengganti warna',
+      'Mengecilkan teksnya supaya muat lebih banyak',
+      'Menggelapkan warna teks sampai kontrasnya minimal 4,5 : 1',
+      'Memberi bayangan di belakang setiap huruf',
+    ],
+    2,
+    4,
+    'Masalahnya ada di kontras. Teks biasa butuh kontras minimal 4,5 : 1 dengan latarnya supaya nyaman dibaca.',
+  ],
+  [
+    'Saat membuat portofolio di Canva, apa yang sebaiknya dikerjakan paling awal?',
+    [
+      'Menghias sampul supaya langsung menarik',
+      'Memilih template yang cocok dengan bidang dan tujuanmu',
+      'Menyamakan jarak dan warna di semua halaman',
+      'Mengunduh desainnya sebagai PDF cadangan',
+    ],
+    1,
+    5,
+    'Urutannya: pilih template, isi data, masukkan karya, lalu rapikan. Menghias dan menyamakan gaya dikerjakan belakangan.',
+  ],
+  [
+    'Keterangan karya mana yang paling lengkap?',
+    [
+      '"Poster seminar, dibuat dengan Canva, ukuran A3."',
+      '"Poster ini saya buat dengan sepenuh hati selama dua minggu untuk kampus tercinta."',
+      '"Poster terbaik yang pernah dibuat himpunan kami."',
+      '"Pendaftar sepi. Aku merancang posternya, lalu pendaftar naik dari 60 jadi 180."',
+    ],
+    3,
+    5,
+    'Keterangan yang lengkap menjawab tiga hal: masalahnya apa, peranmu apa, dan hasilnya apa.',
+  ],
+  [
+    'Kenapa PDF cocok untuk lampiran lamaran?',
+    [
+      'Tampilannya sama di perangkat apa pun dan tautannya tetap bisa diklik',
+      'Perekrut bisa langsung memperbaiki isinya kalau ada yang salah',
+      'Ukuran filenya selalu lebih kecil daripada gambar',
+      'Isinya terkunci, jadi tidak bisa disalin atau diteruskan ke orang lain',
+    ],
     0,
     6,
-    'PDF tampil sama di perangkat apa pun.',
+    'PDF menjaga susunan halamanmu tetap sama di laptop maupun HP. Ukurannya tidak selalu kecil, jadi tetap perlu dicek.',
   ],
   [
-    'Saat mengevaluasi portofolio, apa yang sebaiknya diperbaiki lebih dulu?',
-    ['Detail kecil seperti ikon', 'Kesalahan informasi', 'Ganti warna latar', 'Tambah animasi'],
-    1,
+    'Kamu ingin menampilkan laporan dari tempat magang. Apa yang perlu dilakukan dulu?',
+    [
+      'Menampilkan semuanya apa adanya supaya terlihat asli',
+      'Menghapus namamu sendiri dari laporan itu',
+      'Meminta izin dan menyamarkan data yang rahasia',
+      'Mengubah formatnya dari PDF jadi PNG',
+    ],
+    2,
+    6,
+    'Dokumen kantor dan data orang lain bukan milikmu. Minta izin, lalu samarkan bagian yang rahasia.',
+  ],
+  [
+    'Apa gunanya menilai portofolio dengan rubrik 1 sampai 4?',
+    [
+      'Supaya terlihat bagian mana yang perlu diperbaiki',
+      'Supaya nilainya bisa ditulis di halaman sampul',
+      'Supaya tidak perlu lagi meminta pendapat orang lain',
+      'Supaya semua bagian mendapat nilai yang sama',
+    ],
+    0,
     7,
-    'Informasi yang salah paling merugikan, jadi itu dulu.',
+    'Rubrik membuat penilaian lebih jelas, jadi kamu tahu bagian mana yang dikerjakan berikutnya.',
+  ],
+  [
+    'Kamu menemukan empat kekurangan di portofoliomu. Mana yang dibereskan paling dulu?',
+    [
+      'Warna ikon di halaman skill kurang serasi',
+      'Jarak antargambar di halaman karya tidak sama',
+      'Kalimat penutupnya terasa agak kaku',
+      'Nomor WhatsApp yang kamu tulis salah satu angka',
+    ],
+    3,
+    7,
+    'Informasi yang salah paling merugikan. Kalau nomornya keliru, perekrut tidak bisa menghubungimu.',
   ],
 ];
 
@@ -446,6 +865,24 @@ const RQ = [
   'Apa satu hal yang paling ingin kamu perbaiki dulu dari portofoliomu?',
 ];
 const RC = ['Kelengkapan isi', 'Kerapian desain', 'Kesan pertama'];
+/* baris penilaian 1-4 dengan keterangan rubriknya (Refleksi dan latihan Materi 8); fn(j, v, tombol) dipanggil saat dipilih */
+const rbD = (j, v) =>
+  (v && RUB[j][1][v - 1] ? [v] : [1, 4]).map((n) => `<span><b>${n}</b> ${RUB[j][1][n - 1]}</span>`).join('');
+const rbR = (pick, fn) =>
+  `<div class="rb">${RUB.map((c, j) => `<span>${c[0]}</span><div class="sc4" role="group" aria-label="${c[0]}">${[1, 2, 3, 4].map((v) => `<button class="${pick[j] == v ? 'on' : ''}" aria-pressed="${pick[j] == v}" title="${RUB[j][1][v - 1]}" onclick="${fn}(${j},${v},this)">${v}</button>`).join('')}</div><p class="rbd">${rbD(j, pick[j])}</p>`).join('')}</div>`;
+function rbU(j, v, b) {
+  only(b, 'button');
+  b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x == b));
+  b.parentNode.nextElementSibling.innerHTML = rbD(j, v);
+}
+/* tujuan belajar seluruh course dan tempat mempelajarinya (jendela Tujuan belajar) */
+const GOAL = [
+  ['Menjelaskan apa itu portofolio digital, bedanya dengan CV, dan susunannya.', 'Materi 1 dan 2 · Aktivitas 1 dan 2'],
+  ['Memilih informasi dan karya yang cocok dengan pekerjaan yang dituju.', 'Materi 3 · Aktivitas 3'],
+  ['Membuat portofolio di Canva dari template sampai halaman karya.', 'Materi 4 dan 6 · Aktivitas 7 · Praktik'],
+  ['Menerapkan layout, warna, tipografi, dan konsistensi.', 'Materi 5 · Aktivitas 4 dan 5'],
+  ['Membagikan portofolio dengan aman, lalu menilai dan memperbaikinya.', 'Materi 7 dan 8 · Aktivitas 6 · Refleksi'],
+];
 const TEAM = [
   ['Arman Fadhilah', 'Project Manager'],
   ['Bhimo Chrisandy', 'Desainer Instruksional'],
@@ -453,22 +890,408 @@ const TEAM = [
 ];
 const REFS = [
   [
-    'Masoem University (2026). Cara menggunakan Canva untuk membuat desain portofolio yang profesional dan minimalis',
+    'Ma’soem University (2026). Cara menggunakan Canva untuk membuat desain portofolio yang profesional dan minimalis',
     'https://masoemuniversity.ac.id/artikel/cara-menggunakan-canva-untuk-membuat-desain-portofolio-yang-profesional-dan-minimalis/',
   ],
   [
-    'Jurnal SOLMA (2024). Desain portofolio dan konten kreator menggunakan aplikasi Canva',
-    'https://journal.uhamka.ac.id/index.php/solma/article/view/13250',
+    'Suryani, S., dkk. (2024). Desain portofolio dan kontek [sic] kreator menggunakan aplikasi Canva bagi siswa SMA Negeri 1 Gowa. <i>Jurnal SOLMA, 13</i>(2), 639–650',
+    'https://doi.org/10.22236/solma.v13i2.13250',
   ],
   [
-    'Unesa (2025). Portofolio digital menggunakan Canva sebagai rekam jejak belajar yang profesional',
+    'S2 Teknologi Pendidikan Unesa (2025). Portofolio digital siswa menggunakan Canva untuk menyusun rekam jejak belajar yang profesional',
     'https://s2tp.fip.unesa.ac.id/post/portofolio-digital-siswa-menggunakan-canva-untuk-menyusun-rekam-jejak-belajar-yang-profesional',
   ],
   [
-    'Journal ASDKVI (2025). Penerapan Canva pada mata kuliah pengembangan portofolio di ITB STIKOM Bali',
-    'https://journal.asdkvi.or.id/index.php/Imajinasi/article/view/1000',
+    'Setiasih, N. W. (2025). Penerapan Canva pada matakuliah Pengembangan Portofolio di ITB STIKOM Bali. <i>Imajinasi, 2</i>(4), 31–39',
+    'https://doi.org/10.62383/imajinasi.v2i4.1000',
   ],
 ];
+
+/* Bidang kerja yang diincar pengguna: S.bid = indeks (null = belum pilih, pakai Umum). Contoh di materi, Aktivitas 3 dan 4,
+   simulasi, dan contoh isian tugas ikut menyesuaikan. k = tiga karya yang relevan, cp = [masalah, peran, hasil] karya pertama. */
+const BID = [
+  {
+    n: 'Umum',
+    ic: 'grid',
+    pos: 'Management Trainee',
+    nm: 'Fajar Nugroho',
+    kl: 'bisa memimpin tim',
+    tg: 'Rencana rapi, tim jalan.',
+    pr: 'Management Trainee, fresh graduate. Terbiasa menyusun rencana kerja dan memimpin tim kecil.',
+    ed: 'S1 Ilmu Komunikasi, lulus 2026. Magang 3 bulan di bagian operasional, ketua divisi acara himpunan.',
+    sk: 'Keahlian utama: perencanaan, presentasi. Aplikasi: Excel, PowerPoint, Canva. Kerja tim: koordinasi, notulen.',
+    k: ['Proposal kegiatan kampus', 'Laporan proyek kelompok', 'Presentasi hasil magang'],
+    kr: 'Peran: ketua tim penyusun. Alat: Word dan Canva. Hasil: disetujui kampus dan acaranya diikuti 120 orang.',
+    cp: ['Himpunan belum punya rencana acara yang jelas', 'Aku memimpin tim penyusun proposal dan membagi tugasnya', 'Proposal disetujui dan acaranya diikuti 120 orang'],
+  },
+  {
+    n: 'Desain',
+    ic: 'pal',
+    pos: 'Desainer Grafis',
+    nm: 'Nadia Putri',
+    kl: 'mahir desain',
+    tg: 'Visual yang jelas untuk brand kecil.',
+    pr: 'Desainer Grafis, fresh graduate. Suka bikin visual yang sederhana dan jelas untuk brand kecil.',
+    ed: 'S1 Teknologi Pendidikan, lulus 2026. Magang 3 bulan di agensi kreatif sebagai desainer junior.',
+    sk: 'Desain: layout, tipografi. Aplikasi: Canva, Figma. Komunikasi: presentasi, kerja tim.',
+    k: ['Poster acara kampus', 'Logo UMKM', 'Feed Instagram organisasi'],
+    kr: 'Peran: desainer utama. Alat: Canva. Hasil: dipakai di semua media sosial kampus.',
+    cp: ['Pendaftar seminar sepi', 'Aku merancang poster dan feed Instagram-nya', 'Pendaftar naik dari 60 jadi 180'],
+  },
+  {
+    n: 'Administrasi',
+    ic: 'doc',
+    pos: 'Staf Administrasi',
+    nm: 'Dimas Saputra',
+    kl: 'teliti',
+    tg: 'Dokumen rapi, gampang dicari.',
+    pr: 'Staf Administrasi, fresh graduate. Terbiasa merapikan data dan dokumen supaya gampang dicari.',
+    ed: 'D3 Administrasi Perkantoran, lulus 2026. Magang 3 bulan di bagian arsip kantor kecamatan.',
+    sk: 'Keahlian utama: pengarsipan, surat-menyurat. Aplikasi: Excel, Word, Google Workspace. Kerja tim: koordinasi, notulen.',
+    k: ['Rekap anggaran kegiatan', 'Arsip surat saat magang', 'Formulir pendaftaran online'],
+    kr: 'Peran: bendahara kegiatan. Alat: Excel. Hasil: laporan keuangan selesai dua hari lebih cepat.',
+    cp: ['Catatan keuangan kegiatan tercecer di banyak file', 'Aku menggabungkannya jadi satu rekap di Excel', 'Laporan selesai dua hari lebih cepat'],
+  },
+  {
+    n: 'Pemasaran',
+    ic: 'send',
+    pos: 'Staf Media Sosial',
+    nm: 'Sari Lestari',
+    kl: 'paham media sosial',
+    tg: 'Cerita produk yang bikin berhenti menggulir.',
+    pr: 'Staf Media Sosial, fresh graduate. Suka mengubah produk kecil jadi cerita yang menarik.',
+    ed: 'S1 Manajemen, lulus 2026. Magang 3 bulan mengelola akun media sosial sebuah UMKM.',
+    sk: 'Keahlian utama: menulis caption, riset tren. Aplikasi: Canva, CapCut, Google Sheets. Komunikasi: membalas pelanggan.',
+    k: ['Kalender konten UMKM', 'Laporan hasil kampanye', 'Caption promo produk'],
+    kr: 'Peran: perencana konten. Alat: Google Sheets dan Canva. Hasil: unggahan rutin tiga kali seminggu selama dua bulan.',
+    cp: ['Akun UMKM jarang mengunggah konten', 'Aku menyusun kalender konten untuk dua bulan', 'Unggahannya jadi rutin tiga kali seminggu'],
+  },
+  {
+    n: 'Pendidikan',
+    ic: 'book',
+    pos: 'Pengembang Media Pembelajaran',
+    nm: 'Bagus Wicaksono',
+    kl: 'kreatif bikin media ajar',
+    tg: 'Materi sulit jadi mudah diikuti.',
+    pr: 'Pengembang Media Pembelajaran, fresh graduate. Suka mengubah materi sulit jadi mudah diikuti.',
+    ed: 'S1 Teknologi Pendidikan, lulus 2026. Praktik mengajar 4 bulan di SMP.',
+    sk: 'Keahlian utama: menyusun modul, evaluasi belajar. Aplikasi: Canva, Google Classroom. Komunikasi: mengajar, presentasi.',
+    k: ['Modul ajar interaktif', 'Video belajar 5 menit', 'Rangkuman hasil evaluasi kelas'],
+    kr: 'Peran: perancang isi dan tampilan. Alat: Canva. Hasil: dipakai di dua kelas, nilai rata-rata naik dari 68 jadi 81.',
+    cp: ['Siswa cepat bosan membaca buku teks', 'Aku merancang modul ajar interaktif di Canva', 'Nilai rata-rata kelas naik dari 68 jadi 81'],
+  },
+  {
+    n: 'IT dan data',
+    ic: 'lap',
+    pos: 'Data Analyst Junior',
+    nm: 'Maya Anggraini',
+    kl: 'bisa mengolah data',
+    tg: 'Data jadi keputusan yang jelas.',
+    pr: 'Data Analyst Junior, fresh graduate. Terbiasa mengubah data mentah jadi gambaran yang gampang dibaca.',
+    ed: 'S1 Sistem Informasi, lulus 2026. Magang 3 bulan sebagai staf data.',
+    sk: 'Keahlian utama: olah data, visualisasi. Aplikasi: Excel, SQL, Looker Studio. Komunikasi: presentasi temuan.',
+    k: ['Dashboard penjualan toko', 'Website organisasi kampus', 'Analisis hasil survei'],
+    kr: 'Peran: pengolah data. Alat: Excel dan Looker Studio. Hasil: stok yang hampir habis kelihatan setiap hari.',
+    cp: ['Pemilik toko telat tahu kalau stok habis', 'Aku membuat dashboard penjualan dan stok', 'Stok yang hampir habis sekarang kelihatan setiap hari'],
+  },
+];
+const bidD = () => BID[S.bid] || BID[0];
+const up1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+// huruf pertama jadi kecil, kecuali singkatan (UMKM, S1)
+const lc1 = (t) => (/^\p{Lu}\p{Ll}/u.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+const krg = () => bidD().k.map((x, j) => (j ? lc1(x) : x));
+function bidSet(j) {
+  const old = bidD().pos;
+  S.bid = j;
+  if (S.sim && S.sim.pos == old) S.sim.pos = bidD().pos;
+  delete R.a3;
+  save();
+}
+function bidGo(j) {
+  bidSet(j);
+  closeSh();
+  toast(`Contohnya sekarang buat bidang ${bidD().n}.`, 'chk');
+  if (['materi', 'a3', 'a4', 'praktik'].includes(cur.r)) go(cur.r, cur.i);
+}
+const bidL = () =>
+  `<p class="bidl">${I('target')}<span>Contoh untuk bidang <b>${bidD().n}</b></span><button type="button" class="link" onclick="sheet('bid')">Ganti</button></p>`;
+const bidSheet = () =>
+  `<p class="small">Contoh di materi, aktivitas, dan simulasi menyesuaikan bidang yang kamu pilih. Progresmu tetap aman.</p><div class="prel bidg">${BID.map((b, j) => `<button aria-pressed="${bidD() == b}" onclick="bidGo(${j})"><span>${I(b.ic)}</span><b>${b.n}</b><small>${j ? b.pos : 'Belum tahu mau ke bidang apa? Pilih ini.'}</small></button>`).join('')}</div>`;
+
+/* ===== Tugas portofolio tiap materi (opsional) =====
+   Isinya tersimpan di S.km, dikumpulkan di jendela "Bahan portofoliomu" (sheet bahan, tombolnya ada di Praktik dan menu),
+   dan dipakai template Studio kalau data Studio masih kosong (cvData). S.km.k = tiga karya {t, s:[3 saringan], m, p, h}. */
+const KMT = [
+  ['Ubah satu klaim jadi bukti', 'Pilih satu kemampuan yang mau kamu tunjukkan, lalu tulis buktinya.'],
+  ['Tulis profil dan skill-mu', 'Isi potongannya, kalimat profilnya tersusun sendiri.'],
+  ['Pilih tiga karyamu', 'Tulis judulnya, lalu tandai saringan yang sudah lolos.'],
+  ['Siapkan Canva-mu', 'Kerjakan di Canva, lalu centang yang sudah.'],
+  ['Cek warnamu kebaca atau tidak', 'Pilih warna teks dan warna latar yang mau kamu pakai.'],
+  ['Tulis keterangan karyamu', 'Isi masalah, peran, dan hasilnya untuk tiap karya.'],
+  ['Siapkan nama file dan email', 'Tinggal salin waktu kamu mau melamar.'],
+  ['Minta pendapat dua orang', 'Tulis siapa dan kapan, lalu kirim pesannya.'],
+];
+const KMCK = {
+  cv: ['Sudah masuk ke akun Canva', 'Sudah membuat desain Presentasi (16:9)', 'Sudah memberi nama desainnya', 'Sudah menyimpan satu template yang cocok'],
+  pv: ['Data orang lain sudah disamarkan', 'Dokumen dari tempat magang sudah dapat izin', 'Tautannya sudah dicoba di jendela penyamaran'],
+};
+const kmG = (k) => (S.km && typeof S.km[k] == 'string' ? S.km[k] : '');
+const kmTr = (k) => kmG(k).trim().replace(/[.\s]+$/, '');
+const kmC = (k, j) => !!(S.km && S.km[k] && typeof S.km[k] == 'object' && S.km[k][j]);
+const kmK = (j) => {
+  const a = S.km && Array.isArray(S.km.k) ? S.km.k[j] : null,
+    o = a && typeof a == 'object' ? a : {},
+    t = (x) => (typeof x == 'string' ? x : '');
+  return { t: t(o.t), s: [0, 1, 2].map((x) => (Array.isArray(o.s) && o.s[x] ? 1 : 0)), m: t(o.m), p: t(o.p), h: t(o.h) };
+};
+const kmO = () => (S.km && typeof S.km == 'object' ? S.km : (S.km = {}));
+function kmSet(k, v) {
+  kmO()[k] = v;
+  save();
+  kmU();
+}
+function kmSetC(k, j, v) {
+  const o = kmO();
+  if (!o[k] || typeof o[k] != 'object') o[k] = {};
+  o[k][j] = v ? 1 : 0;
+  save();
+  kmU();
+}
+function kmSetK(j, f, v) {
+  const o = kmO();
+  o.k = [0, 1, 2].map(kmK);
+  if (f == 's') o.k[j].s[v] = o.k[j].s[v] ? 0 : 1;
+  else o.k[j][f] = v;
+  save();
+  kmU();
+}
+// hasil rangkaian: profil, skill, keterangan karya, nama file, email, pesan
+const kmDot = (t) => (/[.!?]$/.test(t) ? t : t + '.');
+const kmL = () => (/^https?:\/\//.test(S.link || '') ? S.link : '');
+function kmBio() {
+  const pos = kmTr('pos'),
+    si = kmTr('si'),
+    bi = kmTr('bi'),
+    ha = kmTr('ha');
+  return [
+    si ? `Lulusan ${si}${pos ? ' yang ingin bekerja sebagai ' + pos : ''}.` : pos ? up1(pos) + ', fresh graduate.' : '',
+    bi ? `Terbiasa ${lc1(bi)}.` : '',
+    ha ? `Pernah ${lc1(ha)}.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+const kmSk = () =>
+  kmG('sk')
+    .split(/[,;\n]/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+const kmCap = (j) => {
+  const o = kmK(j);
+  return [o.m, o.p, o.h]
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((x) => kmDot(up1(x)))
+    .join(' ');
+};
+const kmNl = () => kmTr('nl') || (S.name || '').trim();
+const kmCamel = (t) =>
+  t
+    .replace(/[^\p{L}\p{N} ]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(up1)
+    .join('');
+const kmFile = () => `${kmCamel(kmNl()) || 'NamaLengkap'}_Portofolio_${kmCamel(kmTr('pos')) || 'Posisi'}.pdf`;
+function kmMail() {
+  const nl = kmNl() || 'Nama Lengkap',
+    pos = kmTr('pos') || bidD().pos,
+    si = kmTr('si'),
+    bi = kmTr('bi'),
+    ha = kmTr('ha');
+  return `Subjek: Lamaran ${pos} - ${nl}\n\nYth. Tim Rekrutmen,\n\nPerkenalkan, saya ${nl}${si ? ', lulusan ' + si : ''}. Saya ingin melamar sebagai ${pos}.${bi ? ` Saya terbiasa ${lc1(bi)}.` : ''}${ha ? ` Saya pernah ${lc1(ha)}.` : ''}\n\nPortofolio saya lampirkan dalam bentuk PDF.${kmL() ? ` Versi online: ${kmL()}` : ''}\n\nTerima kasih atas waktunya.\n\nSalam,\n${nl}`;
+}
+const kmMsg = () =>
+  `Halo, boleh minta waktu 2 menit? Tolong lihat portofolioku ya${kmL() ? ': ' + kmL() : '.'}\n1. Setelah 10 detik, menurutmu aku melamar jadi apa?\n2. Karya mana yang paling kamu ingat?\n3. Bagian mana yang bikin bingung?\n${kmTr('tg') ? `Kalau bisa sebelum ${kmTr('tg')}. ` : ''}Makasih banyak!`;
+const KMX = { pos: () => kmTr('pos'), bio: kmBio, sk: () => kmSk().join(', '), k0: () => kmCap(0), k1: () => kmCap(1), k2: () => kmCap(2), file: kmFile, mail: kmMail, msg: kmMsg };
+// salin teks; browser tanpa Clipboard API memakai cara lama
+function cpT(t) {
+  const ok = () => toast('Disalin. Tinggal tempel.', 'chk'),
+    old = () => {
+      const a = document.createElement('textarea');
+      a.value = t;
+      a.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+      (document.getElementById('sh').classList.contains('on') ? document.getElementById('sh') : document.body).appendChild(a);
+      a.select();
+      let y = false;
+      try {
+        y = document.execCommand('copy');
+      } catch (e) {}
+      a.remove();
+      y ? ok() : toast('Browser ini nggak bisa nyalin otomatis. Salin manual aja ya.', 'x');
+    };
+  try {
+    navigator.clipboard.writeText(t).then(ok, old);
+  } catch (e) {
+    old();
+  }
+}
+const kmBox = (lab, t, key, ic = 'doc') =>
+  `<div class="s-box tugb"><h4>${I(ic)}<span>${lab}</span><button type="button" class="link" onclick="cpT(KMX.${key}())">${I('copy')} Salin</button></h4><p>${esc(t)}</p></div>`;
+const kmEm = (t) => `<p class="small tuge">${t}</p>`;
+const kmTip = (t, ok) => `<div class="fb ${ok ? 'ok' : 'n'}">${I(ok ? 'chk' : 'bulb')}<span>${t}</span></div>`;
+// rasio kontras WCAG 2.1 antara dua warna #rrggbb
+const kmHex = (k, d) => (/^#[0-9a-f]{6}$/i.test(kmG(k)) ? kmG(k) : d);
+function kmRat(a, b) {
+  const l = (h) => {
+    const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const x = l(a),
+    y = l(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+const KMO = [
+  () => {
+    const a = kmTr('kl'),
+      b = kmTr('bk');
+    if (!a || !b) return kmEm('Isi dua-duanya, nanti kelihatan bedanya di sini.');
+    const tip =
+      b.length < 25
+        ? 'Tambahkan sedikit detail: kapan, berapa banyak, atau hasilnya apa.'
+        : /\d/.test(b)
+          ? 'Ada angkanya, jadi gampang dibayangkan.'
+          : 'Sudah jelas. Lebih kuat lagi kalau ada angka, waktu, atau tanggapan orang.';
+    return pbH({ x: ['Di CV', `"${esc(kmDot(up1(a)))}"`], y: ['Di portofolio', `"${esc(kmDot(up1(b)))}"`], s: 1 }) + kmTip(tip, b.length >= 25);
+  },
+  () => {
+    const t = kmBio(),
+      n = kmSk().length;
+    return (
+      (t ? kmBox('Kalimat profilmu', t, 'bio', 'home') : kmEm('Kalimat profilmu muncul di sini.')) +
+      (n ? kmTip(n < 5 ? `Baru ${n} skill. Tambah ${5 - n} lagi kalau ada.` : n > 8 ? `${n} skill kebanyakan. Pilih 8 yang paling nyambung.` : `${n} skill, pas.`, n >= 5 && n <= 8) : '')
+    );
+  },
+  () => {
+    const a = [0, 1, 2].map(kmK).filter((o) => o.t.trim());
+    if (!a.length) return kmEm('Belum ada karya. Tugas kuliah, organisasi, dan magang juga boleh.');
+    const x = a.find((o) => !o.s.every(Boolean));
+    if (x) return kmTip(`"${esc(x.t.trim())}" belum lolos saringan ${['relevan', 'berkualitas', 'terbukti'].filter((_, j) => !x.s[j]).join(' dan ')}. Perbaiki, atau ganti dengan karya lain.`);
+    return kmTip(a.length == 3 ? 'Tiga karya siap. Keterangannya kamu tulis di Materi 6.' : `${a.length} karya siap. Tambah ${3 - a.length} lagi kalau ada.`, a.length == 3);
+  },
+  () => {
+    const n = KMCK.cv.filter((_, j) => kmC('cv', j)).length;
+    return kmTip(n == 4 ? 'Canva-mu siap dipakai di Praktik.' : `${n} dari 4 siap.`, n == 4);
+  },
+  () => {
+    const a = kmHex('c1', '#0f2b66'),
+      b = kmHex('c2', '#ffffff'),
+      r = kmRat(a, b),
+      t = `Kontras ${(Math.floor(r * 10) / 10).toFixed(1).replace('.', ',')} : 1.`;
+    return `<div class="tugpv" style="background:${b};color:${a}"><b>${esc(kmNl() || 'Nama Kamu')}</b><span>${esc(kmTr('pos') || bidD().pos)}, fresh graduate</span></div>${kmTip(r >= 4.5 ? `${t} Lolos, teksnya nyaman dibaca.` : r >= 3 ? `${t} Cukup buat judul besar, belum buat teks isi (minimal 4,5 : 1).` : `${t} Belum kebaca. Gelapkan teksnya atau terangkan latarnya.`, r >= 4.5)}`;
+  },
+  () => {
+    const j = R.kmj || 0,
+      o = kmK(j),
+      t = kmCap(j),
+      no = [
+        ['m', 'masalahnya'],
+        ['p', 'peranmu'],
+        ['h', 'hasilnya'],
+      ]
+        .filter((x) => !o[x[0]].trim())
+        .map((x) => x[1]);
+    if (!t) return kmEm('Keterangan karyamu tersusun di sini.');
+    return kmBox(o.t.trim() ? esc(o.t.trim()) : 'Karya ' + (j + 1), t, 'k' + j, 'star') + (no.length ? kmTip(`Tinggal tulis ${no.join(' dan ')}.`) : kmTip(t.length > 230 ? 'Agak panjang. Coba ringkas jadi 2 sampai 3 baris.' : 'Lengkap: ada masalah, peran, dan hasilnya.', t.length <= 230));
+  },
+  () => kmBox('Nama file', kmFile(), 'file', 'dl') + kmBox('Email lamaran', kmMail(), 'mail', 'mail'),
+  () => kmBox('Pesan buat ' + (esc([kmTr('t1'), kmTr('t2')].filter(Boolean).join(' dan ')) || 'mereka'), kmMsg(), 'msg', 'chat'),
+];
+const kmI = (k, lab, ph, mx, ta) =>
+  `<label class="tugl"><span>${lab}</span>${ta ? `<textarea class="inp" rows="${ta}" maxlength="${mx}" placeholder="${esc(ph)}" oninput="kmSet('${k}',this.value)">${esc(kmG(k))}</textarea>` : `<input class="inp" maxlength="${mx}" value="${esc(kmG(k))}" placeholder="${esc(ph)}" oninput="kmSet('${k}',this.value)">`}</label>`;
+const kmCk = (k) =>
+  KMCK[k].map((x, j) => `<label class="pchki"><input type="checkbox" ${kmC(k, j) ? 'checked' : ''} onchange="kmSetC('${k}',${j},this.checked)"><span>${x}</span></label>`).join('');
+function kmF(i) {
+  const b = bidD(),
+    j = R.kmj || 0,
+    o = kmK(j);
+  if (i == 0) return kmI('kl', 'Kemampuanmu', 'Misalnya: ' + b.kl, 60) + kmI('bk', 'Buktinya: apa yang kamu kerjakan dan hasilnya', `Misalnya: ${b.cp[1]}. ${b.cp[2]}.`, 220, 4);
+  if (i == 1)
+    return `<div class="tug2">${kmI('pos', 'Posisi yang kamu incar', 'Misalnya: ' + b.pos, 40)}${kmI('si', 'Lulusan apa', 'Misalnya: ' + b.ed.split(',')[0], 60)}</div>${kmI('bi', 'Dua kemampuan utamamu', 'Misalnya: menyusun jadwal dan merapikan data', 90)}${kmI('ha', 'Satu hasil yang pernah kamu capai', 'Misalnya: menata 500 arsip surat saat magang', 110)}${kmI('sk', 'Skill, pisahkan dengan koma', 'Misalnya: Excel, Canva, notulen, presentasi, kerja tim', 160, 2)}`;
+  if (i == 2)
+    return [0, 1, 2]
+      .map((n) => {
+        const x = kmK(n);
+        return `<div class="tugw"><label class="tugl"><span>Karya ${n + 1}</span><input class="inp" maxlength="40" value="${esc(x.t)}" placeholder="${esc('Misalnya: ' + b.k[n])}" oninput="kmSetK(${n},'t',this.value)"></label><div class="chips" role="group" aria-label="Saringan karya ${n + 1}">${['Relevan', 'Berkualitas', 'Terbukti'].map((c, q) => `<button type="button" class="chip ${x.s[q] ? 'on' : ''}" aria-pressed="${!!x.s[q]}" onclick="kmSetK(${n},'s',${q});this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))">${c}</button>`).join('')}</div></div>`;
+      })
+      .join('');
+  if (i == 3)
+    return `<div class="pchk">${kmCk('cv')}</div><div class="row" style="margin-top:10px"><a class="btn sm" href="https://www.canva.com" target="_blank" rel="noopener">${I('ext')} Buka Canva</a><button type="button" class="btn sm g" onclick="sheet('tpl')">${I('grid')} Gaya template</button></div>`;
+  if (i == 4) {
+    const col = (k, d, lab) =>
+      `<label class="tugcl"><span class="cedcol" style="--c:${kmHex(k, d)}"><input type="color" value="${kmHex(k, d)}" oninput="kmSet('${k}',this.value);this.parentNode.style.setProperty('--c',this.value)" aria-label="${lab}"></span>${lab}</label>`;
+    return `<div class="row tugcs">${col('c1', '#0f2b66', 'Warna teks')}${col('c2', '#ffffff', 'Warna latar')}</div><div class="chips">${[
+      ['Biru tua di putih', '#0f2b66', '#ffffff'],
+      ['Abu muda di putih', '#9ca3af', '#ffffff'],
+      ['Putih di hijau tua', '#ffffff', '#14532d'],
+    ]
+      .map((x) => `<button type="button" class="chip" onclick="kmO().c1='${x[1]}';kmO().c2='${x[2]}';save();kmRe(4)">${x[0]}</button>`)
+      .join('')}</div>`;
+  }
+  if (i == 5) {
+    const f = (k, lab, ph) => `<label class="tugl"><span>${lab}</span><textarea class="inp" rows="2" maxlength="100" placeholder="${esc('Misalnya: ' + ph)}" oninput="kmSetK(${j},'${k}',this.value)">${esc(o[k])}</textarea></label>`;
+    return `<div class="chips" role="group" aria-label="Pilih karya">${[0, 1, 2].map((n) => `<button type="button" class="chip ${n == j ? 'on' : ''}" aria-pressed="${n == j}" onclick="R.kmj=${n};kmRe(5)">${esc(kmK(n).t.trim() || 'Karya ' + (n + 1))}</button>`).join('')}</div>${f('m', 'Masalahnya', b.cp[0])}${f('p', 'Peranmu', b.cp[1])}${f('h', 'Hasilnya', b.cp[2])}`;
+  }
+  if (i == 6)
+    return `<div class="tug2">${kmI('nl', 'Nama lengkap', S.name || 'Nama Lengkap', 40)}${kmI('pos', 'Posisi yang kamu incar', 'Misalnya: ' + b.pos, 40)}</div><div class="pchk"><p class="pchkh">Cek privasi dulu</p>${kmCk('pv')}</div>`;
+  return `<div class="tug2">${kmI('t1', 'Orang pertama', 'Misalnya: kakak tingkat yang sudah kerja', 40)}${kmI('t2', 'Orang kedua', 'Misalnya: teman satu jurusan', 40)}</div>${kmI('tg', 'Batas waktunya', 'Misalnya: Jumat ini', 30)}`;
+}
+const kmH = (i) => `<div class="tug" data-i="${i}"><b class="tugt">${KMT[i][0]}</b><p class="small tugd">${KMT[i][1]} Boleh diisi nanti, tersimpan otomatis.</p>${kmF(i)}<div class="tugo">${KMO[i]()}</div></div>`;
+// perbarui hasil tanpa menggambar ulang isian (kursor ketikan tidak hilang)
+function kmU() {
+  document.querySelectorAll('.tug').forEach((w) => {
+    const o = w.querySelector('.tugo'),
+      h = KMO[+w.dataset.i]();
+    if (o && o.__h !== h) o.innerHTML = o.__h = h;
+  });
+}
+function kmRe(i) {
+  document.querySelectorAll(`.tug[data-i="${i}"]`).forEach((w) => (w.outerHTML = kmH(i)));
+}
+// buka tugas di materi tertentu (dari jendela Bahan portofoliomu)
+function kmGo(i) {
+  if ((S.mode || 'story') != 'list' || lock('materi', i)) return mGoSlide(i, slTg(i));
+  closeSh();
+  go('materi', i);
+  setTimeout(() => {
+    const w = document.querySelector('#pb .tug'),
+      a = w && w.closest('.acc');
+    if (a && !a.classList.contains('open')) acc(a.querySelector('.ah'));
+  }, 400);
+}
+function bahanSheet() {
+  const no = (lab, i) => `<button class="mi" onclick="kmGo(${i})"><span class="ic">${I('bk')}</span><b>${lab}</b><small>Isi di Materi ${i + 1}</small></button>`,
+    ya = (lab, key, i, ic) => {
+      const t = KMX[key]();
+      return t ? kmBox(lab, t, key, ic) : no(lab, i);
+    };
+  return `<p class="small">Semua yang kamu tulis di tugas materi terkumpul di sini. Salin, lalu tempel ke Canva.</p><div class="bhn">${ya('Posisi', 'pos', 1, 'target')}${ya('Profil', 'bio', 1, 'home')}${ya('Skill', 'sk', 1, 'spark')}${[0, 1, 2]
+    .map((j) => {
+      const o = kmK(j),
+        lab = o.t.trim() ? esc(o.t.trim()) : 'Karya ' + (j + 1);
+      return kmCap(j) ? kmBox(lab, kmCap(j), 'k' + j, 'star') : no(lab, o.t.trim() ? 5 : 2);
+    })
+    .join('')}${kmBox('Nama file', kmFile(), 'file', 'dl')}${kmBox('Email lamaran', kmMail(), 'mail', 'mail')}</div>
+<p class="small" style="margin:14px 0 6px;font-weight:600">Tautan portofoliomu (opsional)</p><input class="inp" placeholder="https://www.canva.com/design/..." value="${esc(S.link)}" oninput="S.link=this.value.trim();save()" aria-label="Tautan portofolio">
+${pcH('')}<div class="row" style="margin-top:14px"><button class="btn g sm" onclick="go('studio')">${I('spark')} Buka Studio</button><button class="btn g sm" onclick="sheet('book')">${I('doc')} Contoh jadi</button></div>`;
+}
+// checklist pribadi sebelum dikirim (S.pc), dipakai di Praktik dan jendela Bahan portofoliomu
+const pcH = (cl) =>
+  `<div class="pchk ${cl}"><p class="pchkh">Cek dulu sebelum dikirim</p>${PCHK.map((x, j) => `<label class="pchki"><input type="checkbox" ${S.pc && S.pc[j] ? 'checked' : ''} onchange="S.pc=S.pc||{};S.pc[${j}]=this.checked;save()"><span>${x}</span></label>`).join('')}</div>`;
+
+/* susunan slide mode Cerita: gambaran, tujuan, isi (p), landasan, coba sendiri, hindari & tips, evaluasi formatif, tugas, ingat */
+const slN = (i) => M[i].p.length + 8;
+const slTg = (i) => M[i].p.length + 6; // indeks slide tugas
 
 /* daftar video materi diambil langsung dari data materi, jadi selalu sama dengan yang dipakai */
 const VIDS = () => M.filter((m) => m.v).map((m, i) => [m.v[0], m.v[1], M.indexOf(m) + 1]);
@@ -483,7 +1306,7 @@ function srcSheet() {
         `<button class="srci" onclick="vPick('${v[0]}','${esc(v[1]).replace(/'/g, '&#39;')}')"><span>${I('play')} ${esc(v[1])}</span><small>Dipakai di Materi ${v[2]}</small></button>`,
     )
     .join('')}
-<p class="srch">Landasan teori</p>${REFT.map((r) => `<div class="srci"><span>${r}</span></div>`).join('')}
+<p class="srch">Landasan teori</p>${REFT.map((r) => (r[1] ? li(r[0], r[1], r[1].split('/')[2]) : `<div class="srci"><span>${r[0]}</span></div>`)).join('')}
 <p class="srch">Model pengembangan</p><div class="srci"><span>Hannafin, M. J., &amp; Peck, K. L. (1988). <i>The Design, Development, and Evaluation of Instructional Software</i>. New York: Macmillan.</span></div>`;
 }
 /* ---------- data ---------- */
@@ -538,6 +1361,8 @@ const def = () => ({
   simOk: 0,
   tg: null,
   pc: {},
+  bid: null,
+  km: {},
 });
 let UID = null,
   S = def();
@@ -609,11 +1434,14 @@ let cur = { r: '', i: 0 };
 const mN = () => [0, 1, 2, 3, 4, 5, 6, 7].filter((i) => S.md[i]).length;
 const aN = () => AK.filter((a) => S.a[a.k]).length;
 const prN = () => PR.filter((_, i) => S.pr[i]).length;
-const pct = () =>
-  Math.round(((mN() + aN() + (prN() == 4 ? 1 : 0) + (S.ev.tries ? 1 : 0) + (S.rf.done ? 1 : 0)) / 18) * 100);
+// pre-test dianggap beres untuk data lama yang materinya sudah jalan duluan
+const preOk = () => !!(S.pre.done || S.pre.skip || mN() > 0);
+const LKH = 19; // langkah belajar: pre-test, 8 materi, 7 aktivitas, praktik, post-test, refleksi
+const lkN = () => (preOk() ? 1 : 0) + mN() + aN() + (prN() == 4 ? 1 : 0) + (S.ev.tries ? 1 : 0) + (S.rf.done ? 1 : 0);
+const pct = () => Math.round((lkN() / LKH) * 100);
 function lock(r, i) {
   if (S.prev && ROLE.edit) return '';
-  if (r == 'materi' && !S.pre.done && !S.pre.skip && mN() == 0) return 'Kerjakan tes awal dulu ya, cuma 8 soal.';
+  if (r == 'materi' && !preOk()) return `Kerjakan pre-test dulu ya, ${QZ.length} soal singkat.`;
   if (r == 'materi' && i > 0 && !S.md[i - 1]) return `Selesaikan Materi ${i} dulu ya, biar urut.`;
   if (r == 'konsep' && mN() < 8) return 'Peta konsep terbuka setelah 8 materi selesai.';
   if (r == 'akt' || /^a\d$/.test(r))
@@ -624,17 +1452,17 @@ function lock(r, i) {
       : aN() < 7
         ? `Praktik terbuka setelah semua aktivitas selesai. Tinggal ${7 - aN()} lagi.`
         : '';
-  if (r == 'evaluasi') return lock('praktik') || (prN() < 4 ? 'Evaluasi terbuka setelah praktik selesai.' : '');
-  if (r == 'refleksi') return lock('evaluasi') || (!S.ev.tries ? 'Kerjakan evaluasi dulu, baru refleksi.' : '');
+  if (r == 'evaluasi') return lock('praktik') || (prN() < 4 ? 'Post-test terbuka setelah praktik selesai.' : '');
+  if (r == 'refleksi') return lock('evaluasi') || (!S.ev.tries ? 'Kerjakan post-test dulu, baru refleksi.' : '');
   return '';
 }
 function nxt() {
-  if (!S.pre.done && !S.pre.skip && mN() == 0) return { r: 'pre', i: 0, l: 'Tes awal: 8 soal singkat', ic: 'flag' };
+  if (!preOk()) return { r: 'pre', i: 0, l: `Pre-test: ${QZ.length} soal singkat`, ic: 'bulb' };
   for (let i = 0; i < 8; i++) if (!S.md[i]) return { r: 'materi', i, l: `Materi ${i + 1}: ${M[i].t}`, ic: 'book' };
   for (let j = 0; j < 7; j++)
     if (!S.a[AK[j].k]) return { r: AK[j].k, i: 0, l: `Aktivitas ${j + 1}: ${AK[j].t}`, ic: 'task' };
   if (prN() < 4) return { r: 'praktik', i: 0, l: 'Praktik bikin portofolio di Canva', ic: 'lap' };
-  if (!S.ev.tries) return { r: 'evaluasi', i: 0, l: 'Evaluasi: 8 soal singkat', ic: 'flag' };
+  if (!S.ev.tries) return { r: 'evaluasi', i: 0, l: `Post-test: ${QZ.length} soal singkat`, ic: 'flag' };
   if (!S.rf.done) return { r: 'refleksi', i: 0, l: 'Refleksi diri', ic: 'ref' };
   return { r: 'rapor', i: 0, l: 'Lihat rapor belajarmu', ic: 'star' };
 }
@@ -683,8 +1511,21 @@ function toast(m, ic = 'info') {
   const t = document.getElementById('toast');
   t.innerHTML = I(ic) + '<span>' + m + '</span>';
   t.classList.add('on');
+  popY();
   clearTimeout(t._t);
   t._t = setTimeout(() => t.classList.remove('on'), 2800);
+}
+// pesan singkat dan lencana ditaruh di atas baris tombol kartu, supaya tombol Lanjut tidak ketutup.
+// Kalau dua-duanya muncul di HP, lencana naik ke atas pesan (--toh = tinggi pesan).
+function popY() {
+  const t = document.getElementById('toast'),
+    b = document.getElementById('bdp'),
+    f = document.getElementById('sh').classList.contains('on') ? null : document.querySelector('#view .pf'),
+    y = f ? innerHeight - f.getBoundingClientRect().top + 10 : 0,
+    v = (y > 20 && y < innerHeight * 0.45 ? Math.round(y) : 20) + 'px';
+  t.style.setProperty('--popy', v);
+  b.style.setProperty('--popy', v);
+  b.style.setProperty('--toh', (t.classList.contains('on') ? t.offsetHeight + 8 : 0) + 'px');
 }
 function hdr() {
   const p = pct();
@@ -695,10 +1536,10 @@ function hdr() {
     materi: `Materi <b>${cur.i + 1}/8</b>`,
     akt: '<b>Aktivitas</b>',
     praktik: '<b>Praktik</b>',
-    evaluasi: '<b>Evaluasi</b>',
+    evaluasi: '<b>Post-test</b>',
     refleksi: '<b>Refleksi</b>',
     rapor: '<b>Rapor</b>',
-    pre: '<b>Tes awal</b>',
+    pre: '<b>Pre-test</b>',
     konsep: '<b>Peta konsep</b>',
     studio: '<b>Studio</b>',
   };
@@ -743,12 +1584,13 @@ function sideR() {
     `<button class="sit${on ? ' on' : ''}${lk ? ' lk' : ''}" data-k="${k}" onclick="${go_}" title="${l}"${on ? ' aria-current="page"' : ''}><span class="sic">${I(ic)}</span><span class="stx">${l}</span>${lk ? `<span class="sbg">${I('lock')}</span>` : bd ? `<span class="sbg">${bd}</span>` : ''}</button>`;
   const fr = (n, t) => (n >= t ? I('chk') : n + '/' + t);
   const learn = [
-    it('home', 'home', 'Beranda', r == 'home' || r == 'pre', "go('home')"),
-    it('materi', 'book', 'Materi', r == 'materi', 'go(\'materi\',firstM())', '', fr(mN(), 8)),
+    it('home', 'home', 'Beranda', r == 'home', "go('home')"),
+    it('pre', 'bulb', 'Pre-test', r == 'pre', "go('pre')", '', S.pre.done ? String(S.pre.sc) : ''),
+    it('materi', 'book', 'Materi', r == 'materi', 'go(\'materi\',firstM())', lock('materi', 0), fr(mN(), 8)),
     it('konsep', 'map', 'Peta konsep', r == 'konsep', "go('konsep')", lock('konsep')),
     it('akt', 'task', 'Aktivitas', r == 'akt' || /^a\d$/.test(r), "go('akt')", lock('akt'), fr(aN(), 7)),
     it('praktik', 'lap', 'Praktik', r == 'praktik', "go('praktik')", lock('praktik'), fr(prN(), 4)),
-    it('evaluasi', 'flag', 'Evaluasi', r == 'evaluasi', "go('evaluasi')", lock('evaluasi'), S.ev.tries ? String(S.ev.best) : ''),
+    it('evaluasi', 'flag', 'Post-test', r == 'evaluasi', "go('evaluasi')", lock('evaluasi'), S.ev.tries ? String(S.ev.best) : ''),
     it('refleksi', 'ref', 'Refleksi', r == 'refleksi', "go('refleksi')", lock('refleksi'), S.rf.done ? I('chk') : ''),
     it('rapor', 'star', 'Rapor', r == 'rapor', "go('rapor')"),
   ].join('');
@@ -773,7 +1615,7 @@ function sideR() {
     (ROLE.owner ? `<button class="stag" onclick="sheet('owner')">Pemilik</button>` : '') +
     (S.prev && ROLE.edit ? `<button class="stag pv" onclick="sheet('prev')">Mode pratinjau</button>` : '');
   sd.innerHTML = `<div class="sbrow"><button class="sbrand" onclick="go('welcome',0,'b')" aria-label="Ke halaman awal" title="Halaman awal"><span class="logo"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M7 9h4M7 13h7"/></svg></span><span class="sbt"><b>FolioKit</b><small>Belajar portofolio</small></span></button><button class="stog" onclick="sideTog()" aria-label="${rail ? 'Lebarkan menu' : 'Ciutkan menu'}" title="${rail ? 'Lebarkan menu' : 'Ciutkan menu'}" aria-expanded="${!rail}">${I(rail ? 'arr' : 'bk')}</button></div>
-<div class="snav">${it('cari', 'search', 'Cari', 0, 'mCari()')}<p class="slab">Belajar</p>${learn}<p class="slab">Studio</p>${it('studio', 'spark', 'Bikin portofolio', r == 'studio', "go('studio')")}<p class="slab">Bantuan</p>${help}<p class="slab">Lainnya</p>${etc}</div>
+<div class="snav">${it('cari', 'search', 'Cari', 0, 'mCari()')}<p class="slab">Belajar</p>${learn}<p class="slab">Studio</p>${it('studio', 'spark', 'Bikin portofolio', r == 'studio', "go('studio')")}${it('bahan', 'copy', 'Bahan portofolio', 0, "sheet('bahan')")}<p class="slab">Bantuan</p>${help}<p class="slab">Lainnya</p>${etc}</div>
 <div class="sfoot">${tags ? `<div class="stags">${tags}</div>` : ''}<div class="sprog" title="Progres belajar ${p}%"><div class="spt"><span>Progres</span><b>${p}%</b></div><div class="spb"><i style="width:${p}%"></i></div></div><button class="sacc" onclick="sheet('acc')" title="Profil"><span class="sav">${ac.pic ? `<img src="${esc(ac.pic)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc((S.name || 'T')[0].toUpperCase())}</b>`}</span><span class="stx"><b>${esc(S.name || 'Tamu')}</b><small>Profil</small></span></button></div>`;
 }
 /* Sidebar lebar atau ramping (ikon saja). Default: lebar di layar 1200px ke atas, ramping di 900–1199px.
@@ -918,6 +1760,7 @@ function go(r, i = 0, dir) {
   } finally {
     INGO = 0;
   }
+  if (document.querySelector('#toast.on, #bdp.on')) popY();
   navPush(r, i);
   document.title =
     ({
@@ -926,7 +1769,9 @@ function go(r, i = 0, dir) {
       materi: 'Materi ' + (i + 1),
       akt: 'Aktivitas',
       praktik: 'Praktik',
-      evaluasi: 'Evaluasi',
+      pre: 'Pre-test',
+      konsep: 'Peta konsep',
+      evaluasi: 'Post-test',
       refleksi: 'Refleksi',
       rapor: 'Rapor',
       studio: 'Studio portofolio',
@@ -951,11 +1796,12 @@ document.addEventListener('keydown', (e) => {
 
 SCR.welcome = () => {
   const J = [
-    ['book', 'Materi', '8 topik singkat'],
-    ['task', 'Aktivitas', '7 latihan seru'],
-    ['lap', 'Praktik', 'Langsung di Canva'],
-    ['flag', 'Evaluasi', '8 soal'],
-    ['ref', 'Refleksi', 'Nilai dirimu'],
+    ['bulb', 'Pre-test', `${QZ.length} soal`],
+    ['book', 'Materi', '8 topik'],
+    ['task', 'Aktivitas', '7 latihan'],
+    ['lap', 'Praktik', 'Di Canva'],
+    ['flag', 'Post-test', `${QZ.length} soal`],
+    ['ref', 'Refleksi', 'Nilai diri'],
   ];
   return `<div class="wel"><div class="wtop stagger"><span class="tag">${I('spark')} Multimedia pembelajaran interaktif untuk fresh graduate</span><h1>Pembelajaran Portofolio Digital <br>Menggunakan <span class="shine">Canva</span></h1><p class="lead">Belajar bikin portofolio yang rapi dan nyambung dengan kerjaan incaranmu. Sedikit baca, banyak coba.</p><div class="row wcta">${UID && S.started ? `<button class="btn big shim" onclick="go('home',0,'f')">Lanjut belajar${S.name ? ', ' + esc(S.name) : ''} ${I('arr')}</button>` : `<button class="btn big shim" onclick="sheet('nama')">Mulai ${I('arr')}</button>`}<button class="btn g big" onclick="sheet('goal')">${I('target')} Tujuan belajar</button></div></div>
  <div class="jrn" aria-label="Alur belajar"><svg class="jl" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path d="M40 10H960"/><path class="jlg" d="M40 10H960" pathLength="100"/></svg>${J.map((x, k) => `<div class="js" style="--k:${k}"><span class="ji">${I(x[0])}<i>${k + 1}</i></span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div>
@@ -1012,18 +1858,19 @@ function nmOk(v) {
   return false;
 }
 function nameSheet() {
-  return `<div class="nmw"><div class="nml">${shelfH()}</div><div class="nmr"><span class="tag">${I('spark')} Sebelum mulai</span><h4>Mau dipanggil siapa?</h4><p class="small" id="nmH">Wajib diisi, nanti dipakai di sertifikatmu.</p><form class="nm" onsubmit="event.preventDefault();const v=this.querySelector('input').value;if(!nmOk(v))return;loadBtn(this.querySelector('button'),()=>{closeSh();startNow(v)},'Menyiapkan...')"><input id="nmI" maxlength="24" placeholder="Nama panggilanmu" autocomplete="given-name" aria-label="Nama panggilan" required aria-required="true" aria-describedby="nmH" oninput="this.removeAttribute('aria-invalid')" value="${esc(S.name)}"><button class="btn" type="submit">Mulai belajar ${I('arr')}</button></form></div></div>`;
+  return `<div class="nmw"><div class="nml">${shelfH()}</div><div class="nmr"><span class="tag">${I('spark')} Sebelum mulai</span><h4>Mau dipanggil siapa?</h4><p class="small" id="nmH">Wajib diisi, nanti dipakai di sertifikatmu.</p><form class="nm" onsubmit="event.preventDefault();const v=this.querySelector('input').value;if(!nmOk(v))return;loadBtn(this.querySelector('[type=submit]'),()=>{closeSh();startNow(v)},'Menyiapkan...')"><input id="nmI" maxlength="24" placeholder="Nama panggilanmu" autocomplete="given-name" aria-label="Nama panggilan" required aria-required="true" aria-describedby="nmH" oninput="this.removeAttribute('aria-invalid')" value="${esc(S.name)}"><div class="nmb"><p class="small" id="nmB">Mau kerja di bidang apa? Contohnya nanti menyesuaikan.</p><div class="chips" role="group" aria-labelledby="nmB">${BID.map((b, j) => `<button type="button" class="chip ${S.bid === j ? 'on' : ''}" aria-pressed="${S.bid === j}" onclick="bidSet(${j});only(this,'.chip');this.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x==this))">${j ? b.n : 'Belum tahu'}</button>`).join('')}</div></div><button class="btn" type="submit">Mulai belajar ${I('arr')}</button></form></div></div>`;
 }
 /* ---------- beranda ---------- */
 /* Perkiraan waktu belajar (menit). Kasar saja, buat gambaran pengguna, bukan target. */
 const estM = (r, i = 0) =>
   r == 'materi'
-    ? Math.max(3, Math.round((M[i].p.length + 5) * 0.8))
+    ? Math.round(slN(i) * 0.7)
     : /^a\d$/.test(r)
       ? 3
-      : ({ pre: 4, praktik: 20, evaluasi: 8, refleksi: 3 }[r] ?? 0);
-const doneN = () => mN() + aN() + (prN() == 4 ? 1 : 0) + (S.ev.tries ? 1 : 0) + (S.rf.done ? 1 : 0);
+      : ({ pre: 8, praktik: 20, evaluasi: 10, refleksi: 3 }[r] ?? 0);
+const doneN = () => lkN();
 const sisaM = () =>
+  (preOk() ? 0 : estM('pre')) +
   [0, 1, 2, 3, 4, 5, 6, 7].reduce((t, i) => t + (S.md[i] ? 0 : estM('materi', i)), 0) +
   AK.reduce((t, a) => t + (S.a[a.k] ? 0 : estM(a.k)), 0) +
   (prN() == 4 ? 0 : estM('praktik')) +
@@ -1056,13 +1903,12 @@ SCR.home = () => {
   const n = nxt(),
     p = pct(),
     nm = S.name ? ', ' + esc(S.name) : '';
-  const lanjut = n.r == 'materi' && S.sr && S.sr[n.i] > 0 && !S.md[n.i];
-  const durN =
-    p >= 100
-      ? 0
-      : lanjut
-        ? Math.max(1, Math.round(estM('materi', n.i) * (1 - S.sr[n.i] / (M[n.i].p.length + 5))))
-        : estM(n.r, n.i);
+  // bagian yang sudah dikerjakan sebagian: slide materi, atau soal pre-test/post-test
+  const w = n.r == 'evaluasi' ? evW() : null,
+    ke = n.r == 'materi' ? (S.sr && S.sr[n.i]) || 0 : n.r == 'pre' ? preNx() : w ? w.i : 0,
+    dari = n.r == 'materi' ? slN(n.i) : QZ.length;
+  const lanjut = ke > 0 && ke < dari;
+  const durN = p >= 100 ? 0 : lanjut ? Math.max(1, Math.round(estM(n.r, n.i) * (1 - ke / dari))) : estM(n.r, n.i);
   const sisa = sisaM();
   const msg =
     p == 0
@@ -1071,18 +1917,19 @@ SCR.home = () => {
         ? 'Semua bagian sudah beres. Kamu bisa buka lagi bagian mana pun, atau lihat rapormu.'
         : 'Lanjut dari yang terakhir, yuk.';
   const st = [
+    ['Pre-test', 'bulb', 'pre', preOk() ? 1 : preNx() / QZ.length, S.pre.done ? `Nilai ${S.pre.sc}` : preOk() ? 'Belum dikerjakan' : `${QZ.length} soal singkat`],
     ['Materi', 'book', 'materi', mN() / 8, `${mN()} dari 8 materi`],
     ['Aktivitas', 'task', 'akt', aN() / 7, `${aN()} dari 7 latihan`],
     ['Praktik', 'lap', 'praktik', prN() / 4, `${prN()} dari 4 langkah di Canva`],
-    ['Evaluasi', 'flag', 'evaluasi', S.ev.tries ? 1 : 0, S.ev.tries ? `Nilai terbaik ${S.ev.best}` : '8 soal singkat'],
+    ['Post-test', 'flag', 'evaluasi', S.ev.tries ? 1 : w ? w.i / QZ.length : 0, S.ev.tries ? `Nilai terbaik ${S.ev.best}` : `${QZ.length} soal, sama dengan pre-test`],
     ['Refleksi', 'ref', 'refleksi', S.rf.done ? 1 : 0, S.rf.done ? 'Sudah diisi' : '2 pertanyaan untuk dirimu'],
   ];
-  const ci = { materi: 0, praktik: 2, evaluasi: 3, refleksi: 4 }[n.r] ?? (/^a\d$/.test(n.r) ? 1 : -1);
+  const ci = { pre: 0, materi: 1, praktik: 3, evaluasi: 4, refleksi: 5 }[n.r] ?? (/^a\d$/.test(n.r) ? 2 : -1);
   return `<div class="home home2"><div class="card hello"><div class="htop">${buildH()}${skyH()}</div><div class="hmid stagger"><span class="tag">${I('home')} Beranda</span><h2 data-type>${salam()}${nm}.</h2><p class="lead">${msg}</p>
- <div class="nextc glowb"><span class="ic">${I(n.ic)}</span><div style="flex:1;min-width:0"><small>${p == 0 ? 'Mulai dari' : p >= 100 ? 'Sudah selesai' : n.r == 'materi' && S.sr && S.sr[n.i] > 0 ? 'Lanjut dari terakhir' : 'Berikutnya'}</small><b>${n.l}</b>${lanjut || durN ? `<span class="nxs">${lanjut ? `Slide ${S.sr[n.i] + 1} dari ${M[n.i].p.length + 5}` : ''}${lanjut && durN ? ', ' : ''}${durN ? `sekitar ${durN} menit${lanjut ? ' lagi' : ''}` : ''}</span>` : ''}</div></div>
- <div class="row" style="margin-top:6px">${!S.iv && mN() == 0 ? `<button class="btn big shim" onclick="sheet('intro')">${I('play')} Tonton intro, lalu mulai</button>` : ''}<button class="btn big shim" ${!S.iv && mN() == 0 ? 'hidden' : ''} onclick="go('${n.r}',${n.i})">${p == 0 ? 'Mulai belajar' : p >= 100 ? 'Buka rapor' : 'Lanjut belajar'} ${I('arr')}</button></div></div><div class="hring" title="Progres belajar ${p}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bgc" cx="18" cy="18" r="15"/><circle class="fgc" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="${(94.25 * (1 - p / 100)).toFixed(2)}"/></svg><b>${p}%</b><small>progres</small></div></div>
+ <div class="nextc glowb"><span class="ic">${I(n.ic)}</span><div style="flex:1;min-width:0"><small>${lanjut ? 'Lanjut dari terakhir' : p == 0 ? 'Mulai dari' : p >= 100 ? 'Sudah selesai' : 'Berikutnya'}</small><b>${n.l}</b>${lanjut || durN ? `<span class="nxs">${lanjut ? `${n.r == 'materi' ? 'Slide' : 'Soal'} ${ke + 1} dari ${dari}` : ''}${lanjut && durN ? ', ' : ''}${durN ? `sekitar ${durN} menit${lanjut ? ' lagi' : ''}` : ''}</span>` : ''}</div></div>
+ <div class="row" style="margin-top:6px">${!S.iv && mN() == 0 ? `<button class="btn big shim" onclick="sheet('intro')">${I('play')} Tonton intro, lalu mulai</button>` : ''}<button class="btn big shim" ${!S.iv && mN() == 0 ? 'hidden' : ''} onclick="go('${n.r}',${n.i})">${p >= 100 ? 'Buka rapor' : p == 0 && !lanjut ? 'Mulai belajar' : 'Lanjut belajar'} ${I('arr')}</button></div></div><div class="hring" title="Progres belajar ${p}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bgc" cx="18" cy="18" r="15"/><circle class="fgc" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="${(94.25 * (1 - p / 100)).toFixed(2)}"/></svg><b>${p}%</b><small>progres</small></div></div>
  <div class="hgrid">
- <div class="card path">${ROLE.edit && !S.prev && !S.phint ? `<div class="phint"><span class="ic">${I('eye')}</span><div><b>Lagi menguji course ini?</b><small>Nyalakan Mode pratinjau biar semua bagian kebuka tanpa ngerjain dari awal.</small></div><button class="btn sm" onclick="sheet('prev')">Buka</button><button class="x" aria-label="Tutup petunjuk" onclick="S.phint=1;save();this.closest('.phint').remove()">${I('x')}</button></div>` : ''}<div class="pathh"><h3>Alur belajarmu</h3><span class="pathm">${doneN()} dari 18 langkah${sisa ? `, sekitar ${sisa} menit lagi` : ', semua udah beres'}</span></div><div class="tln">${st
+ <div class="card path">${ROLE.edit && !S.prev && !S.phint ? `<div class="phint"><span class="ic">${I('eye')}</span><div><b>Lagi menguji course ini?</b><small>Nyalakan Mode pratinjau biar semua bagian kebuka tanpa ngerjain dari awal.</small></div><button class="btn sm" onclick="sheet('prev')">Buka</button><button class="x" aria-label="Tutup petunjuk" onclick="S.phint=1;save();this.closest('.phint').remove()">${I('x')}</button></div>` : ''}<div class="pathh"><h3>Alur belajarmu</h3><span class="pathm">${doneN()} dari ${LKH} langkah${sisa ? `, sekitar ${sisa} menit lagi` : ', semua udah beres'}</span></div><div class="tln">${st
    .map((s, k) => {
      const lk = lock(s[2]),
        dn = s[3] >= 1;
@@ -1090,10 +1937,11 @@ SCR.home = () => {
      // supaya tidak ada teks yang terpotong. Alasan lengkap tetap muncul saat langkah terkunci diklik.
      const firstLock = lk && st.findIndex((x) => lock(x[2])) == k;
      const SINGKAT = {
+       materi: 'Kebuka setelah pre-test',
        akt: `Kebuka setelah ${8 - mN()} materi lagi`,
        praktik: 'Kebuka setelah semua aktivitas beres',
        evaluasi: 'Kebuka setelah praktik beres',
-       refleksi: 'Kebuka setelah evaluasi',
+       refleksi: 'Kebuka setelah post-test',
      };
      const sub = lk ? (firstLock ? SINGKAT[s[2]] || '' : '') : s[4];
      return `<button class="stg ${dn ? 'done' : ''} ${lk ? 'lock' : ''} ${k == ci ? 'cur' : ''}" onclick="${s[2] == 'materi' ? "go('materi',firstM())" : `go('${s[2]}')`}"${lk ? ` title="${esc(lk)}"` : ''}><span class="n">${lk ? I('lock') : dn ? I('chk') : k + 1}</span><span class="t"><b>${s[0]}</b>${sub ? `<small>${sub}</small>` : ''}</span>${k == ci && !dn ? `<span class="mini"><i style="width:${Math.round(s[3] * 100)}%"></i></span>` : ''}</button>`;
@@ -1101,7 +1949,7 @@ SCR.home = () => {
    .join('')}</div></div>
  <div class="hside">${tgH() ? `<div class="card hsc">${tgH()}</div>` : ''}<div class="card hsc hqk"><h3>Pintasan</h3><div class="qk" role="group" aria-label="Pintasan">${[
    ['intro', 'play', 'Intro', '47 detik', '#2d6fd6,#60a5fa'],
-   ['book', 'doc', 'Contoh', '7 halaman', '#7c3aed,#a78bfa'],
+   ['book', 'doc', 'Contoh', '8 halaman', '#7c3aed,#a78bfa'],
    ['goal', 'target', 'Tujuan', 'belajar', '#0891b2,#22d3ee'],
    ['how', 'map', 'Panduan', 'cara pakai', '#15803d,#4ade80'],
    ['badges', 'star', 'Lencana', bdN() + '/' + BD.length, '#d97706,#fbbf24'],
@@ -1111,7 +1959,7 @@ SCR.home = () => {
      (q, k) =>
        `<button class="qki" style="--g:linear-gradient(135deg,${q[4]});--k:${k}" onclick="${q[0] == 'studio' ? "go('studio')" : `sheet('${q[0]}')`}"><span class="qic">${I(q[1])}</span><span class="qtx"><b>${q[2]}</b><small>${q[3]}</small></span></button>`,
    )
-   .join('')}</div></div><div class="card hsc hst"><h3>Ringkasan</h3><div class="hstg">${[['Materi', mN() + '/8'], ['Aktivitas', aN() + '/7'], ['Lencana', bdN() + '/' + BD.length], ['Nilai evaluasi', S.ev.tries ? String(S.ev.best) : '-']].map((x) => `<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join('')}</div></div></div></div></div>`;
+   .join('')}</div></div><div class="card hsc hst"><h3>Ringkasan</h3><div class="hstg">${[['Materi', mN() + '/8'], ['Aktivitas', aN() + '/7'], ['Lencana', bdN() + '/' + BD.length], ['Post-test', S.ev.tries ? String(S.ev.best) : '-']].map((x) => `<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join('')}</div></div></div></div></div>`;
 };
 
 /* animasi beranda: portofolio dirakit */
@@ -1171,12 +2019,13 @@ function only(b, sel) {
   b.parentNode.querySelectorAll(sel).forEach((x) => x.classList.toggle('on', x == b));
 }
 function exH(i) {
+  const b = bidD();
   if (i == 0)
-    return `<p>Dua pelamar Desainer Grafis sama-sama menulis "mahir desain". Kalau kamu HRD-nya, mana yang lebih meyakinkan?</p><div class="two"><button class="pv" data-x="0" onclick="ex0(0)"><h5>Pelamar A: CV saja</h5><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div><p style="margin-top:8px">"Mahir desain, kreatif, cepat belajar."</p></button><button class="pv" data-x="1" onclick="ex0(1)"><h5>Pelamar B: CV dan portofolio</h5><div class="ln" style="width:70%"></div><div class="tiles"><i style="background:#93c5fd"></i><i style="background:#c4b5fd"></i><i style="background:#fcd34d"></i></div><p style="margin-top:6px">3 poster acara dan 1 logo UMKM</p></button></div><div id="ex0s"></div>`;
+    return `${bidL()}<p>Dua pelamar ${b.pos} sama-sama menulis "${b.kl}". Kalau kamu HRD-nya, mana yang lebih meyakinkan?</p><div class="two"><button class="pv" data-x="0" onclick="ex0(0)"><h5>Pelamar A: CV saja</h5><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div><p style="margin-top:8px">"${up1(b.kl)}, rajin, dan jujur."</p></button><button class="pv" data-x="1" onclick="ex0(1)"><h5>Pelamar B: CV dan portofolio</h5><div class="ln" style="width:70%"></div><div class="tiles"><i style="background:#93c5fd"></i><i style="background:#c4b5fd"></i><i style="background:#fcd34d"></i></div><p style="margin-top:6px">${krg()[0]}, ${krg()[1]}, dan ${krg()[2]}</p></button></div><div id="ex0s"></div>`;
   if (i == 1)
-    return `<p>Klik tiap bagian di menu kiri untuk melihat contoh isinya.</p><div class="mock"><nav>${['Profil', 'Pendidikan', 'Skill', 'Karya', 'Kontak'].map((x, j) => `<button class="${j ? '' : 'on'}" onclick="ex1(${j},this)">${j + 1}. ${x}</button>`).join('')}</nav><div class="scn" id="ex1s"></div></div>`;
+    return `${bidL()}<p>Klik tiap bagian untuk melihat contoh isinya.</p><div class="mock"><nav>${['Profil', 'Pendidikan', 'Skill', 'Karya', 'Kontak'].map((x, j) => `<button class="${j ? '' : 'on'}" onclick="ex1(${j},this)">${j + 1}. ${x}</button>`).join('')}</nav><div class="scn" id="ex1s"></div></div>`;
   if (i == 2)
-    return `<p>Pilih satu karya, lalu lihat apakah lolos tiga saringan.</p><div class="chips">${['Poster acara kampus', 'Foto liburan ke pantai', 'Logo UMKM tanpa keterangan'].map((x, j) => `<button class="chip" onclick="ex2(${j},this)">${x}</button>`).join('')}</div><div id="ex2s"></div>`;
+    return `${bidL()}<p>Pilih satu karya, lalu lihat apakah lolos tiga saringan buat posisi ${b.pos}.</p><div class="chips">${[b.k[0], 'Foto liburan ke pantai', b.k[1] + ' (tanpa keterangan)'].map((x, j) => `<button class="chip" onclick="ex2(${j},this)">${x}</button>`).join('')}</div><div id="ex2s"></div>`;
   if (i == 3) {
     const H = [
       [
@@ -1211,13 +2060,13 @@ function exH(i) {
     return `<p>Ini gambaran sederhana editor Canva. Klik angka untuk tahu fungsinya.</p><div class="cvs"><div style="position:absolute;inset:0 0 auto 0;height:13%;background:#7c3aed"></div><div style="position:absolute;left:0;top:13%;bottom:0;width:16%;background:#18191b"></div><div style="position:absolute;left:16%;right:0;top:13%;height:10%;background:#fff;border-bottom:1px solid #e5e7eb"></div><div style="position:absolute;left:16%;right:0;top:23%;bottom:15%;background:#ebecf0"></div><div style="position:absolute;left:30%;right:14%;top:30%;bottom:22%;background:#fff;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.1)"><div style="margin:10% 8% 0;height:12%;width:50%;background:#1e4fb0;border-radius:3px"></div><div style="margin:4% 8%;height:6%;width:34%;background:#cbd5e1;border-radius:3px"></div></div><div style="position:absolute;left:16%;right:0;bottom:0;height:15%;background:#fff;border-top:1px solid #e5e7eb"></div>${H.map((h, j) => `<div class="z" style="left:${h[4][0]};top:${h[4][1]};width:${h[4][2]};height:${h[4][3]}"></div><button class="hs" style="left:calc(${h[0]} - 13px);top:calc(${h[1]} - 13px)" onclick="ex3(${j},this)" data-t="${h[2]}" data-d="${h[3]}" aria-label="${h[2]}">${j + 1}</button>`).join('')}</div><div id="ex3s"></div>`;
   }
   if (i == 4)
-    return `<p>Geser pembatas di gambar untuk membandingkan desain yang ramai dengan yang rapi.</p><div class="cmp" id="cmp"><div class="bad"><b>PORTOFOLIO SAYA!!!</b><span>Saya orangnya kreatif ✦✦✦ dan suka desain</span><span>Karya: poster, logo, feed, banner, dll dll</span></div><div class="good"><small style="color:#64748b">Desainer Grafis</small><b>Nadia Putri</b><span style="font-size:13px">Visual yang jelas untuk brand kecil.</span><div style="display:flex;gap:6px;margin-top:4px"><i style="flex:1;height:44px;border-radius:6px;background:#dbeafe"></i><i style="flex:1;height:44px;border-radius:6px;background:#e0e7ff"></i><i style="flex:1;height:44px;border-radius:6px;background:#dbeafe"></i></div></div><span class="bar"></span><input type="range" min="0" max="100" value="50" aria-label="Geser perbandingan desain" oninput="document.getElementById('cmp').style.setProperty('--x',this.value+'%')"></div><p class="small">Kiri: banyak warna, tiga jenis huruf, tanpa jarak. Kanan: dua warna, satu jenis huruf, jaraknya lega.</p>`;
+    return `<p>Geser pembatas di gambar untuk membandingkan desain yang ramai dengan yang rapi.</p><div class="cmp" id="cmp"><div class="bad"><b>PORTOFOLIO SAYA!!!</b><span>Saya orangnya rajin ✦✦✦ dan ${b.kl}</span><span>Karya: ${krg()[0]}, ${krg()[1]}, dll dll</span></div><div class="good"><small style="color:#64748b">${b.pos}</small><b>${b.nm}</b><span style="font-size:13px">${b.tg}</span><div style="display:flex;gap:6px;margin-top:4px"><i style="flex:1;height:44px;border-radius:6px;background:#dbeafe"></i><i style="flex:1;height:44px;border-radius:6px;background:#e0e7ff"></i><i style="flex:1;height:44px;border-radius:6px;background:#dbeafe"></i></div></div><span class="bar"></span><input type="range" min="0" max="100" value="50" aria-label="Geser perbandingan desain" oninput="document.getElementById('cmp').style.setProperty('--x',this.value+'%')"></div><p class="small">Kiri: banyak warna, tiga jenis huruf, tanpa jarak. Kanan: dua warna, satu jenis huruf, jaraknya lega.</p>`;
   if (i == 5)
     return `<p>Klik tiap langkah untuk lihat apa yang dikerjakan.</p><div class="tl">${['Template', 'Konten', 'Karya', 'Tampilan', 'Simpan'].map((x, j) => `<button onclick="ex5(${j},this)"><span>${j + 1}</span>${x}</button>`).join('')}</div><div id="ex5s"></div>`;
   if (i == 6)
     return `<p>Portofolionya mau dipakai untuk apa? Pilih salah satu.</p><div class="chips">${['Lamaran lewat email', 'Unggah ke Instagram', 'Dibuka online lewat tautan'].map((x, j) => `<button class="chip" onclick="ex6(${j},this)">${x}</button>`).join('')}</div><div id="ex6s"></div>`;
   if (i == 7)
-    return `<p>Ini portofolio <b>Raka</b>, fresh graduate yang melamar jadi desainer grafis. Lihat sebentar, lalu nilai pakai skala 1 sampai 4 (1 = masih kurang, 4 = sudah bagus).</p>${ex7Mock()}<div class="rb">${RC.map((c, j) => `<span>${c}</span><div class="sc4">${[1, 2, 3, 4].map((v) => `<button onclick="ex7(${j},${v},this)">${v}</button>`).join('')}</div>`).join('')}</div><div id="ex7s"></div>`;
+    return `<p>Ini portofolio <b>Raka</b>, fresh graduate yang melamar jadi desainer grafis. Lihat sebentar, lalu nilai pakai skala 1 sampai 4 (1 = masih kurang, 4 = sudah bagus).</p>${ex7Mock()}${rbR(E7, 'ex7')}<div id="ex7s"></div>`;
 }
 function ex0(k) {
   document.querySelectorAll('.pv').forEach((b) => b.classList.toggle('pick', b.dataset.x == k));
@@ -1229,23 +2078,25 @@ function ex0(k) {
   );
   sfx(k == 1 ? 'ok' : 'no');
 }
-const EX1 = [
-  ['Nadia Putri', 'Desainer Grafis, fresh graduate. Suka bikin visual yang sederhana dan jelas untuk brand kecil.'],
-  [
-    'Pendidikan dan pengalaman',
-    'S1 Teknologi Pendidikan, lulus 2026. Magang 3 bulan di agensi kreatif sebagai desainer junior.',
-  ],
-  ['Skill', 'Desain: layout, tipografi. Aplikasi: Canva, Figma. Komunikasi: presentasi, kerja tim.'],
-  ['Poster Acara Kampus', 'Peran: desainer utama. Alat: Canva. Hasil: dipakai di semua media sosial kampus.'],
-  ['Kontak', 'nadia.putri@email.com · linkedin.com/in/nadiaputri'],
-];
+const ex1D = () => {
+  const b = bidD(),
+    n = b.nm.toLowerCase().split(' ');
+  return [
+    [b.nm, b.pr],
+    ['Pendidikan dan pengalaman', b.ed],
+    ['Skill', b.sk],
+    [b.k[0], b.kr],
+    ['Kontak', `${n.join('.')}@email.com · linkedin.com/in/${n.join('')}`],
+  ];
+};
 function ex1(j, b) {
+  const EX1 = ex1D();
   only(b, 'button');
   document.getElementById('ex1s').innerHTML =
     `<div style="animation:fin .3s"><h5>${EX1[j][0]}</h5><p style="margin-top:6px">${EX1[j][1]}</p>${j == 3 ? '<div class="tiles" style="max-width:220px"><i style="background:#93c5fd"></i><i style="background:#c4b5fd"></i><i style="background:#fcd34d"></i></div>' : ''}</div>`;
 }
 const EX2 = [
-  [1, 1, 1, '<b>Masuk.</b> Nyambung dengan posisi desainer, hasilnya bagus, dan peranmu jelas.'],
+  [1, 1, 1, '<b>Masuk.</b> Nyambung dengan posisinya, hasilnya bagus, dan peranmu jelas.'],
   [
     0,
     1,
@@ -1298,13 +2149,13 @@ function ex6(j, b) {
 const E7 = {};
 /* contoh portofolio Raka untuk dinilai: sengaja punya kekurangan (tanpa kontak, warna dan huruf campur aduk) */
 const E7K =
-  '<br><br><b>Penilaian kami:</b> kelengkapan isi <b>2</b> (belum ada kontak dan keterangan tiap karya), kerapian desain <b>2</b> (warna dan jenis huruf campur aduk), kesan pertama <b>3</b> (nama dan posisi langsung kebaca). Cocok nggak sama penilaianmu?';
+  '<br><br><b>Penilaian kami:</b> kelengkapan isi <b>1</b> (profil, skill, dan kontaknya kosong, karyanya tanpa keterangan), kerapian desain <b>2</b> (masih terbaca, tapi huruf dan warnanya berubah-ubah), kesan pertama <b>3</b> (nama dan posisi langsung kebaca). Cocok nggak sama penilaianmu?';
 function ex7Mock() {
   return `<div class="e7m" aria-label="Contoh portofolio Raka"><div class="e7p e7c"><small>PORTOFOLIO</small><b>Raka Pratama</b><span>Desainer Grafis</span></div><div class="e7p e7w"><b class="e7h">Karya Saya!!</b><div class="e7g"><i style="background:#f97316"></i><i style="background:#22c55e"></i><i style="background:#ec4899"></i><i style="background:#0ea5e9"></i></div></div><div class="e7p e7e"><b>Terima kasih</b><span class="e7x">kontak: -</span></div></div>`;
 }
 function ex7(j, v, b) {
   E7[j] = v;
-  only(b, 'button');
+  rbU(j, v, b);
   const k = Object.keys(E7);
   if (k.length < 3) return say('ex7s', `Sudah ${k.length} dari 3 dinilai.`);
   const avg = ((E7[0] + E7[1] + E7[2]) / 3).toFixed(1),
@@ -1379,7 +2230,7 @@ SCR.materi = (i) => {
     next = i < 7 ? lock('materi', i + 1) : 'x';
   const row = (ic, cl, t, body) =>
     `<div class="acc"><button class="ah" aria-expanded="false" onclick="acc(this)"><span class="ic ${cl}">${typeof ic == 'number' ? `<b class="nb">${ic}</b>` : I(ic)}</span><b>${t}</b><span class="ck">${I('chk')}</span><span class="cv">${I('dn')}</span></button><div class="ab"><div><div class="ai">${body}</div></div></div></div>`;
-  const listBody = `<div class="vcard"><div class="vhd"><span>${I('play')} Gambaran singkat</span><button class="link" onclick="visReplay(this)">${I('rst')} Putar ulang</button></div>${VIS[i]()}<p class="vcap">${VCAP[i]}</p></div><div class="grp">Isi materi</div>${row('target', 'e req', 'Tujuan belajar', `<p class="small" style="margin-bottom:8px">Setelah materi ini, kamu bisa:</p>${tjH(i)}`)}${m.p.map((x, j) => row(j + 1, 'num', x[0], `<p>${hl(x[1])}</p>`)).join('')}${row('book', 'e req', 'Landasan teori', ldH(i))}<div class="grp">Lihat dan coba</div>${row('spark', 'e', 'Contoh yang bisa kamu coba', `<div class="exw">${exH(i)}</div>`)}${row('copy', '', 'Kartu bolak-balik', `<p class="small" style="margin-bottom:8px">Klik kartu untuk membaliknya. Coba tebak dulu isinya sebelum dibalik.</p><div class="flips">${m.p.map((x, j) => `<button class="flip" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))" aria-pressed="false"><span class="fi"><span class="ff"><small>Kartu ${j + 1}</small><b>${x[0]}</b><em>Klik untuk lihat penjelasan</em></span><span class="fbk">${x[1]}</span></span></button>`).join('')}</div>`)}${m.v ? row('play', 'v', 'Video: ' + m.v[1], ytB(m.v[0], m.v[1])) : ''}${row('warn', 'w', 'Yang sering salah', `<ul>${m.h.map((x) => `<li>${x}</li>`).join('')}</ul>`)}${row('bulb', 'w', 'Tips singkat', `<p>${m.tip}</p>`)}${row('target', 'e req', 'Evaluasi formatif: 3 soal' + (fqOk(i) ? ' · tuntas' : ''), fqH(i))}${row('chk', 'e', 'Yang perlu kamu ingat', `<ul>${TK[i].map((t) => `<li>${t}</li>`).join('')}</ul>`)}`;
+  const listBody = `<div class="vcard"><div class="vhd"><span>${I('play')} Gambaran singkat</span><button class="link" onclick="visReplay(this)">${I('rst')} Putar ulang</button></div>${VIS[i]()}<p class="vcap">${VCAP[i]}</p></div><div class="grp">Isi materi</div>${row('target', 'e req', 'Tujuan belajar', `<p class="small" style="margin-bottom:8px">Setelah materi ini, kamu bisa:</p>${tjH(i)}`)}${m.p.map((x, j) => row(j + 1, 'num', x[0], `<p>${hl(x[1])}</p>${pbH(x[2])}`)).join('')}${row('book', 'e req', 'Landasan teori', ldH(i))}<div class="grp">Lihat dan coba</div>${row('spark', 'e', 'Contoh yang bisa kamu coba', `<div class="exw">${exH(i)}</div>`)}${row('copy', '', 'Kartu bolak-balik', `<p class="small" style="margin-bottom:8px">Klik kartu untuk membaliknya. Coba tebak dulu isinya sebelum dibalik.</p><div class="flips">${m.p.map((x, j) => `<button class="flip" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))" aria-pressed="false"><span class="fi"><span class="ff"><small>Kartu ${j + 1}</small><b>${x[0]}</b><em>Klik untuk lihat penjelasan</em></span><span class="fbk">${x[1]}</span></span></button>`).join('')}</div>`)}${m.v ? row('play', 'v', 'Video: ' + m.v[1], ytB(m.v[0], m.v[1])) : ''}${row('warn', 'w', 'Yang sering salah', `<ul>${m.h.map((x) => `<li>${x}</li>`).join('')}</ul>`)}${row('bulb', 'w', 'Tips singkat', `<p>${m.tip}</p>`)}${row('target', 'e req', 'Evaluasi formatif: 3 soal' + (fqOk(i) ? ' · tuntas' : ''), fqH(i))}${row('lap', 'e', 'Kerjakan buat portofoliomu (opsional)', kmH(i))}${row('chk', 'e', 'Yang perlu kamu ingat', `<ul>${TK[i].map((t) => `<li>${t}</li>`).join('')}</ul>`)}`;
   const lbl = S.md[i]
     ? i == 7
       ? mN() == 8
@@ -1387,7 +2238,7 @@ SCR.materi = (i) => {
         : 'Lanjut'
       : 'Lanjut ke materi ' + (i + 2)
     : 'Sudah paham';
-  const head = `<div class="ph"><div class="row" style="justify-content:space-between;gap:8px"><span class="tag">Materi ${i + 1} dari 8${S.md[i] ? ' · selesai' : ''}</span><div class="row" style="gap:8px"><div class="seg2 mseg" role="tablist"><button role="tab" aria-selected="${story}" class="${story ? 'on' : ''}" onclick="setMode('story')">${I('play')}<span>Cerita</span></button><button role="tab" aria-selected="${!story}" class="${story ? '' : 'on'}" onclick="setMode('list')">${I('book')}<span>Ringkasan</span></button></div><button class="btn sm g mdd" onclick="sheet('mlist')">${I('map')} Peta</button></div></div><h2>${m.t}</h2>${story ? `<div class="dotsl" id="sdots">${SL_.map((_, k) => `<i title="Slide ${k + 1}" onclick="slGo(${k})"></i>`).join('')}</div>` : `<p>${m.s}</p><div class="mprog"><span class="tr"><i id="mpi"></i></span><span id="mpt">0 dari ${m.p.length + (m.v ? 7 : 6)} bagian dibuka</span><span class="hide-m small" style="margin-left:auto">Pindah materi: <span class="kbd">←</span> <span class="kbd">→</span></span></div>`}</div>`;
+  const head = `<div class="ph"><div class="row" style="justify-content:space-between;gap:8px"><span class="tag">Materi ${i + 1} dari 8${S.md[i] ? ' · selesai' : ''}</span><div class="row" style="gap:8px"><div class="seg2 mseg" role="tablist"><button role="tab" aria-selected="${story}" class="${story ? 'on' : ''}" onclick="setMode('story')">${I('play')}<span>Cerita</span></button><button role="tab" aria-selected="${!story}" class="${story ? '' : 'on'}" onclick="setMode('list')">${I('book')}<span>Ringkasan</span></button></div><button class="btn sm g mdd" onclick="sheet('mlist')">${I('map')} Peta</button></div></div><h2>${m.t}</h2>${story ? `<div class="dotsl" id="sdots">${SL_.map((_, k) => `<i title="Slide ${k + 1}" onclick="slGo(${k})"></i>`).join('')}</div>` : `<p>${m.s}</p><div class="mprog"><span class="tr"><i id="mpi"></i></span><span id="mpt">0 dari ${m.p.length + (m.v ? 10 : 9)} bagian dibuka</span><span class="hide-m small" style="margin-left:auto">Pindah materi: <span class="kbd">←</span> <span class="kbd">→</span></span></div>`}</div>`;
   const foot = story
     ? `<div class="pf"><button class="btn g" id="slp" onclick="slStep(-1)" aria-label="Slide sebelumnya">${I('bk')}<span class="lbl">Sebelumnya</span></button><span class="small slc" id="slc"></span><button class="btn" id="sln" onclick="slStep(1)">Lanjut ${I('arr')}</button></div>`
     : `<div class="pf"><button class="btn g" ${i == 0 ? 'disabled' : ''} onclick="go('materi',${i - 1})" aria-label="Materi sebelumnya">${I('bk')}<span class="lbl">Sebelumnya</span></button><button class="btn" onclick="listDone(this,${i})">${lbl} ${I(S.md[i] ? 'arr' : 'chk')}</button><button class="btn g" ${i == 7 || next ? 'disabled' : ''} onclick="go('materi',${i + 1})" aria-label="Materi berikutnya"><span class="lbl">Berikutnya</span>${I('arr')}</button></div>`;
@@ -1516,7 +2367,7 @@ SCR.a4 = () =>
   shell(
     'a4',
     'Dua tampilan halaman profil. Klik yang menurutmu lebih enak dibaca.',
-    `<div class="two"><button class="vm" onclick="mcq('a4',0,this)"><div class="vmA"><b>HALO!! INI AKU</b><span>kreatif ✿ rajin ✿ suka desain</span><i style="right:12px;top:10px">★</i><i style="left:40%;bottom:8px">✦</i><i style="right:30%;bottom:20px">♥</i></div><b>Tampilan A</b></button><button class="vm" onclick="mcq('a4',1,this)"><div class="vmB"><small style="color:#64748b">Desainer Grafis</small><b>Nadia Putri</b><div class="bx"><i></i><i></i><i></i></div></div><b>Tampilan B</b></button></div><div id="fb_a4"></div>`,
+    `<div class="two"><button class="vm" onclick="mcq('a4',0,this)"><div class="vmA"><b>HALO!! INI AKU</b><span>rajin ✿ jujur ✿ ${bidD().kl}</span><i style="right:12px;top:10px">★</i><i style="left:40%;bottom:8px">✦</i><i style="right:30%;bottom:20px">♥</i></div><b>Tampilan A</b></button><button class="vm" onclick="mcq('a4',1,this)"><div class="vmB"><small style="color:#64748b">${bidD().pos}</small><b>${bidD().nm}</b><div class="bx"><i></i><i></i><i></i></div></div><b>Tampilan B</b></button></div><div id="fb_a4"></div>`,
   );
 function mcq(k, j, b) {
   const D = k == 'a1' ? A1 : A4,
@@ -1553,13 +2404,17 @@ SCR.a2 = () => {
   );
 };
 
-const KR = [
-  ['A', 'Poster kampanye digital acara kampus'],
-  ['B', 'Piagam juara 1 turnamen Mobile Legends antarjurusan'],
-  ['C', 'Redesain logo brand UMKM lokal'],
-  ['D', 'Surat keterangan panitia seksi konsumsi bakti sosial'],
-  ['E', 'Desain feed Instagram organisasi'],
-];
+// tiga berkas relevan mengikuti bidang yang diincar, B dan D tidak nyambung untuk bidang mana pun
+const krD = () => {
+  const k = bidD().k;
+  return [
+    ['A', k[0]],
+    ['B', 'Piagam juara 1 turnamen Mobile Legends antarjurusan'],
+    ['C', k[1]],
+    ['D', 'Album foto liburan bareng teman sekelas'],
+    ['E', k[2]],
+  ];
+};
 SCR.a3 = () => {
   const p = R.a3 || (R.a3 = { pk: {}, done: 0 }),
     n = Object.values(p.pk).filter(Boolean).length;
@@ -1569,15 +2424,15 @@ SCR.a3 = () => {
       p.pk.B && p.pk.D
         ? win(
             'a3',
-            'Tepat. Piagam game dan surat panitia konsumsi tidak menunjukkan kemampuan desain, jadi tidak perlu dimasukkan.',
+            `Tepat. Piagam game dan album liburan tidak menunjukkan kemampuan yang dicari dari seorang ${bidD().pos}, jadi tidak perlu dimasukkan.`,
           )
         : bad(
-            'Belum tepat. Jawabannya B dan D (yang hijau), karena keduanya tidak menunjukkan kemampuan desain. Sisanya justru karya desain yang relevan. Klik Ulangi untuk coba lagi.',
+            `Belum tepat. Jawabannya B dan D (yang hijau), karena keduanya tidak menunjukkan kemampuan seorang ${bidD().pos}. Tiga lainnya justru karya yang relevan. Klik Ulangi untuk coba lagi.`,
           );
   return shell(
     'a3',
-    'Kamu melamar sebagai Graphic Designer dan punya lima berkas ini. Pilih dua yang paling tidak nyambung untuk dimasukkan.',
-    `<div class="cards">${KR.map((k) => {
+    `Kamu melamar sebagai ${bidD().pos} dan punya lima berkas ini. Pilih dua yang paling tidak nyambung untuk dimasukkan.`,
+    `${bidL()}<div class="cards">${krD().map((k) => {
       const on = p.pk[k[0]],
         bd = 'BD'.includes(k[0]);
       const c = p.done ? (bd ? 'ok' : on ? 'no' : '') : on ? 'on' : '';
@@ -1755,11 +2610,11 @@ SCR.praktik = () => {
     R.pm == 'sim'
       ? simH()
       : `<div class="steps">${PR.map((s, j) => `<button class="${j == k ? 'on' : ''} ${S.pr[j] ? 'ok' : ''}" onclick="R.pk=${j};go('praktik')"><span>${S.pr[j] ? '✓' : j + 1}</span>${s.t}</button>`).join('')}</div>
- <h3 class="pp" style="font-size:19px">${k + 1}. ${p.t}</h3><p class="small">${p.d}</p><ul class="do">${p.l.map((x, j) => `<li><span>${j + 1}</span>${x}</li>`).join('')}</ul><button class="tick ${S.pr[k] ? 'on' : ''}" onclick="tick(${k})"><span class="bx">${I('chk')}</span>${S.pr[k] ? 'Langkah ini sudah selesai' : 'Tandai langkah ini selesai'}</button>
- ${all ? `<div class="fb ok">${I('chk')}<span>Keren, portofoliomu sudah jadi. Evaluasi sudah terbuka.</span></div>` : ''}`
+ <h3 class="pp" style="font-size:19px">${k + 1}. ${p.t}</h3><p class="small">${p.d}</p><ul class="do">${p.l.map((x, j) => `<li><span>${j + 1}</span>${x}</li>`).join('')}</ul>${k == 1 || k == 2 ? `<button class="btn g sm" style="margin-bottom:12px" onclick="sheet('bahan')">${I('copy')} Salin dari tugas materimu</button>` : ''}<button class="tick ${S.pr[k] ? 'on' : ''}" onclick="tick(${k})"><span class="bx">${I('chk')}</span>${S.pr[k] ? 'Langkah ini sudah selesai' : 'Tandai langkah ini selesai'}</button>
+ ${all ? `<div class="fb ok">${I('chk')}<span>Keren, portofoliomu sudah jadi. Post-test sudah terbuka.</span></div>` : ''}`
   }</div>
- <div class="pf">${R.pm == 'sim' ? `<span></span><button class="btn" onclick="R.pm='steps';go('praktik',0,'b')">${I('task')} Lanjut ke langkah di Canva</button>` : `<button class="btn g" ${k == 0 ? 'disabled' : ''} onclick="R.pk=${k - 1};go('praktik')">${I('bk')}<span class="lbl">Sebelumnya</span></button>${all ? `<button class="btn" onclick="go('evaluasi')">Ke evaluasi ${I('arr')}</button>` : `<button class="btn g" ${k == 3 ? 'disabled' : ''} onclick="R.pk=${k + 1};go('praktik')"><span class="lbl">Berikutnya</span>${I('arr')}</button>`}`}</div></article>
- <aside class="card pside"><a class="btn" href="https://www.canva.com" target="_blank" rel="noopener">${I('ext')} Buka Canva</a><button class="btn g" onclick="sheet('vid')">${I('play')} Lihat tutorial</button><button class="btn g" onclick="sheet('book')">${I('doc')} Contoh jadi</button><button class="btn g" onclick="sheet('tpl')">${I('grid')} Gaya template</button><button class="btn g" onclick="sheet('ai')">${I('chat')} Tanya Kak Folio</button><div class="hide-m" style="width:100%"><p class="small" style="margin:8px 0 6px">Tautan portofoliomu (opsional)</p><input class="inp" placeholder="https://www.canva.com/design/..." value="${esc(S.link)}" oninput="S.link=this.value.trim();save()" aria-label="Tautan portofolio"></div><div class="pchk hide-m"><p class="pchkh">Cek dulu sebelum dikirim</p>${PCHK.map((x, j) => `<label class="pchki"><input type="checkbox" ${S.pc && S.pc[j] ? 'checked' : ''} onchange="S.pc=S.pc||{};S.pc[${j}]=this.checked;save()"><span>${x}</span></label>`).join('')}</div></aside></div>`;
+ <div class="pf">${R.pm == 'sim' ? `<span></span><button class="btn" onclick="R.pm='steps';go('praktik',0,'b')">${I('task')} Lanjut ke langkah di Canva</button>` : `<button class="btn g" ${k == 0 ? 'disabled' : ''} onclick="R.pk=${k - 1};go('praktik')">${I('bk')}<span class="lbl">Sebelumnya</span></button>${all ? `<button class="btn" onclick="go('evaluasi')">Ke post-test ${I('arr')}</button>` : `<button class="btn g" ${k == 3 ? 'disabled' : ''} onclick="R.pk=${k + 1};go('praktik')"><span class="lbl">Berikutnya</span>${I('arr')}</button>`}`}</div></article>
+ <aside class="card pside"><a class="btn" href="https://www.canva.com" target="_blank" rel="noopener">${I('ext')} Buka Canva</a><button class="btn g" onclick="sheet('bahan')">${I('copy')} Bahanku</button><button class="btn g" onclick="sheet('vid')">${I('play')} Tutorial</button><button class="btn g" onclick="sheet('book')">${I('doc')} Contoh jadi</button><button class="btn g" onclick="sheet('tpl')">${I('grid')} Gaya template</button><button class="btn g" onclick="sheet('ai')">${I('chat')} Tanya Kak Folio</button><div class="hide-m" style="width:100%"><p class="small" style="margin:8px 0 6px">Tautan portofoliomu (opsional)</p><input class="inp" placeholder="https://www.canva.com/design/..." value="${esc(S.link)}" oninput="S.link=this.value.trim();save()" aria-label="Tautan portofolio"></div>${pcH('hide-m')}</aside></div>`;
 };
 function tick(k) {
   S.pr[k] = !S.pr[k];
@@ -1768,7 +2623,7 @@ function tick(k) {
     sfx('ok');
     if (prN() == 4) {
       conf();
-      toast('Praktik beres. Evaluasi udah kebuka.', 'chk');
+      toast('Praktik beres. Post-test udah kebuka.', 'chk');
     } else {
       const nx = PR.findIndex((_, j) => !S.pr[j]);
       R.pk = nx < 0 ? k : nx;
@@ -1777,23 +2632,112 @@ function tick(k) {
   go('praktik');
 }
 
-/* ---------- evaluasi ---------- */
-const evSc = (e) => Math.round((e.a.filter((v, j) => v == QZ[j][2]).length / QZ.length) * 100);
-SCR.evaluasi = () => {
-  const e = R.ev || (R.ev = { i: 0, a: [] });
-  if (e.i >= QZ.length) {
-    const sc = evSc(e),
-      wrong = [...new Set(QZ.map((q, j) => (e.a[j] != q[2] ? q[3] : null)).filter((x) => x != null))];
-    return `<article class="card pane"><div class="pb scroll"><div class="res" style="padding:10px 0"><div class="bring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="var(--pl)"/><circle cx="60" cy="60" r="52" stroke="${sc >= 70 ? 'var(--ok)' : 'var(--p)'}" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7 * (1 - sc / 100)}"/></svg><div class="v"><div>${sc}<small>dari 100</small></div></div></div><div><h2 data-type class="pp" style="color:var(--pd);font-size:clamp(20px,2.6vw,26px)">${sc >= 85 ? 'Mantap, hampir semua benar.' : sc >= 70 ? 'Bagus, sebagian besar sudah kamu pahami.' : 'Lumayan. Ada beberapa bagian yang perlu dibaca lagi.'}</h2><p style="color:var(--mute);margin-top:6px">Nilai terbaik ${S.ev.best} · percobaan ke-${S.ev.tries}</p>${cmpH(sc)}${sc >= 70 ? `<button class="btn sm" style="margin-top:12px" onclick="sheet('cert')">${I('award')} Ambil sertifikatmu</button>` : ''}${wrong.length ? `<p style="margin-top:12px;font-weight:600">Coba baca ulang:</p><div class="chips">${wrong.map((m) => `<button class="chip" onclick="go('materi',${m})">Materi ${m + 1}: ${M[m].t}</button>`).join('')}</div>` : ''}</div></div></div><div class="pf"><button class="btn g" onclick="R.ev=null;go('evaluasi',0,'f')">${I('rst')}<span class="lbl">Coba lagi</span></button><button class="btn" onclick="go('refleksi')">Ke refleksi ${I('arr')}</button></div></article>`;
+/* ---------- pre-test dan post-test ----------
+   Kedua tes memakai soal QZ yang sama. Jawaban disimpan per nomor soal bank (indeks pilihan asli), jadi urutan yang diacak
+   di post-test tidak berpengaruh. S.pre.a = jawaban pre-test (disimpan tiap soal, bisa dilanjutkan).
+   S.ev: best = nilai terbaik, f = nilai percobaan pertama (dibandingkan dengan pre-test), a = jawaban percobaan terbaik,
+   w = percobaan yang belum selesai {i posisi, a jawaban, o urutan soal, x urutan pilihan}. */
+const qHit = (a, j) => Array.isArray(a) && a[j] === QZ[j][2];
+const qPct = (a) => Math.round((QZ.filter((_, j) => qHit(a, j)).length / QZ.length) * 100);
+const qMn = (m) => QZ.filter((q) => q[3] == m).length;
+// jumlah soal benar untuk materi m, null kalau jawabannya tidak tersimpan (data lama)
+const qMt = (a, m) => (Array.isArray(a) && a.length == QZ.length ? QZ.filter((q, j) => q[3] == m && qHit(a, j)).length : null);
+const preMt = (m) => (S.pre.done ? qMt(S.pre.a, m) : null);
+const koma = (n, d = 1) => n.toFixed(d).replace('.', ',');
+const qzRing = (sc, warna) =>
+  `<div class="bring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="var(--pl)"/><circle cx="60" cy="60" r="52" stroke="${warna}" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7 * (1 - sc / 100)}"/></svg><div class="v"><div>${sc}<small>dari 100</small></div></div></div>`;
+// halaman pembuka tes: x = {tag, h, p, k: tiga kotak, tip, btn, on}
+const qzIn = (x) =>
+  `<article class="card pane"><div class="ph"><span class="tag">${I(x.ic)} ${x.tag}</span><h2>${x.h}</h2><p>${x.p}</p></div><div class="pb scroll"><div class="prei">${x.k
+    .map((c, k) => `<div style="--k:${k}"><span>${I(c[0])}</span><b>${c[1]}</b><small>${c[2]}</small></div>`)
+    .join('')}</div><div class="pre3d" aria-hidden="true"><div class="p3s"><div class="p3c c1"><i>A</i><i>B</i><i class="ok">C</i><i>D</i></div><div class="p3c c2"><i>A</i><i class="ok">B</i><i>C</i><i>D</i></div><div class="p3c c3"><b>?</b></div></div><span class="p3o o1"></span><span class="p3o o2"></span><span class="p3o o3"></span></div><p class="pretip">${x.tip}</p></div><div class="pf"><button class="btn shim" onclick="${x.on}">${x.btn} ${I('arr')}</button></div></article>`;
+// nilai percobaan pertama; data lama belum menyimpannya, jadi pakai nilai terbaik
+const evF = () => S.ev.f ?? S.ev.best;
+/* perbandingan pre-test dan post-test, dengan N-gain Hake (1998): kenaikan dibagi jarak dari nilai awal ke 100 */
+function cmpH() {
+  const a = S.pre.sc,
+    b = evF();
+  if (a == null || b == null) return '';
+  const d = b - a,
+    g = a < 100 ? d / (100 - a) : null;
+  const t =
+    g == null
+      ? 'Pre-test-mu sudah 100, jadi tidak ada lagi yang bisa naik.'
+      : d < 0
+        ? 'Nilainya turun. Baca lagi materi yang masih kurang, lalu coba lagi.'
+        : d == 0
+          ? 'Nilainya sama. Baca lagi materi yang masih kurang, lalu coba lagi.'
+          : `N-gain ${koma(g, 2)} (${g >= 0.7 ? 'tinggi' : g >= 0.3 ? 'sedang' : 'rendah'}). Artinya kamu sudah mengejar ${Math.round(g * 100)}% dari jarak ke nilai 100.`;
+  return `<div class="cmpx"><div><small>Pre-test</small><b>${a}</b></div><span class="cmpa">${I('arr')}</span><div><small>${S.ev.f != null && S.ev.tries > 1 ? 'Post-test pertama' : 'Post-test'}</small><b>${b}</b></div><div class="cmpd ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}"><b>${d > 0 ? '+' : ''}${d}</b><small>${d > 0 ? 'poin naik' : d < 0 ? 'poin turun' : 'sama'}</small></div><p class="cmpt">${t}</p></div>`;
+}
+function shf(a) {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
   }
-  const q = QZ[e.i],
-    a = e.a[e.i];
-  return `<article class="card pane"><div class="ph"><div class="row" style="justify-content:space-between"><span class="tag">Soal ${e.i + 1} dari ${QZ.length}</span><span class="small">Nilai terbaik: ${S.ev.best ?? 'belum ada'}</span></div><div class="qbar" style="margin-top:12px"><i style="width:${(e.i / QZ.length) * 100}%"></i></div></div><div class="pb scroll"><p class="q">${q[0]}</p><div class="opts">${q[1].map((o, j) => `<button class="op ${a != null ? (j == q[2] ? 'ok' : j == a ? 'no' : '') : ''}" ${a != null ? 'disabled' : ''} onclick="evA(${j})"><span class="l">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div>${a != null ? `<div class="fb ${a == q[2] ? 'ok' : 'no'}">${I(a == q[2] ? 'chk' : 'x')}<span><b>${a == q[2] ? 'Benar.' : 'Kurang tepat.'}</b> ${q[4]}</span></div>` : ''}</div><div class="pf"><span></span><button class="btn" ${a == null ? 'disabled' : ''} onclick="${e.i < QZ.length - 1 ? 'evN()' : "loadBtn(this,evN,'Menghitung nilai...')"}">${e.i < QZ.length - 1 ? 'Soal berikutnya' : 'Lihat hasil'} ${I('arr')}</button></div></article>`;
+  return b;
+}
+const evNew = () => ({ i: 0, a: [], o: shf(QZ.map((_, j) => j)), x: QZ.map((q) => shf(q[1].map((_, k) => k))) });
+// percobaan tersimpan dipakai hanya kalau bentuknya utuh
+function evW() {
+  const w = S.ev.w,
+    urut = (a, n) => Array.isArray(a) && a.length == n && [...a].sort((x, y) => x - y).every((v, k) => v === k);
+  return w && Array.isArray(w.a) && w.i >= 0 && w.i < QZ.length && urut(w.o, QZ.length) && Array.isArray(w.x) && w.x.length == QZ.length && w.x.every((x, j) => urut(x, QZ[j][1].length)) ? w : null;
+}
+const evJ = (e, i = e.i) => (e.o ? e.o[i] : i); // nomor soal bank di posisi i
+const evB = (e) => {
+  const r = QZ.map(() => null);
+  QZ.forEach((_, i) => e.a[i] != null && (r[evJ(e, i)] = e.a[i]));
+  return r;
 };
-function evA(j) {
+function evGo(baru) {
+  R.ev = (!baru && evW()) || evNew();
+  go('evaluasi', 0, 'f');
+}
+SCR.evaluasi = () => {
   const e = R.ev;
-  e.a[e.i] = j;
-  sfx(j == QZ[e.i][2] ? 'ok' : 'no');
+  if (!e) return S.ev.tries && !evW() ? evRes() : evIn();
+  if (e.i >= QZ.length) return evRes(e);
+  const j = evJ(e),
+    q = QZ[j],
+    a = e.a[e.i],
+    last = e.i == QZ.length - 1;
+  return `<article class="card pane"><div class="ph"><div class="row" style="justify-content:space-between"><span class="tag">Post-test · Soal ${e.i + 1} dari ${QZ.length}</span>${S.ev.best != null ? `<span class="small">Nilai terbaik: ${S.ev.best}</span>` : ''}</div><div class="qbar" style="margin-top:12px"><i style="width:${(e.i / QZ.length) * 100}%"></i></div></div><div class="pb scroll"><p class="q">${q[0]}</p><div class="opts">${(e.x ? e.x[j] : q[1].map((_, k) => k)).map((k, n) => `<button class="op ${a != null ? (k == q[2] ? 'ok' : k == a ? 'no' : '') : ''}" ${a != null ? 'disabled' : ''} onclick="evA(${k})"><span class="l">${'ABCD'[n]}</span><span>${q[1][k]}</span></button>`).join('')}</div>${a != null ? `<div class="fb ${a == q[2] ? 'ok' : 'no'}">${I(a == q[2] ? 'chk' : 'x')}<span><b>${a == q[2] ? 'Benar.' : 'Kurang tepat.'}</b> ${q[4]}</span></div>` : ''}</div><div class="pf"><span></span><button class="btn" ${a == null ? 'disabled' : ''} onclick="${last ? "loadBtn(this,evN,'Menghitung nilai...')" : 'evN()'}">${last ? 'Lihat hasil' : 'Soal berikutnya'} ${I('arr')}</button></div></article>`;
+};
+function evIn() {
+  const w = evW(),
+    n = w ? w.a.filter((v) => v != null).length : 0;
+  return qzIn({
+    ic: 'flag',
+    tag: 'Setelah praktik',
+    h: 'Post-test',
+    p: 'Soalnya sama dengan pre-test, urutannya saja yang diacak.',
+    k: [
+      ['task', `${QZ.length} soal`, 'Dua soal untuk tiap materi'],
+      ['flag', 'Sekitar 10 menit', 'Nggak ada batas waktu'],
+      ['chk', 'Ada pembahasan', 'Muncul setelah kamu jawab'],
+    ],
+    tip: 'Nilai 70 ke atas bisa ambil sertifikat. Boleh diulang, tapi yang dibandingkan sama pre-test cuma percobaan pertama.',
+    btn: n ? `Lanjut dari soal ${w.i + 1}` : 'Mulai post-test',
+    on: 'evGo()',
+  });
+}
+// hasil: e = percobaan yang baru selesai, kosong = percobaan terbaik yang tersimpan
+function evRes(e) {
+  const A = e ? evB(e) : S.ev.a,
+    sc = e ? evSc(e) : S.ev.best,
+    wrong = Array.isArray(A) && A.length == QZ.length ? QZ.map((_, j) => j).filter((j) => !qHit(A, j)) : [],
+    mt = [...new Set(wrong.map((j) => QZ[j][3]))];
+  return `<article class="card pane"><div class="pb scroll"><div class="res" style="padding:10px 0">${qzRing(sc, sc >= 70 ? 'var(--ok)' : 'var(--p)')}<div><h2 data-type class="pp" style="color:var(--pd);font-size:clamp(20px,2.6vw,26px)">${sc >= 85 ? 'Mantap, hampir semua benar.' : sc >= 70 ? 'Bagus, sebagian besar sudah kamu pahami.' : 'Lumayan. Ada beberapa bagian yang perlu dibaca lagi.'}</h2><p style="color:var(--mute);margin-top:6px">Nilai terbaik ${S.ev.best} · percobaan ke-${S.ev.tries}</p>${cmpH()}${sc >= 70 ? `<button class="btn sm" style="margin-top:12px" onclick="sheet('cert')">${I('award')} Ambil sertifikatmu</button>` : ''}${mt.length ? `<p style="margin-top:12px;font-weight:600">Coba baca ulang:</p><div class="chips">${mt.map((m) => `<button class="chip" onclick="go('materi',${m})">Materi ${m + 1}: ${M[m].t}</button>`).join('')}</div>` : ''}</div></div>${wrong.length ? `<p class="kh">Bahas lagi soal yang belum tepat</p><div class="rvl">${wrong.map((j) => `<details class="rvq"><summary><span>${QZ[j][0]}</span>${I('dn')}</summary><div>${A[j] != null ? `<p class="rvn">${I('x')}<span><b>Jawabanmu:</b> ${QZ[j][1][A[j]] || '-'}</span></p>` : ''}<p class="rvy">${I('chk')}<span><b>Yang tepat:</b> ${QZ[j][1][QZ[j][2]]}</span></p><p>${QZ[j][4]}</p></div></details>`).join('')}</div>` : ''}</div><div class="pf"><button class="btn g" onclick="evGo(1)">${I('rst')}<span class="lbl">Coba lagi</span></button><button class="btn" onclick="go('refleksi')">Ke refleksi ${I('arr')}</button></div></article>`;
+}
+const evSc = (e) => qPct(evB(e));
+function evA(k) {
+  const e = R.ev;
+  e.a[e.i] = k;
+  if (e.o) S.ev.w = e;
+  save();
+  sfx(k == QZ[evJ(e)][2] ? 'ok' : 'no');
   go('evaluasi');
 }
 function evN() {
@@ -1801,26 +2745,35 @@ function evN() {
   e.i++;
   if (e.i >= QZ.length) {
     const sc = evSc(e);
+    if (!S.ev.tries) S.ev.f = sc;
     S.ev.tries++;
+    if (S.ev.best == null || sc >= S.ev.best) S.ev.a = evB(e);
     S.ev.best = Math.max(S.ev.best ?? 0, sc);
+    S.ev.w = null;
     save();
     if (sc >= 70) {
       conf();
       sfx('ok');
     }
-  }
+  } else save();
   go('evaluasi', 0, 'f');
 }
 
 /* ---------- refleksi ---------- */
 SCR.refleksi =
   () => `<article class="card pane"><div class="ph"><span class="tag">Refleksi</span><h2>Sekarang giliran kamu menilai diri sendiri</h2><p>Tulis apa adanya, nggak ada jawaban salah.</p></div><div class="pb scroll">${RQ.map((q, j) => `<p style="font-weight:600;margin:${j ? '16px' : '0'} 0 8px">${j + 1}. ${q}</p><textarea class="inp" maxlength="500" placeholder="Tulis di sini..." aria-label="Jawaban ${j + 1}" oninput="S.rf.t${j}=this.value;save();document.getElementById('c${j}').textContent=this.value.length+'/500';rfChk()">${esc(S.rf['t' + j])}</textarea><div class="small" style="text-align:right" id="c${j}">${S.rf['t' + j].length}/500</div>`).join('')}
- <p style="font-weight:600;margin:14px 0 4px">3. Kalau dinilai 1 sampai 4, portofoliomu sekarang ada di angka berapa?</p><div class="rb">${RC.map((c, j) => `<span>${c}</span><div class="sc4">${[1, 2, 3, 4].map((v) => `<button class="${S.rf.r[j] == v ? 'on' : ''}" onclick="S.rf.r[${j}]=${v};save();only(this,'button');rfChk()">${v}</button>`).join('')}</div>`).join('')}</div></div>
+ <p style="font-weight:600;margin:14px 0 4px">3. Kalau dinilai 1 sampai 4, portofoliomu sekarang ada di angka berapa?</p>${rbR(S.rf.r, 'rfR')}</div>
  <div class="pf"><span class="small" id="rfh"></span><button class="btn" id="rfb" onclick="if(rfOk())morph(this,rfDone)">Simpan dan selesai ${I('chk')}</button></div></article>`;
 AFT.refleksi = () => rfChk();
 AFT.praktik = () => {
   if (R.pm == 'sim') simU();
 };
+function rfR(j, v, b) {
+  S.rf.r[j] = v;
+  save();
+  rbU(j, v, b);
+  rfChk();
+}
 const rfOk = () => S.rf.t0.trim().length >= 5 && S.rf.t1.trim().length >= 5 && Object.keys(S.rf.r).length == 3;
 function rfChk() {
   const b = document.getElementById('rfb'),
@@ -1849,18 +2802,29 @@ SCR.rapor = () => {
    ['Materi', mN() + '/8', mN() == 8],
    ['Aktivitas', aN() + '/7', aN() == 7],
    ['Praktik', prN() + '/4', prN() == 4],
-   ['Tes awal', S.pre.sc ?? '-', S.pre.sc != null],
-   ['Evaluasi', S.ev.best ?? '-', S.ev.best >= 70],
+   ['Pre-test', S.pre.sc ?? '-', S.pre.sc != null],
+   ['Post-test', S.ev.best ?? '-', S.ev.best >= 70],
    ['Nilai diri', avg, !!S.rf.done],
  ]
    .map((x) => `<div class="st ${x[2] ? 'ok' : ''}"><b>${x[1]}</b><small>${x[0]}</small></div>`)
    .join('')}</div>
  ${/^https?:\/\//.test(S.link) ? `<p style="margin-top:14px" class="small">Tautan portofoliomu: <a href="${esc(S.link)}" target="_blank" rel="noopener">${esc(S.link)}</a></p>` : ''}
- ${S.rf.t1 ? `<div class="say" style="margin-top:14px"><b>Rencana perbaikanmu:</b> ${esc(S.rf.t1)}</div>` : ''}${S.pre.sc != null && S.ev.best != null ? cmpH(S.ev.best) : ''}<div class="rpx"><button class="rpb" onclick="sheet('cert')">${I('award')}<b>Sertifikat</b><small>${S.ev.best >= 70 ? 'Siap diunduh' : 'Nilai evaluasi min. 70'}</small></button><button class="rpb" onclick="go('konsep')">${I('net')}<b>Peta konsep</b><small>Rangkuman 8 materi</small></button><button class="rpb" onclick="sheet('book')">${I('doc')}<b>Contoh portofolio</b><small>Bandingkan sama punyamu</small></button></div><p style="font-weight:600;margin:16px 0 8px">Lencana (${bdN()} dari ${BD.length})</p>${bdGrid()}</div>
+ ${cmpH()}${rpT()}${S.rf.t1 ? `<div class="say" style="margin-top:14px"><b>Rencana perbaikanmu:</b> ${esc(S.rf.t1)}</div>` : ''}<div class="rpx"><button class="rpb" onclick="sheet('cert')">${I('award')}<b>Sertifikat</b><small>${S.ev.best >= 70 ? 'Siap diunduh' : 'Nilai post-test min. 70'}</small></button><button class="rpb" onclick="go('konsep')">${I('net')}<b>Peta konsep</b><small>Rangkuman 8 materi</small></button><button class="rpb" onclick="sheet('book')">${I('doc')}<b>Contoh portofolio</b><small>Bandingkan sama punyamu</small></button></div><p style="font-weight:600;margin:16px 0 8px">Lencana (${bdN()} dari ${BD.length})</p>${bdGrid()}</div>
  <div class="pf"><button class="btn g" onclick="sheet('reset')">${I('rst')}<span class="lbl">Mulai dari awal</span></button><div class="row"><button class="btn g" onclick="sheet('survey')">${I('star')}<span class="lbl">Beri penilaian</span></button><button class="btn g" onclick="loadBtn(this,copyR,'Menyalin...',1)">${I('copy')}<span class="lbl">Salin ringkasan</span></button><button class="btn" onclick="go('home',0,'b')">${I('home')} Beranda</button></div></div></article>`;
 };
+/* hasil per materi: pre-test dan post-test 2 soal, formatif 3 soal (dihitung yang benar di percobaan pertama) */
+function rpT() {
+  const P = S.pre.done ? S.pre.a : null,
+    c = (v, n) => (v == null ? '<td class="nil">-</td>' : `<td class="${v == n ? 'ok' : v == 0 ? 'lo' : ''}">${v}/${n}</td>`);
+  return `<p style="font-weight:600;margin:16px 0 8px">Hasil per materi</p><table class="rpt"><thead><tr><th scope="col">Materi</th><th scope="col">Pre-test</th><th scope="col">Formatif</th><th scope="col">Post-test</th></tr></thead><tbody>${M.map(
+    (m, i) =>
+      `<tr><th scope="row"><button class="link" onclick="go('materi',${i})">${i + 1}. ${m.t}</button></th>${c(qMt(P, i), qMn(i))}${c(S.fq && S.fq[i] && fqs(i).every((_, j) => S.fq[i][j]) ? fqSc(i) : null, fqs(i).length)}${c(qMt(S.ev.a, i), qMn(i))}</tr>`,
+  ).join('')}</tbody></table><p class="small" style="margin-top:6px">Formatif dihitung dari jawaban pertamamu. Klik nama materi buat baca ulang.</p>`;
+}
 function copyR() {
-  const t = `Rapor belajar FolioKit${S.name ? ' - ' + S.name : ''}\nMateri ${mN()}/8, Aktivitas ${aN()}/7, Praktik ${prN()}/4, Evaluasi ${S.ev.best ?? '-'}\nProgres ${pct()}%${S.link ? '\nPortofolio: ' + S.link : ''}`;
+  const f1 = evF(),
+    g = S.pre.sc != null && f1 != null && S.pre.sc < 100 ? (f1 - S.pre.sc) / (100 - S.pre.sc) : null;
+  const t = `Rapor belajar FolioKit${S.name ? ' - ' + S.name : ''}\nMateri ${mN()}/8, Aktivitas ${aN()}/7, Praktik ${prN()}/4\nPre-test ${S.pre.sc ?? '-'}, Post-test ${f1 ?? '-'}${S.ev.best > f1 ? ` (terbaik ${S.ev.best})` : ''}${g != null ? `, N-gain ${koma(g, 2)}` : ''}\nProgres ${pct()}%${S.link ? '\nPortofolio: ' + S.link : ''}`;
   const f = () => toast('Browser ini nggak bisa nyalin otomatis. Salin manual aja ya.', 'x');
   try {
     navigator.clipboard.writeText(t).then(() => toast('Ringkasan disalin.', 'chk'), f);
@@ -1896,18 +2860,19 @@ function sheet(k) {
           `<button class="mi ${lk ? 'lk' : ''}" onclick="${on}"><span class="ic">${I(lk ? 'lock' : ic)}</span><b>${t}</b>${sm ? `<small>${lk ? 'Terkunci' : sm}</small>` : lk ? '<small>Terkunci</small>' : ''}</button>`;
         const nav = [
           ['home', 'Beranda', 'home', ''],
+          ['bulb', 'Pre-test', 'pre', S.pre.done ? 'Nilai ' + S.pre.sc : ''],
           ['book', 'Materi', 'materi', `${mN()}/8`],
           ['task', 'Aktivitas', 'akt', `${aN()}/7`],
           ['lap', 'Praktik', 'praktik', `${prN()}/4`],
-          ['flag', 'Evaluasi', 'evaluasi', S.ev.best != null ? 'Nilai ' + S.ev.best : ''],
+          ['flag', 'Post-test', 'evaluasi', S.ev.best != null ? 'Nilai ' + S.ev.best : ''],
           ['ref', 'Refleksi', 'refleksi', S.rf.done ? 'Selesai' : ''],
           ['star', 'Rapor', 'rapor', ''],
         ]
-          .map((x) => mi(x[0], x[1], x[2] == 'materi' ? "go('materi',firstM())" : `go('${x[2]}')`, x[3], lock(x[2])))
+          .map((x) => mi(x[0], x[1], x[2] == 'materi' ? "go('materi',firstM())" : `go('${x[2]}')`, x[3], lock(x[2], 0)))
           .join('');
         const help =
           mi('chat', 'Tanya Kak Folio', "sheet('ai')", 'Tanya jawab') +
-          mi('doc', 'Contoh portofolio jadi', "sheet('book')", '7 halaman') +
+          mi('doc', 'Contoh portofolio jadi', "sheet('book')", '8 halaman') +
           mi('grid', 'Gaya template Canva', "sheet('tpl')", '3 gaya') +
           (lock('konsep') ? '' : mi('net', 'Peta konsep', "go('konsep')", 'Rangkuman')) +
           (S.ev.best >= 70 ? mi('award', 'Sertifikat', "sheet('cert')", 'Siap diunduh') : '') +
@@ -1930,11 +2895,13 @@ function sheet(k) {
           (ROLE.owner
             ? `<button class="mi own" onclick="sheet('owner')"><span class="ic">${I('crown')}</span><b>Panel pemilik</b><small>Khusus kamu</small></button>`
             : '') +
-          `<p class="mgh">Belajar</p>${nav}<p class="mgh">Studio</p>${mi('spark', 'Bikin portofolio sendiri', "go('studio')", 'Studio')}<p class="mgh">Bantuan</p>${help}<p class="mgh">Lainnya</p><div class="mgo">${etc}</div></div>`
+          `<p class="mgh">Belajar</p>${nav}<p class="mgh">Studio</p>${mi('spark', 'Bikin portofolio sendiri', "go('studio')", 'Studio')}${mi('copy', 'Bahan portofoliomu', "sheet('bahan')", 'Dari tugas')}<p class="mgh">Bantuan</p>${help}<p class="mgh">Lainnya</p><div class="mgo">${etc}</div></div>`
         );
       },
     ],
     acc: ['Profil', accSheet],
+    bid: ['Bidang yang kamu incar', bidSheet],
+    bahan: ['Bahan portofoliomu', bahanSheet],
     nama: ['Sebelum mulai', nameSheet],
     ai: ['Tanya Kak Folio', aiSheet],
     cert: ['Sertifikat', certSheet],
@@ -1956,16 +2923,18 @@ function sheet(k) {
     goal: [
       'Tujuan belajar',
       () =>
-        `<p class="small" style="margin-bottom:6px">Setelah selesai, kamu bisa:</p>${['Menjelaskan apa itu portofolio digital, fungsinya, dan susunannya.', 'Memilih informasi dan karya yang cocok dengan pekerjaan yang dituju.', 'Memakai fitur dasar Canva untuk menyusun portofolio.', 'Menerapkan prinsip desain: layout, warna, tipografi, dan konsistensi.'].map((x, j) => `<div class="goal"><span>${j + 1}</span><p>${x}</p></div>`).join('')}<p class="small" style="margin-top:10px">Hasil akhirnya: satu portofolio digital buatanmu sendiri.</p>`,
+        `<p class="small" style="margin-bottom:6px">Setelah selesai, kamu bisa:</p>${GOAL.map((x, j) => `<div class="goal"><span>${j + 1}</span><div><p>${x[0]}</p><p class="small">${x[1]}</p></div></div>`).join('')}<p class="small" style="margin-top:10px">Tiap tujuan diukur lewat pre-test, evaluasi formatif, dan post-test. Hasil akhirnya: satu portofolio digital buatanmu sendiri.</p>`,
     ],
     how: [
       'Cara pakai',
       () =>
         [
-          ['book', 'Baca materinya', 'Belajar per slide. Mau lihat semua sekaligus? Pilih mode Ringkasan.'],
-          ['task', 'Kerjakan aktivitas', 'Terbuka setelah 8 materi selesai. Boleh diulang.'],
-          ['lap', 'Praktik di Canva', 'Ikuti 4 langkah sambil membuka Canva di tab lain.'],
-          ['flag', 'Evaluasi dan refleksi', '8 soal singkat, lalu menilai portofoliomu sendiri.'],
+          ['bulb', 'Pre-test', `${QZ.length} soal buat tahu titik awalmu. Nggak ada nilai lulus.`],
+          ['book', '8 materi', 'Isi, landasan teori, latihan, evaluasi formatif, lalu tugas kecil buat portofoliomu. Bisa per slide (Cerita) atau sekaligus (Ringkasan).'],
+          ['task', '7 aktivitas', 'Terbuka setelah 8 materi selesai. Boleh diulang.'],
+          ['lap', 'Praktik di Canva', '4 langkah sambil membuka Canva di tab lain. Bahannya diambil dari tugas materimu.'],
+          ['flag', 'Post-test', 'Soalnya sama dengan pre-test, jadi kelihatan kamu naik berapa.'],
+          ['ref', 'Refleksi dan rapor', 'Nilai portofoliomu sendiri, lalu lihat hasil tiap materi dan ambil sertifikat.'],
         ]
           .map(
             (x) =>
@@ -2036,6 +3005,7 @@ function doReset() {
   ls.r(KEY + ':' + UID);
   loadUser('guest');
   Object.keys(R).forEach((k) => delete R[k]);
+  Object.assign(CV, { sel: null, edit: null, hist: [], fut: [] });
   closeSh();
   toast('Progres udah dihapus.', 'rst');
   go('welcome', 0, 'b');
@@ -2464,11 +3434,11 @@ function ownRender() {
     both = L.filter((x) => x.pre != null && x.ev != null),
     gain = both.length ? Math.round(both.reduce((a, x) => a + (x.ev - x.pre), 0) / both.length) : '-';
   const tabs = `<div class="seg2"><button class="${OWTAB == 'p' ? 'on' : ''}" onclick="OWTAB='p';ownRender()">${I('task')} Peserta</button><button class="${OWTAB == 's' ? 'on' : ''}" onclick="OWTAB='s';ownRender()">${I('star')} Penilaian (${svs.length})</button></div>`;
-  const stats = `<div class="ows"><div><b>${n}</b><small>Peserta</small></div><div><b>${avgP}%</b><small>Rata-rata progres</small></div><div><b>${avgE}</b><small>Rata-rata evaluasi</small></div><div><b>${gain == '-' ? '-' : (gain >= 0 ? '+' : '') + gain}</b><small>Rata-rata kenaikan</small></div><div><b>${svs.length}</b><small>Mengisi penilaian</small></div></div>`;
+  const stats = `<div class="ows"><div><b>${n}</b><small>Peserta</small></div><div><b>${avgP}%</b><small>Rata-rata progres</small></div><div><b>${avgE}</b><small>Rata-rata post-test</small></div><div><b>${gain == '-' ? '-' : (gain >= 0 ? '+' : '') + gain}</b><small>Rata-rata kenaikan</small></div><div><b>${svs.length}</b><small>Mengisi penilaian</small></div></div>`;
   let body = '';
   if (OWTAB == 'p')
     body = n
-      ? `<div class="owl">${L.map((x) => `<div class="owr"><div><b class="ownm"></b><span class="small">Materi ${x.m || 0}/8 · Aktivitas ${x.a || 0}/7 · Praktik ${x.pr || 0}/4${x.pre != null ? ' · Tes awal ' + x.pre : ''} · ${ago(x.t)}</span></div><span class="owb"><i style="width:${x.p || 0}%"></i></span><span class="ownil">${x.ev != null ? x.ev : '-'}</span></div>`).join('')}</div>`
+      ? `<div class="owl">${L.map((x) => `<div class="owr"><div><b class="ownm"></b><span class="small">Materi ${x.m || 0}/8 · Aktivitas ${x.a || 0}/7 · Praktik ${x.pr || 0}/4${x.pre != null ? ' · Pre-test ' + x.pre : ''} · ${ago(x.t)}</span></div><span class="owb"><i style="width:${x.p || 0}%"></i></span><span class="ownil">${x.ev != null ? x.ev : '-'}</span></div>`).join('')}</div>`
       : '<p class="owe">Belum ada peserta. Data muncul setelah orang yang kamu undang mulai belajar.</p>';
   else {
     if (!svs.length) body = '<p class="owe">Belum ada yang mengisi penilaian.</p>';
@@ -2519,8 +3489,8 @@ function ownCSV() {
       'Materi',
       'Aktivitas',
       'Praktik',
-      'Tes awal',
-      'Nilai evaluasi',
+      'Pre-test',
+      'Nilai post-test',
       'Kenaikan',
       'Refleksi',
       ...SVQ.map((_, i) => 'P' + (i + 1)),
@@ -2560,7 +3530,7 @@ const IVSC = [
   { n: 'Raka', d: 7, c: [[0, 'Kenalin, ini Raka. Baru lulus dan siap cari kerja.']] },
   { n: 'Melamar', d: 8.5, c: [[0, 'Puluhan lamaran dia kirim tiap minggu...'], [4.4, 'Tapi jarang dibalas. CV cuma bilang bisa, belum ada buktinya.']] },
   { n: 'Portofolio', d: 9, c: [[0, 'Sampai Raka nemu caranya: portofolio digital.'], [2.4, 'Isinya karya nyata, disusun rapi pakai Canva. Perekrut langsung lihat buktinya.']] },
-  { n: 'Belajar', d: 9, c: [[0, 'Di FolioKit, Raka belajar pelan-pelan:'], [2.2, '8 materi singkat, 7 aktivitas, praktik di Canva, evaluasi, lalu refleksi.']] },
+  { n: 'Belajar', d: 9, c: [[0, 'Di FolioKit, Raka belajar pelan-pelan:'], [2.2, 'pre-test, 8 materi, 7 aktivitas, praktik di Canva, post-test, lalu refleksi.']] },
   { n: 'Dipanggil', d: 7, c: [[0, 'Portofolionya bikin perekrut yakin.'], [2.6, 'Raka dipanggil interview!']] },
   { n: 'Giliranmu', d: 6.5, c: [[0, 'Sekarang giliran kamu.']] },
 ];
@@ -2585,11 +3555,12 @@ function ivStage() {
     .map((b) => `<i class="ivbl" style="left:${b[0]}em;width:${b[1]}em;height:${b[2]}em"></i>`)
     .join('');
   const st = [
-    ['book', 'Materi', '8 topik', 6, 23, 0.9],
-    ['task', 'Aktivitas', '7 latihan', 19, 13, 2.2],
-    ['lap', 'Praktik', 'di Canva', 33, 23, 4],
-    ['flag', 'Evaluasi', '8 soal', 47, 11, 5.8],
-    ['ref', 'Refleksi', 'nilai diri', 59, 19, 7.3],
+    ['bulb', 'Pre-test', '16 soal', 5.5, 23, 0.9],
+    ['book', 'Materi', '8 topik', 16, 13, 2],
+    ['task', 'Aktivitas', '7 latihan', 26.5, 23, 3.2],
+    ['lap', 'Praktik', 'di Canva', 37.5, 12, 4.5],
+    ['flag', 'Post-test', '16 soal', 48, 22, 5.8],
+    ['ref', 'Refleksi', 'nilai diri', 58.5, 14, 7.2],
   ];
   return `<div class="ivs ivc0" id="ivs" role="img" aria-label="Animasi intro: cerita Raka, fresh graduate yang bikin portofolio digital">
   <div class="ivn ivn0"><div class="ivsky"></div><i class="ivsun"></i><i class="ivcl a"></i><i class="ivcl b"></i><div class="ivcity">${city}</div><div class="ivgr"></div>
@@ -2603,7 +3574,7 @@ function ivStage() {
     <div class="ived"><div class="ivtop"><i></i><i></i><i></i><span>Desain portofolio</span></div><div class="ivtool">${'<i></i>'.repeat(5)}</div>
       <div class="ivpg"><i class="ivph"></i><b class="ivnm">Raka Pratama</b><span class="ivjob">Desainer Grafis</span><div class="ivkr"><i></i><i></i><i></i></div><span class="ivct">raka@email.com · Behance · LinkedIn</span></div>
       <i class="ivcur"></i><div class="ivok">${I('chk')} Siap dibagikan</div></div></div>
-  <div class="ivn ivn3"><div class="ivsoft"></div><svg class="ivpath" viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true"><path d="M60 230 C 130 230 130 130 190 130 S 260 230 330 230 S 400 110 470 110 S 560 200 590 190"/></svg>
+  <div class="ivn ivn3"><div class="ivsoft"></div><svg class="ivpath" viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true"><path d="M55 230 C 107 230 107 130 160 130 S 212 230 265 230 S 320 120 375 120 S 427 220 480 220 S 532 140 585 140"/></svg>
     ${st.map((s) => `<div class="ivst" style="--x:${s[3]};--y:${s[4]};--t:${s[5]}s"><span>${I(s[0])}<i>${I('chk')}</i></span><b>${s[1]}</b><small>${s[2]}</small></div>`).join('')}
     <div class="ivw4">${ivRk('ivwalk4')}</div></div>
   <div class="ivn ivn4"><div class="ivsoft b"></div><div class="ivme5">${ivRk('ivjoy')}</div>
@@ -2734,7 +3705,7 @@ function introSheet() {
     save();
   }
   setTimeout(ivRun, 60);
-  return `<div class="ivw">${ivStage()}</div><div class="row" style="justify-content:space-between;margin-top:12px"><span></span><div class="row">${S.started ? `<button class="btn ${first ? '' : 'g'}" id="ivgo" onclick="S.iv=1;save();closeSh();${first ? 'goNext()' : "go('materi',firstM())"}">${first ? 'Mulai Materi 1' : 'Ke materi'} ${I('arr')}</button>` : `<button class="btn" id="ivgo" onclick="closeSh();sheet('nama')">Mulai belajar ${I('arr')}</button>`}</div></div>`;
+  return `<div class="ivw">${ivStage()}</div><div class="row" style="justify-content:space-between;margin-top:12px"><span></span><div class="row">${S.started ? `<button class="btn ${first ? '' : 'g'}" id="ivgo" onclick="S.iv=1;save();closeSh();${first ? 'goNext()' : "go('materi',firstM())"}">${first ? (preOk() ? 'Mulai Materi 1' : 'Lanjut ke pre-test') : 'Ke materi'} ${I('arr')}</button>` : `<button class="btn" id="ivgo" onclick="closeSh();sheet('nama')">Mulai belajar ${I('arr')}</button>`}</div></div>`;
 }
 function ivEnd() {
   const b = document.getElementById('ivgo');
@@ -3000,10 +3971,10 @@ function ivaBuild() {
   );
   at(O[2] + 6.6, (w) => ivaChime(w, [79, 84, 88], 0.1));
   // adegan 4: perjalanan belajar, centang tiap tahap
-  [0.9, 2.2, 4, 5.8, 7.3].forEach((t, j) =>
+  [0.9, 2, 3.2, 4.5, 5.8, 7.2].forEach((t, j) =>
     at(O[3] + t, (w) => {
       ivaPop(w, 650, 0.08);
-      ivaBell([72, 74, 76, 79, 84][j] + 12, w + 0.03, 0.08, IVA.fb);
+      ivaBell([72, 74, 76, 79, 81, 84][j] + 12, w + 0.03, 0.08, IVA.fb);
     }),
   );
   for (let t = 0.6; t < 7.2; t += 0.35) at(O[3] + t, (w) => ivaStep(w, 0.025));
@@ -3298,7 +4269,7 @@ const VIS = [
        `<div class="a vord slide" data-on="${5.4 + k * 0.45}" style="top:${18 + k * 24}%"><em style="background:${o[1]}">${k + 1}</em>${o[0]}</div>`,
    )
    .join('')}
- <div class="a vlab" data-on="5.2" style="left:64%;top:6%">Urutan perbaikan</div></div>`,
+ <div class="a vlab vol" data-on="5.2" style="left:64%;top:6%">Urutan perbaikan</div></div>`,
 ];
 let visIds = [];
 function visRun(root) {
@@ -3411,6 +4382,15 @@ function hl(t) {
   return t;
 }
 
+/* kotak tambahan di tiap bagian materi: daftar, langkah bernomor, atau dua contoh yang dibandingkan */
+function pbH(b) {
+  if (!b) return '';
+  if (b.x)
+    return `<div class="s-two pbx">${[b.x, b.y].map((c, j) => `<div class="s-box${b.s ? '' : j ? ' t' : ' w'}"><h4>${I(b.s ? (j ? 'star' : 'doc') : j ? 'chk' : 'x')} ${c[0]}</h4><p>${c[1]}</p></div>`).join('')}</div>`;
+  const t = b.n ? 'ol' : 'ul';
+  return `<div class="s-box pbx"><h4>${I(b.n ? 'task' : 'chk')} ${b.k}</h4><${t}>${b.l.map((x) => `<li>${x}</li>`).join('')}</${t}></div>`;
+}
+
 /* ===== mode cerita: slide berurutan per materi ===== */
 const TK = [
   [
@@ -3425,7 +4405,7 @@ const TK = [
   ],
   [
     'Pilih yang relevan dengan posisi yang kamu lamar.',
-    'Cukup 3 sampai 6 karya terbaik.',
+    'Cukup 3 sampai 6 karya terbaik. Tugas kuliah dan organisasi juga boleh.',
     'Tulis peran dan hasil di setiap karya.',
   ],
   [
@@ -3445,8 +4425,8 @@ const TK = [
   ],
   [
     'Cek ejaan, gambar, dan tautan sebelum dibagikan.',
-    'PDF untuk email, PNG untuk media sosial.',
-    'Bagikan tautan dengan akses hanya lihat.',
+    'Minta izin dan samarkan data orang lain.',
+    'PDF untuk email, tautan "hanya lihat" untuk versi online.',
   ],
   [
     'Nilai dengan skala 1 sampai 4, targetnya minimal 3.',
@@ -3457,13 +4437,21 @@ const TK = [
 const SIC = [
   ['doc', 'copy', 'target', 'star'],
   ['home', 'book', 'spark', 'lap', 'flag'],
-  ['eye', 'target', 'map'],
+  ['eye', 'target', 'bulb', 'map'],
   ['lap', 'copy', 'doc', 'spark'],
   ['map', 'star', 'doc', 'copy'],
   ['copy', 'doc', 'lap', 'spark'],
-  ['eye', 'chk', 'flag', 'target'],
+  ['eye', 'lock', 'dl', 'send', 'target'],
   ['task', 'eye', 'ref', 'bulb'],
 ];
+// hasil pre-test untuk materi ini, supaya pengguna tahu seberapa pelan perlu membacanya
+function preL(i) {
+  const n = preMt(i),
+    t = qMn(i);
+  return n == null
+    ? ''
+    : `<div class="fb n">${I('bulb')}<span>Di pre-test kamu benar ${n} dari ${t} soal bagian ini. ${n == t ? 'Modalnya sudah ada, sekarang tinggal dipraktikkan.' : n ? 'Lengkapi yang masih kurang.' : 'Baca pelan-pelan, nanti dites lagi di akhir.'}</span></div>`;
+}
 function slides(i) {
   const m = M[i],
     c = COVC[i],
@@ -3471,10 +4459,10 @@ function slides(i) {
   o.push(
     `<div class="st1" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="s-h" style="margin-bottom:0">${I('play')} Gambaran singkat</div><button class="link" onclick="visReplay(this)">${I('rst')} Putar ulang</button></div><div style="height:12px"></div><div class="st2">${VIS[i]()}<p class="vcap">${VCAP[i]}</p></div><div class="s-goal st3">${I('target')}<span><b>Di materi ini:</b> ${m.s}</span></div>`,
   );
-  o.push(`<div class="s-h st1">${I('target')} Tujuan belajar</div><p class="small st2" style="margin-bottom:10px">Setelah materi ini, kamu bisa:</p><div class="st2">${tjH(i)}</div>`);
+  o.push(`<div class="s-h st1">${I('target')} Tujuan belajar</div><p class="small st2" style="margin-bottom:10px">Setelah materi ini, kamu bisa:</p><div class="st2">${tjH(i)}${preL(i)}</div>`);
   m.p.forEach((x, j) =>
     o.push(
-      `<div class="s-sub"><div class="st1"><div class="ill2" style="--c1:${c[0]};--c2:${c[1]}"><span class="o2"></span><span class="o1"></span><span class="core">${I(SIC[i][j] || 'book')}</span><b class="nb2">${j + 1}</b></div></div><div class="s-txt"><span class="s-num st2">Bagian ${j + 1} dari ${m.p.length}</span><h3 class="st2">${x[0]}</h3><p class="st3">${hl(x[1])}</p></div></div>`,
+      `<div class="s-sub"><div class="st1"><div class="ill2" style="--c1:${c[0]};--c2:${c[1]}"><span class="o2"></span><span class="o1"></span><span class="core">${I(SIC[i][j] || 'book')}</span><b class="nb2">${j + 1}</b></div></div><div class="s-txt"><span class="s-num st2">Bagian ${j + 1} dari ${m.p.length}</span><h3 class="st2">${x[0]}</h3><p class="st3">${hl(x[1])}</p>${x[2] ? `<div class="st4">${pbH(x[2])}</div>` : ''}</div></div>`,
     ),
   );
   o.push(`<div class="s-h st1">${I('book')} Landasan teori</div><p class="small st2" style="margin-bottom:10px">Yang kamu pelajari tadi didukung oleh para ahli dan penelitian berikut.</p><div class="st2">${ldH(i)}</div>`);
@@ -3485,6 +4473,7 @@ function slides(i) {
     `<div class="s-h st1">${I('bulb')} Hindari dan tips</div><div class="s-two st2"><div class="s-box w"><h4>${I('warn')} Yang sering salah</h4><ul>${m.h.map((x) => `<li>${x}</li>`).join('')}</ul></div><div class="s-box t"><h4>${I('bulb')} Tips</h4><p>${m.tip}</p></div></div>${m.v ? `<div class="st3" style="margin-top:14px"><p class="small" style="margin-bottom:6px">Video contoh</p>${ytB(m.v[0], m.v[1])}</div>` : ''}`,
   );
   o.push(`<div class="s-h st1">${I('target')} Evaluasi formatif · 3 soal</div><div class="st2">${fqH(i)}</div>`);
+  o.push(`<div class="s-h st1">${I('lap')} Kerjakan buat portofoliomu</div><div class="st2">${kmH(i)}</div>`);
   o.push(
     `<div class="s-h st1">${I('chk')} Yang perlu kamu ingat</div><ul class="sumL">${TK[i].map((t, k) => `<li style="--k:${k}"><b>${I('chk')}</b>${t}</li>`).join('')}</ul><p class="small st4"></p>`,
   );
@@ -3771,7 +4760,7 @@ const BKP2 = [
     g: `<div class="pg pgg"><span class="pgk" style="position:absolute;left:56px;top:48px">KEAHLIAN</span><h2 style="position:absolute;left:56px;top:66px">Skill</h2><div class="pgsk">${[
       ['Desain', 'Layout dan tata letak', 'Tipografi', 'Warna dan kontras'],
       ['Aplikasi', 'Canva', 'Figma', 'Adobe Illustrator'],
-      ['Kerja tim', 'Presentasi ide', 'Manajemen waktu', 'Menerima masukan'],
+      ['Kerja tim', 'Presentasi ide', 'Menerima masukan'],
     ]
       .map(
         (g) =>
@@ -3785,7 +4774,7 @@ const BKP2 = [
       )}</div><p class="pgproof">Bukti: semua skill desain di atas bisa dilihat di Karya 1 sampai 3.</p>${BKF(4, 'Keahlian')}</div>`,
     gn: [
       [31, 30, 'Dikelompokkan', 'Desain, aplikasi, dan kerja tim terpisah, gampang dipindai.'],
-      [64, 30, 'Cuma 9 skill pilihan', 'Masih dalam batas 5–8 per kelompok, tidak berlebihan.'],
+      [64, 30, 'Cuma 8 skill pilihan', 'Masih dalam batas 5 sampai 8, jadi tidak berlebihan.'],
       [53, 86, 'Ada buktinya', 'Skill dihubungkan ke karya, bukan sekadar klaim.'],
     ],
     b: `<div class="pg pgb4"><h2>MY SKILLS</h2><div>${[
@@ -4176,37 +5165,51 @@ var SMP = window.SMP || null,
   }
 })();
 
-/* ---------- perbandingan tes awal vs evaluasi ---------- */
-function cmpH(sc) {
-  const a = S.pre.sc;
-  if (a == null) return '';
-  const d = sc - a;
-  return `<div class="cmpx"><div><small>Tes awal</small><b>${a}</b></div><span class="cmpa">${I('arr')}</span><div><small>Evaluasi</small><b>${sc}</b></div><div class="cmpd ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}"><b>${d > 0 ? '+' : ''}${d}</b><small>${d > 0 ? 'poin naik' : d < 0 ? 'poin turun' : 'sama'}</small></div></div>`;
+/* ---------- pre-test ---------- */
+// jawaban yang sudah diisi dipakai lagi, jadi pre-test bisa dilanjutkan setelah halaman ditutup
+function preW() {
+  const a = QZ.map((q, j) => (!S.pre.done && Array.isArray(S.pre.a) && q[1][S.pre.a[j]] != null ? S.pre.a[j] : null)),
+    n = a.indexOf(null);
+  return { st: 0, i: n < 0 ? QZ.length - 1 : n, a };
 }
-
-/* ---------- Tes awal ---------- */
+const preNx = () => (S.pre.done ? 0 : preW().a.filter((v) => v != null).length);
 SCR.pre = () => {
-  const t = R.pre || (R.pre = { st: 0, i: 0, a: [] });
+  const t = R.pre || (R.pre = preW());
   if (S.pre.done && !t.st) {
-    const sc = S.pre.sc;
-    return `<article class="card pane"><div class="pb scroll"><div class="res" style="padding:10px 0"><div class="bring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="var(--pl)"/><circle cx="60" cy="60" r="52" stroke="var(--p)" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7 * (1 - sc / 100)}"/></svg><div class="v"><div>${sc}<small>dari 100</small></div></div></div><div><span class="tag">${I('flag')} Tes awal selesai</span><h2 class="pp" style="color:var(--pd);font-size:clamp(20px,2.6vw,26px);margin-top:8px">Ini titik awalmu${S.name ? ', ' + esc(S.name) : ''}.</h2><p style="color:var(--mute);margin-top:6px">Nanti dibandingin sama nilai evaluasi di akhir.</p></div></div><p class="kh" style="margin-top:18px">Yang bakal kamu pelajari</p><div class="prel">${M.map((m, k) => `<button onclick="go('materi',${k})"><span>${S.md[k] ? I('chk') : k + 1}</span><b>${m.t}</b><small>sekitar ${estM('materi', k)} menit</small></button>`).join('')}</div></div><div class="pf"><span></span><button class="btn shim" onclick="go('materi',firstM())">Mulai Materi 1 ${I('arr')}</button></div></article>`;
+    const sc = S.pre.sc,
+      B = M.map((_, k) => preMt(k)),
+      fk = B.map((v, k) => (v === 0 ? k + 1 : 0)).filter(Boolean),
+      ls = fk.length > 1 ? fk.slice(0, -1).join(', ') + (fk.length > 2 ? ',' : '') + ' dan ' + fk[fk.length - 1] : fk[0];
+    return `<article class="card pane"><div class="pb scroll"><div class="res" style="padding:10px 0">${qzRing(sc, 'var(--p)')}<div><span class="tag">${I('bulb')} Pre-test selesai</span><h2 class="pp" style="color:var(--pd);font-size:clamp(20px,2.6vw,26px);margin-top:8px">Ini titik awalmu${S.name ? ', ' + esc(S.name) : ''}.</h2><p style="color:var(--mute);margin-top:6px">${fk.length && fk.length < 8 ? `Paling perlu dibaca pelan: Materi ${ls}. ` : ''}Nanti dibandingin sama nilai post-test di akhir.</p></div></div><p class="kh" style="margin-top:18px">Yang bakal kamu pelajari</p><div class="prel">${M.map((m, k) => `<button onclick="go('materi',${k})"><span>${S.md[k] ? I('chk') : k + 1}</span><b>${m.t}</b><small>${B[k] != null ? `Benar ${B[k]} dari ${qMn(k)} · ` : ''}sekitar ${estM('materi', k)} menit</small></button>`).join('')}</div></div><div class="pf"><span></span><button class="btn shim" onclick="go('materi',firstM())">${mN() ? 'Lanjut ke materi' : 'Mulai Materi 1'} ${I('arr')}</button></div></article>`;
   }
-  if (!t.st)
-    return `<article class="card pane"><div class="ph"><span class="tag">${I('flag')} Sebelum mulai</span><h2>Tes awal dulu, yuk</h2><p>Jawab sebisanya, salah nggak apa-apa. Nilainya nanti dibandingin sama evaluasi di akhir.</p></div><div class="pb scroll"><div class="prei">${[
-      ['task', '8 soal', 'Pilihan ganda, sekali jalan'],
-      ['flag', 'Sekitar 4 menit', 'Nggak ada batas waktu'],
-      ['eye', 'Tanpa pembahasan', 'Biar nilainya jujur'],
-    ]
-      .map((x, k) => `<div style="--k:${k}"><span>${I(x[0])}</span><b>${x[1]}</b><small>${x[2]}</small></div>`)
-      .join(
-        '',
-      )}</div><div class="pre3d" aria-hidden="true"><div class="p3s"><div class="p3c c1"><i>A</i><i>B</i><i class="ok">C</i><i>D</i></div><div class="p3c c2"><i>A</i><i class="ok">B</i><i>C</i><i>D</i></div><div class="p3c c3"><b>?</b></div></div><span class="p3o o1"></span><span class="p3o o2"></span><span class="p3o o3"></span></div><p class="pretip">Soalnya sama persis kayak evaluasi di akhir. Dari situ kelihatan seberapa jauh kamu berkembang.</p></div><div class="pf"><button class="btn shim" onclick="R.pre.st=1;go('pre',0,'f')">Mulai tes awal ${I('arr')}</button></div></article>`;
+  if (!t.st) {
+    const n = t.a.filter((v) => v != null).length;
+    return qzIn({
+      ic: 'bulb',
+      tag: 'Sebelum belajar',
+      h: 'Pre-test dulu, yuk',
+      p: 'Jawab sebisanya, salah nggak apa-apa. Nilainya nanti dibandingin sama post-test di akhir.',
+      k: [
+        ['task', `${QZ.length} soal`, 'Dua soal untuk tiap materi'],
+        ['flag', 'Sekitar 8 menit', 'Nggak ada batas waktu'],
+        ['eye', 'Tanpa pembahasan', 'Biar nilainya jujur'],
+      ],
+      tip: 'Nebak juga berguna. Mencoba menjawab sebelum belajar bikin isinya lebih gampang diingat (Richland dkk., 2009).',
+      btn: n ? `Lanjut dari soal ${t.i + 1}` : 'Mulai pre-test',
+      on: "R.pre.st=1;go('pre',0,'f')",
+    });
+  }
   const q = QZ[t.i],
-    a = t.a[t.i];
-  return `<article class="card pane"><div class="ph"><div class="row" style="justify-content:space-between"><span class="tag">Tes awal · Soal ${t.i + 1} dari ${QZ.length}</span></div><div class="qbar" style="margin-top:12px"><i style="width:${(t.i / QZ.length) * 100}%"></i></div></div><div class="pb scroll"><p class="q">${q[0]}</p><div class="opts">${q[1].map((o, j) => `<button class="op ${a === j ? 'on' : ''}" onclick="preA(${j})"><span class="l">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div></div><div class="pf"><span class="small prem"></span><button class="btn" ${a == null ? 'disabled' : ''} onclick="${t.i < QZ.length - 1 ? 'preN()' : "loadBtn(this,preN,'Menyimpan...')"}">${t.i < QZ.length - 1 ? 'Soal berikutnya' : 'Selesai'} ${I('arr')}</button></div></article>`;
+    a = t.a[t.i],
+    last = t.i == QZ.length - 1;
+  return `<article class="card pane"><div class="ph"><div class="row" style="justify-content:space-between"><span class="tag">Pre-test · Soal ${t.i + 1} dari ${QZ.length}</span></div><div class="qbar" style="margin-top:12px"><i style="width:${(t.i / QZ.length) * 100}%"></i></div></div><div class="pb scroll"><p class="q">${q[0]}</p><div class="opts">${q[1].map((o, j) => `<button class="op ${a === j ? 'on' : ''}" onclick="preA(${j})"><span class="l">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div></div><div class="pf"><span class="small prem"></span><button class="btn" ${a == null ? 'disabled' : ''} onclick="${last ? "loadBtn(this,preN,'Menyimpan...')" : 'preN()'}">${last ? 'Selesai' : 'Soal berikutnya'} ${I('arr')}</button></div></article>`;
 };
 function preA(j) {
   R.pre.a[R.pre.i] = j;
+  if (!S.pre.done) {
+    S.pre.a = R.pre.a;
+    save();
+  }
   sfx('tap');
   document.querySelectorAll('#view .opts .op').forEach((b, k) => b.classList.toggle('on', k == j));
   const nb = document.querySelector('#view .pf .btn');
@@ -4216,8 +5219,7 @@ function preN() {
   const t = R.pre;
   t.i++;
   if (t.i >= QZ.length) {
-    const sc = Math.round((t.a.filter((v, j) => v == QZ[j][2]).length / QZ.length) * 100);
-    S.pre = { done: 1, sc, skip: 0 };
+    S.pre = { done: 1, sc: qPct(t.a), skip: 0, a: t.a };
     save();
     sfx('ok');
     R.pre = null;
@@ -4292,7 +5294,7 @@ const TOURS = {
     [
       '.card.path',
       'Alur belajar',
-      'Lima tahap ini kebuka berurutan. Yang kekunci bakal kebuka setelah tahap sebelumnya selesai.',
+      'Enam tahap ini kebuka berurutan. Yang kekunci bakal kebuka setelah tahap sebelumnya selesai.',
     ],
     ['.side .snav', 'Navigasi', 'Semua tahap belajar ada di sini. Yang bergembok kebuka setelah tahap sebelumnya selesai.'],
     ['#aib:not([hidden]), .side [data-k="ai"]', 'Tanya Kak Folio', 'Bingung soal portofolio atau Canva? Tanya Kak Folio aja.'],
@@ -4480,7 +5482,7 @@ const FAQ = [
   [
     'Profil diri isinya apa?',
     ['profil', 'tentang saya', 'about me', 'perkenalan diri', 'deskripsi diri'],
-    'Isi profil cukup: nama, satu kalimat posisi (misalnya "Desainer Grafis, fresh graduate"), dan 2 sampai 3 kalimat tentang minatmu. Jangan sampai jadi cerita hidup ya. Lihat Materi 2.',
+    'Cukup tiga kalimat:\n- Siapa kamu: lulusan apa dan fokus di bidang apa.\n- Bisa apa: dua kemampuan utamamu.\n- Buktinya: satu hasil yang pernah kamu capai.\nTugas di Materi 2 bantu kamu menyusunnya.',
   ],
   [
     'Pendidikan dan pengalaman ditulis gimana?',
@@ -4490,7 +5492,7 @@ const FAQ = [
   [
     'Berapa skill yang sebaiknya ditulis?',
     ['skill', 'keahlian', 'kemampuan', 'berapa skill', 'hard skill', 'soft skill'],
-    'Cukup 5 sampai 8 skill. Kelompokkan biar gampang dibaca, misalnya Desain, Aplikasi, Komunikasi. Tiap skill sebaiknya punya minimal satu karya yang membuktikannya. Lihat Materi 2.',
+    'Cukup 5 sampai 8 skill. Kelompokkan biar gampang dibaca, misalnya Keahlian utama, Aplikasi, dan Kerja tim. Tiap skill sebaiknya punya minimal satu karya yang membuktikannya. Lihat Materi 2.',
   ],
   [
     'Kontak apa saja yang perlu dicantumkan?',
@@ -4538,12 +5540,12 @@ const FAQ = [
       'baru lulus',
       'tidak punya pengalaman',
     ],
-    'Tenang, banyak fresh graduate yang sama. Kamu bisa pakai:\n- Tugas kuliah atau proyek kelas yang relevan.\n- Kegiatan organisasi atau kepanitiaan (misalnya desain poster acara).\n- Proyek pribadi kecil yang sengaja kamu bikin buat latihan.\nYang penting tulis peran dan hasilnya dengan jelas. Lihat Materi 3.',
+    'Tenang, banyak fresh graduate yang sama. Kamu bisa pakai:\n- Tugas kuliah atau proyek kelas yang relevan.\n- Kegiatan organisasi atau kepanitiaan, misalnya notulen, jadwal, atau laporan acara.\n- Proyek latihan kecil, asal kamu tulis terus terang bahwa itu latihan.\nYang penting peran dan hasilnya jelas. Lihat Materi 3.',
   ],
   [
     'Keterangan karya yang baik seperti apa?',
     ['keterangan', 'deskripsi karya', 'caption', 'penjelasan karya', 'peran', 'hasil'],
-    'Tulis 2 sampai 3 baris: masalahnya apa, peranmu apa, dan hasilnya apa. Contoh: "Poster acara kampus. Aku desainer utamanya, pakai Canva. Dipakai di semua media sosial kampus." Lihat Materi 6.',
+    'Tulis 2 sampai 3 baris: masalahnya apa, peranmu apa, dan hasilnya apa. Contoh: "Pendaftar seminar sepi. Aku merancang posternya di Canva. Pendaftar naik dari 60 jadi 180." Tugas di Materi 6 bantu kamu menyusunnya.',
   ],
   [
     'Portofolio perlu beda untuk tiap lamaran?',
@@ -4560,7 +5562,7 @@ const FAQ = [
       'satu portofolio',
       'lamaran',
     ],
-    'Sebaiknya iya. Satu portofolio bisa disesuaikan per lamaran. Desainer menonjolkan karya visual, staf administrasi menonjolkan pengalaman organisasi, ketelitian, dan sertifikat. Lihat Materi 3.',
+    'Sebaiknya iya. Simpan satu versi lengkap, lalu tampilkan halaman yang paling cocok sama posisinya. Administrasi menonjolkan dokumen yang rapi, pemasaran menonjolkan ide promosi dan angkanya, pendidikan menonjolkan modul dan media ajar. Lihat Materi 3.',
   ],
   [
     'Ukuran desain apa yang dipakai di Canva?',
@@ -4616,7 +5618,7 @@ const FAQ = [
   [
     'Berapa jenis huruf yang boleh dipakai?',
     ['huruf', 'font', 'tipografi', 'jenis huruf', 'ukuran huruf'],
-    'Maksimal dua jenis huruf: satu buat judul, satu buat isi. Bedakan ukurannya, misalnya judul 32, subjudul 20, isi 14. Lihat Materi 5.',
+    'Maksimal dua jenis huruf: satu buat judul, satu buat isi. Bedakan ukurannya, misalnya judul 60, subjudul 36, isi 24 di kanvas Presentasi Canva. Lihat Materi 5.',
   ],
   [
     'Warna apa yang bagus buat portofolio?',
@@ -4683,7 +5685,7 @@ const FAQ = [
   [
     'Simpan portofolio pakai format apa?',
     ['format', 'pdf', 'png', 'jpg', 'simpan', 'download', 'unduh'],
-    'Tergantung tujuannya:\n- **PDF**: buat lamaran lewat email.\n- **PNG atau JPG**: buat media sosial.\nKasih nama file yang jelas, misalnya NamaLengkap_Portofolio_Posisi.pdf. Lihat Materi 7.',
+    'Tergantung tujuannya:\n- **PDF Standar**: buat lamaran lewat email. Tautannya tetap bisa diklik.\n- **PDF Cetak**: kalau mau dicetak.\n- **PNG atau JPG**: buat media sosial.\nKasih nama file yang jelas, misalnya NamaLengkap_Portofolio_Posisi.pdf. Lihat Materi 7.',
   ],
   [
     'Nama file yang baik seperti apa?',
@@ -4693,7 +5695,7 @@ const FAQ = [
   [
     'Gimana cara bikin tautan Canva yang hanya lihat?',
     ['tautan', 'link', 'bagikan', 'share', 'hanya lihat', 'akses'],
-    'Di Canva klik **Bagikan**, lalu atur akses tautannya jadi "hanya lihat". Habis itu buka tautannya di jendela penyamaran buat mastiin orang lain bisa membukanya. Lihat Materi 7.',
+    'Di Canva klik **Bagikan**, ubah aksesnya jadi "Siapa saja yang memiliki tautan", pilih izin untuk melihat saja, lalu salin tautannya. Habis itu buka di jendela penyamaran buat mastiin orang lain bisa membukanya. Lihat Materi 7.',
   ],
   [
     'Kenapa tautan harus hanya lihat, bukan edit?',
@@ -4762,12 +5764,12 @@ const FAQ = [
       'belum kebuka',
       'belum terbuka',
     ],
-    'Materi dibuka berurutan biar belajarnya runtut. Selesaikan materi sebelumnya sampai slide terakhir, lalu klik **Sudah paham**. Aktivitas kebuka setelah 8 materi selesai, praktik setelah semua aktivitas, dan seterusnya.',
+    'Semuanya dibuka berurutan biar belajarnya runtut:\n- Materi 1 kebuka setelah pre-test.\n- Materi berikutnya kebuka setelah 3 soal evaluasi formatifnya benar dan kamu klik **Sudah paham**.\n- Aktivitas kebuka setelah 8 materi, praktik setelah semua aktivitas, post-test setelah praktik, lalu refleksi.',
   ],
   [
     'Cara pakai course ini gimana?',
     ['cara pakai', 'cara menggunakan', 'panduan', 'bingung pakai', 'navigasi', 'pakai web', 'pakai course', 'tur'],
-    'Ikuti tombol utama di Beranda, nanti kamu diarahkan berurutan: tes awal, 8 materi, peta konsep, 7 aktivitas, praktik di Canva, evaluasi, refleksi, lalu rapor. Mau lihat tur panduannya lagi? Buka menu kanan atas, pilih **Ulangi tur panduan**.',
+    'Ikuti tombol utama di Beranda, nanti kamu diarahkan berurutan: pre-test, 8 materi, 7 aktivitas, praktik di Canva, post-test, refleksi, lalu rapor. Mau lihat tur panduannya lagi? Buka menu di kiri, pilih **Ulangi tur panduan**.',
   ],
   [
     'Bedanya mode Cerita dan Ringkasan?',
@@ -4775,14 +5777,44 @@ const FAQ = [
     '**Cerita**: materi dibagi per slide, cocok buat belajar pertama kali.\n**Ringkasan**: semua bagian dalam satu halaman, tinggal buka yang kamu mau. Cocok buat mengulang.',
   ],
   [
-    'Tes awal itu buat apa?',
-    ['tes awal', 'pretest', 'pre test', 'sebelum belajar'],
-    'Tes awal dipakai buat lihat kemampuanmu sebelum belajar. Nilainya nanti dibandingkan sama evaluasi di akhir, jadi kelihatan kamu naik berapa poin. Salah juga nggak apa-apa.',
+    'Pre-test itu buat apa?',
+    ['pre test', 'pretest', 'tes awal', 'sebelum belajar'],
+    'Pre-test dipakai buat lihat kemampuanmu sebelum belajar. Dari situ kelihatan materi mana yang perlu dibaca pelan, dan nilainya nanti dibandingkan sama post-test di akhir. Salah juga nggak apa-apa.',
+  ],
+  [
+    'Post-test itu apa?',
+    ['post test', 'posttest', 'tes akhir', 'evaluasi akhir', 'n gain', 'ulang post test'],
+    'Post-test itu tes setelah praktik. Soalnya sama dengan pre-test, urutannya diacak, dan ada pembahasannya. Boleh diulang, tapi yang dibandingkan sama pre-test cuma percobaan pertama.',
+  ],
+  [
+    'Evaluasi formatif itu apa?',
+    ['evaluasi formatif', 'formatif', 'soal di materi', 'tiga soal', '3 soal'],
+    'Evaluasi formatif itu tiga soal singkat di tiap materi buat ngecek pemahamanmu. Kalau salah, ada petunjuknya dan kamu boleh coba lagi. Materi bisa diselesaikan setelah ketiganya benar.',
+  ],
+  [
+    'Tugas portofolio di materi wajib nggak?',
+    ['tugas portofolio', 'tugas materi', 'tugas di materi', 'bahan portofolio', 'bahanku', 'tugas wajib'],
+    'Nggak wajib, tapi kepakai banget. Isinya tersimpan otomatis dan terkumpul di menu **Bahan portofolio**. Waktu praktik kamu tinggal salin ke Canva, dan template Studio juga terisi dari situ.',
+  ],
+  [
+    'Aku bukan anak desain, tetap perlu portofolio?',
+    ['bukan anak desain', 'bukan desainer', 'bukan desain', 'non desain', 'selain desain', 'bidang lain', 'administrasi', 'pemasaran', 'guru'],
+    'Tetap berguna, karena semua bidang bisa menunjukkan bukti kerja:\n- **Administrasi**: rekap data, arsip, formulir.\n- **Pemasaran**: kalender konten, hasil kampanye.\n- **Pendidikan**: modul ajar, media belajar.\n- **IT dan data**: dashboard, website, analisis.\nLihat Materi 1.',
+  ],
+  [
+    'Gimana cara ganti bidang contohnya?',
+    ['ganti bidang', 'pilih bidang', 'bidang kerja', 'ubah bidang', 'contoh bidang'],
+    'Buka **Profil**, lalu klik **Ganti** di bagian bidang. Contoh di materi, aktivitas, dan simulasi langsung menyesuaikan. Progresmu tetap aman.',
+  ],
+  [
+    'Boleh menampilkan dokumen dari tempat magang?',
+    ['izin', 'rahasia', 'privasi', 'data pribadi', 'dokumen kantor', 'dokumen magang', 'samarkan', 'nomor ktp'],
+    'Boleh kalau sudah dapat izin. Samarkan dulu nama orang, nomor, dan data lain yang rahasia. Nomor KTP dan alamat lengkapmu juga nggak perlu ditampilkan. Lihat Materi 7.',
   ],
   [
     'Gimana cara dapat sertifikat?',
     ['sertifikat', 'certificate', 'piagam'],
-    'Sertifikat kebuka kalau nilai evaluasimu minimal 70. Setelah itu buka rapor atau menu, pilih **Sertifikat**, cek namamu, lalu unduh sebagai gambar PNG.',
+    'Sertifikat kebuka kalau nilai post-test-mu minimal 70. Setelah itu buka rapor atau menu, pilih **Sertifikat**, cek namamu, lalu unduh PNG atau simpan PDF.',
   ],
   [
     'Progresku tersimpan di mana?',
@@ -4792,7 +5824,12 @@ const FAQ = [
   [
     'Apa itu lencana?',
     ['lencana', 'badge', 'penghargaan'],
-    'Lencana itu penghargaan kecil yang kamu dapat otomatis sambil belajar, misalnya waktu selesai Materi 1 atau dapat nilai evaluasi 85 ke atas. Ada 8 lencana. Lihat di pintasan Lencana di Beranda.',
+    'Lencana itu penghargaan kecil yang kamu dapat otomatis sambil belajar, misalnya waktu selesai Materi 1 atau dapat nilai post-test 85 ke atas. Ada 8 lencana. Lihat di pintasan Lencana di Beranda.',
+  ],
+  [
+    'Praktiknya bisa pakai HP?',
+    ['pakai hp', 'lewat hp', 'di hp', 'hp bisa', 'aplikasi canva', 'tanpa laptop', 'nggak punya laptop', 'handphone', 'ponsel'],
+    'Bisa. Pasang aplikasi Canva, lalu bolak-balik antara course ini dan Canva. Bahannya tinggal kamu salin dari **Bahanku**. Kalau ada laptop, menata halaman lebih enak di layar yang lebar.',
   ],
   [
     'Praktiknya dikerjakan di mana?',
@@ -4802,11 +5839,12 @@ const FAQ = [
   [
     'Contoh portofolio jadi ada?',
     ['contoh', 'contoh portofolio', 'referensi', 'inspirasi'],
-    'Ada! Buka pintasan **Contoh** di Beranda. Isinya buku 7 halaman portofolio contoh. Klik titik kuningnya buat lihat kenapa bagian itu udah bagus.',
+    'Ada! Buka pintasan **Contoh** di Beranda. Isinya buku 8 halaman portofolio contoh. Klik titik kuningnya buat lihat kenapa bagian itu udah bagus.',
   ],
   [
     'Template Canva yang cocok buatku apa?',
     [
+      'cocok buatku',
       'template cocok',
       'template yang cocok',
       'gaya template',
@@ -5140,12 +6178,20 @@ function mIdx() {
       x: m.t + ' ' + m.s,
       lk: () => lock('materi', i),
     });
+    L.push({
+      t: KMT[i][0],
+      s: `Tugas Materi ${i + 1}`,
+      ic: 'lap',
+      a: `kmGo(${i})`,
+      x: `${KMT[i][0]} tugas portofolio bahan ${KMT[i][1]}`,
+      lk: () => lock('materi', i),
+    });
     m.p.forEach((p, j) =>
       L.push({
         t: p[0],
         s: `Materi ${i + 1} · ${m.t}`,
         ic: 'doc',
-        a: `mGoSlide(${i},${j + 1})`,
+        a: `mGoSlide(${i},${j + 2})`,
         x: p[0] + ' ' + (GL[p[0]] || '') + ' ' + p[1].replace(/<[^>]+>/g, ''),
         lk: () => lock('materi', i),
       }),
@@ -5154,7 +6200,8 @@ function mIdx() {
   [
     ['Aktivitas', 'akt', 'task', 'latihan kuis'],
     ['Praktik di Canva', 'praktik', 'lap', 'langkah canva template'],
-    ['Evaluasi', 'evaluasi', 'flag', 'tes soal nilai'],
+    ['Pre-test', 'pre', 'bulb', 'tes awal soal nilai sebelum belajar'],
+    ['Post-test', 'evaluasi', 'flag', 'evaluasi akhir tes soal nilai'],
     ['Refleksi', 'refleksi', 'ref', 'menilai diri'],
     ['Rapor', 'rapor', 'star', 'hasil nilai lencana'],
     ['Peta konsep', 'konsep', 'net', 'rangkuman semua materi'],
@@ -5162,6 +6209,10 @@ function mIdx() {
     L.push({ t: x[0], s: 'Halaman', ic: x[2], a: `go('${x[1]}')`, x: x[0] + ' ' + x[3], lk: () => lock(x[1]) }),
   );
   [
+    ['Tujuan belajar', 'goal', 'target', 'tujuan belajar capaian'],
+    ['Cara pakai', 'how', 'map', 'cara pakai panduan alur urutan'],
+    ['Bidang yang kamu incar', 'bid', 'target', 'bidang kerja contoh administrasi pemasaran pendidikan desain data'],
+    ['Bahan portofoliomu', 'bahan', 'copy', 'bahan tugas profil skill keterangan karya email lamaran nama file salin'],
     ['Contoh portofolio jadi', 'book', 'doc', 'contoh portofolio benar salah'],
     ['Gaya template Canva', 'tpl', 'grid', 'template minimalis kreatif profesional'],
     ['Sertifikat', 'cert', 'award', 'sertifikat unduh'],
@@ -5290,11 +6341,11 @@ function aiWhere() {
     home: 'Beranda',
     akt: 'daftar aktivitas',
     praktik: 'praktik di Canva',
-    evaluasi: 'evaluasi',
+    evaluasi: 'post-test',
     refleksi: 'refleksi',
     rapor: 'rapor',
     konsep: 'peta konsep',
-    pre: 'tes awal',
+    pre: 'pre-test',
   }[cur.r];
   return n || (/^a\d$/.test(cur.r) ? 'Aktivitas ' + cur.r[1] : 'halaman awal');
 }
@@ -5407,9 +6458,9 @@ function aiStop() {
 /* ---------- Sertifikat ---------- */
 function certSheet() {
   if (!(S.ev.best >= 70))
-    return `<div class="aino">${I('award')}<b>Sertifikat belum terbuka</b><p class="small">Sertifikat bisa diambil setelah nilai evaluasimu minimal 70. ${S.ev.best != null ? 'Nilai terbaikmu sekarang ' + S.ev.best + '.' : 'Kamu belum mengerjakan evaluasi.'}</p>${lock('evaluasi') ? '' : `<button class="btn sm" onclick="go('evaluasi')">${I('flag')} Ke evaluasi</button>`}</div>`;
+    return `<div class="aino">${I('award')}<b>Sertifikat belum terbuka</b><p class="small">Sertifikat bisa diambil setelah nilai post-test-mu minimal 70. ${S.ev.best != null ? 'Nilai terbaikmu sekarang ' + S.ev.best + '.' : 'Kamu belum mengerjakan post-test.'}</p>${lock('evaluasi') ? '' : `<button class="btn sm" onclick="go('evaluasi')">${I('flag')} Ke post-test</button>`}</div>`;
   setTimeout(certDraw, 40);
-  return `<div class="crt"><div class="crtv"><img id="crti" alt="Pratinjau sertifikat"><span class="crtl" id="crtl"><span class="dots3"><i></i><i></i><i></i></span></span></div><div class="crtf"><label class="small" style="font-weight:600">Nama di sertifikat<input class="inp" id="crtn" style="margin-top:6px" maxlength="40" value="${esc(S.cname || S.name || '')}" placeholder="Tulis nama lengkapmu" oninput="S.cname=this.value;save();clearTimeout(window.crtT);window.crtT=setTimeout(certDraw,300)"></label><p class="small">Nilai evaluasi: <b>${S.ev.best}</b>${S.pre.sc != null ? ` · naik ${S.ev.best - S.pre.sc} poin dari tes awal` : ''}</p><div class="row"><button class="btn" onclick="loadBtn(this,certSave,'Menyiapkan...')">${I('dl')} Unduh PNG</button><button class="btn g" onclick="certPdf()">${I('doc')} Simpan PDF</button></div><p class="small" id="crth">Nggak keunduh? Tekan lama gambarnya, lalu simpan.</p></div></div>`;
+  return `<div class="crt"><div class="crtv"><img id="crti" alt="Pratinjau sertifikat"><span class="crtl" id="crtl"><span class="dots3"><i></i><i></i><i></i></span></span></div><div class="crtf"><label class="small" style="font-weight:600">Nama di sertifikat<input class="inp" id="crtn" style="margin-top:6px" maxlength="40" value="${esc(S.cname || S.name || '')}" placeholder="Tulis nama lengkapmu" oninput="S.cname=this.value;save();clearTimeout(window.crtT);window.crtT=setTimeout(certDraw,300)"></label><p class="small">Nilai post-test: <b>${S.ev.best}</b>${S.pre.sc != null && S.ev.best > S.pre.sc ? ` · naik ${S.ev.best - S.pre.sc} poin dari pre-test` : ''}</p><div class="row"><button class="btn" onclick="loadBtn(this,certSave,'Menyiapkan...')">${I('dl')} Unduh PNG</button><button class="btn g" onclick="certPdf()">${I('doc')} Simpan PDF</button></div><p class="small" id="crth">Nggak keunduh? Tekan lama gambarnya, lalu simpan.</p></div></div>`;
 }
 function certDraw() {
   const W = 1600,
@@ -5478,8 +6529,8 @@ function certDraw() {
     x.stroke();
     x.fillStyle = '#0f2b66';
     x.font = '400 28px Inter, sans-serif';
-    x.fillText('telah menyelesaikan seluruh rangkaian belajar: 8 materi, 7 aktivitas,', W / 2, 625);
-    x.fillText('praktik membuat portofolio di Canva, evaluasi, dan refleksi.', W / 2, 668);
+    x.fillText('telah menyelesaikan 8 materi, 7 aktivitas, dan praktik membuat portofolio', W / 2, 625);
+    x.fillText('di Canva, serta lulus post-test dengan nilai minimal 70.', W / 2, 668);
     const box = (cx, lbl, val) => {
       x.fillStyle = '#fff';
       x.strokeStyle = '#d6e4f7';
@@ -5500,8 +6551,8 @@ function certDraw() {
       x.fillText(lbl, cx, t + 86);
     };
     const pre = S.pre.sc;
-    const items = [['Nilai evaluasi', String(S.ev.best)]];
-    if (pre != null) items.push(['Kenaikan dari tes awal', (S.ev.best - pre >= 0 ? '+' : '') + (S.ev.best - pre)]);
+    const items = [['Nilai post-test', String(S.ev.best)]];
+    if (pre != null && S.ev.best > pre) items.push(['Kenaikan dari pre-test', '+' + (S.ev.best - pre)]);
     items.push(['Lencana', bdN() + '/' + BD.length]);
     const gap = 290,
       st = W / 2 - (gap * (items.length - 1)) / 2;
@@ -5675,16 +6726,20 @@ function accSheet() {
     ['Materi', mN() + '/8'],
     ['Aktivitas', aN() + '/7'],
     ['Lencana', bdN() + '/' + BD.length],
-    ['Evaluasi', S.ev.best ?? '-'],
+    ['Post-test', S.ev.best ?? '-'],
   ]
     .map((x) => `<div><b>${x[1]}</b><small>${x[0]}</small></div>`)
     .join('')}</div>
 <form class="accf" onsubmit="event.preventDefault();accSave()"><label class="small" style="font-weight:600" for="accI">Nama panggilan</label><div class="accr"><input class="inp" id="accI" maxlength="24" value="${esc(nm)}" placeholder="Tulis nama panggilanmu" autocomplete="given-name" oninput="accLive(this.value)"><button class="btn" id="accS" type="submit" disabled>${I('chk')} Simpan</button></div><p class="small" id="accH"></p></form>
+${bidL()}
 <div class="bak"><b>Cadangan progres</b><p class="small">Simpan progresmu ke file, lalu buka di HP atau laptop lain.</p><div class="row"><button class="btn sm g" type="button" onclick="bakSave()">${I('dl')} Simpan cadangan</button><button class="btn sm g" type="button" onclick="document.getElementById('bakF').click()">${I('rst')} Pulihkan</button><input type="file" id="bakF" accept=".json,application/json" hidden onchange="bakLoad(this)"></div><p class="small" id="bakH"></p></div>`;
 }
 /* ---------- cadangan progres (file .json) ---------- */
 function bakSave() {
-  const data = JSON.stringify({ app: 'portofolio-canva', v: 1, t: new Date().toISOString(), s: S }, null, 1);
+  // foto Studio ada di IndexedDB perangkat ini, jadi disalin ke dalam file supaya ikut pindah
+  const c = JSON.parse(JSON.stringify(S));
+  imgRefs((o, f) => (o[f] = cvSrc(o[f])), c);
+  const data = JSON.stringify({ app: 'portofolio-canva', v: 1, t: new Date().toISOString(), s: c }, null, 1);
   const bl = new Blob([data], { type: 'application/json' });
   const fn = 'Progres Portofolio Canva - ' + ((S.name || 'saya').replace(/[\\/:*?"<>|]/g, '').slice(0, 30) || 'saya') + '.json';
   const h = document.getElementById('bakH');
@@ -5724,7 +6779,7 @@ function bakLoad(inp) {
     if (h) h.innerHTML = I('warn') + ' ' + m;
     sfx('no');
   };
-  if (f.size > 500000) return bad('File terlalu besar, sepertinya bukan file cadangan.');
+  if (f.size > 3e7) return bad('File terlalu besar, sepertinya bukan file cadangan.');
   f.text().then(
     (txt) => {
       let o;
@@ -5739,13 +6794,22 @@ function bakLoad(inp) {
       Object.keys(d).forEach((k) => {
         if (k in o.s && (typeof o.s[k] == typeof d[k] || d[k] === null || o.s[k] === null)) n[k] = o.s[k];
       });
+      // isi Studio tidak ada di def(); setelan tampilan dan suara tetap mengikuti perangkat ini
+      ['st', 'cv'].forEach((k) => o.s[k] && (n[k] = o.s[k]));
       const keep = { prev: S.prev };
+      if (S.set) keep.set = S.set;
       S = Object.assign(def(), n, keep);
       S.rf = Object.assign(def().rf, n.rf || {});
       S.ev = Object.assign(def().ev, n.ev || {});
       S.pre = Object.assign(def().pre, n.pre || {});
       S.tour = n.tour || {};
       stFix();
+      // cadangan lama hanya menyimpan rujukan foto; kalau fotonya tidak ada di perangkat ini, bingkainya dikosongkan
+      imgRefs((x, k) => typeof x[k] == 'string' && x[k].startsWith('idb:') && !IMGC.has(x[k].slice(4)) && (x[k] = ''));
+      if (S.cv) S.cv.up = S.cv.up.filter((u) => u && u.s);
+      Object.assign(CV, { sel: null, edit: null, hist: [], fut: [] });
+      Object.keys(R).forEach((k) => delete R[k]);
+      IMGREADY.then(imgMove);
       save();
       hdr();
       sfx('ok');
@@ -5812,13 +6876,13 @@ function accSave() {
 /* ===== cek cepat ===== */
 /* ===== tujuan belajar tiap materi ===== */
 const TJ = [
-  ['Menjelaskan arti portofolio digital dengan kata-katamu sendiri', 'Membedakan CV dan portofolio', 'Menyebutkan tiga fungsi portofolio buat pelamar kerja'],
+  ['Menjelaskan arti portofolio digital dengan kata-katamu sendiri', 'Membedakan CV dan portofolio', 'Mengubah satu klaim di CV jadi bukti yang jelas'],
   ['Menyebutkan lima bagian utama portofolio', 'Menentukan isi yang pas untuk tiap bagian', 'Menjelaskan kenapa bagian karya paling penting'],
-  ['Memilih karya memakai tiga saringan', 'Menentukan 3 sampai 6 karya terbaik untuk satu posisi', 'Menyesuaikan isi portofolio dengan pekerjaan yang dilamar'],
+  ['Memilih karya memakai tiga saringan', 'Menemukan karya dari tugas kuliah, organisasi, atau proyek latihan', 'Menyesuaikan isi portofolio dengan pekerjaan yang dilamar'],
   ['Mengenali bagian-bagian tampilan Canva', 'Memakai template, teks, elemen, dan unggahan', 'Mengatur desain lewat toolbar'],
   ['Mengatur layout dengan jarak tepi dan ruang kosong', 'Memilih warna yang kontras dan tidak ramai', 'Membatasi jenis huruf dan menjaga konsistensi'],
   ['Menyusun portofolio dari template sampai halaman karya', 'Menulis keterangan karya berisi masalah, peran, dan hasil', 'Mengikuti urutan halaman yang disarankan'],
-  ['Memeriksa portofolio sebelum dibagikan', 'Memilih format simpan yang tepat', 'Membagikan tautan Canva dengan akses hanya lihat'],
+  ['Memeriksa portofolio dan menjaga data pribadi sebelum dibagikan', 'Memilih format simpan yang tepat', 'Membagikan tautan Canva dengan akses hanya lihat'],
   ['Menilai portofolio sendiri dengan rubrik 1 sampai 4', 'Mengurutkan perbaikan dari yang paling penting', 'Merefleksikan hasil dan meminta masukan'],
 ];
 /* ===== landasan teori tiap materi: [isi, sumber singkat] (daftar lengkap di REFT) ===== */
@@ -5826,36 +6890,37 @@ const LD = [
   [
     ['Portofolio adalah kumpulan karya yang <b>dipilih dengan sengaja</b> untuk menunjukkan usaha, perkembangan, dan pencapaian seseorang. Jadi bukan tumpukan semua file.', 'Paulson, Paulson, & Meyer (1991)'],
     ['Portofolio elektronik memakai teknologi supaya karya dalam berbagai bentuk (gambar, video, tautan) bisa dikumpulkan dan dibagikan dengan mudah.', 'Barrett (2007)'],
-    ['Studi pelacakan mata menemukan perekrut rata-rata cuma melihat sebuah CV sekitar 7 detik sebelum memutuskan. Bukti karya yang jelas membantumu menang di detik-detik awal itu.', 'Ladders (2018)'],
+    ['Studi pelacakan mata di Amerika Serikat mencatat perekrut rata-rata cuma melihat sebuah CV selama 7,4 detik di tahap awal. Angkanya bisa beda di tempat lain, tapi pesannya jelas: bukti terbaikmu harus cepat ketemu.', 'Ladders (2018)'],
   ],
   [
-    ['Orang membaca layar dengan pola seperti huruf F: baris atas dan sisi kiri paling banyak dilihat. Karena itu nama, posisi, dan judul tiap bagian ditaruh di atas dan kiri.', 'Nielsen (2006)'],
-    ['Perusahaan mencari bukti kompetensi seperti komunikasi, kerja tim, berpikir kritis, dan teknologi. Bagian skill dan karya adalah tempat kamu menunjukkan bukti itu.', 'NACE (2021)'],
-    ['Susunan profil, pendidikan, skill, karya, dan kontak dipakai di panduan portofolio Canva supaya pembaca tahu harus mencari apa di mana.', 'Unesa (2025); Masoem University (2026)'],
+    ['Orang sering memindai halaman web dengan pola seperti huruf F: baris atas dan sisi kiri paling banyak dilihat. Karena itu nama, posisi, dan judul tiap bagian ditaruh di atas dan kiri.', 'Nielsen (2006)'],
+    ['Survei ke 237 perusahaan di Amerika Serikat menunjukkan hampir 90% mencari bukti kemampuan memecahkan masalah dan hampir 80% mencari bukti kerja tim di CV lulusan baru. Bagian skill dan karya adalah tempatmu menunjukkannya.', 'NACE (2024)'],
+    ['Tentukan dulu bagian utamanya supaya alur ceritanya jelas, baru pilih tampilannya. Lima bagian di materi ini kami susun mengikuti saran itu.', 'S2 Teknologi Pendidikan Unesa (2025)'],
   ],
   [
     ['Portofolio yang baik punya <b>kriteria pemilihan</b> yang jelas. Tiga saringan di materi ini (relevan, berkualitas, terbukti) adalah kriteria itu.', 'Paulson, Paulson, & Meyer (1991)'],
     ['Ada dua wajah portofolio: tempat kerja yang menyimpan semua karya, dan portofolio presentasi yang berisi karya pilihan untuk pembaca tertentu. Yang dikirim ke perekrut adalah yang kedua.', 'Barrett (2010)'],
+    ['Survei ke 204 orang yang merekrut di bidang UX memberi saran yang mirip: tampilkan 3 sampai 5 proyek terbaik yang cocok dengan pekerjaannya, lalu jelaskan masalah, peran, dan hasilnya. Kualitas lebih penting daripada jumlah.', 'Krause (2019)'],
   ],
   [
-    ['Canva adalah aplikasi desain berbasis web dengan banyak template, jadi orang tanpa latar belakang desain tetap bisa membuat karya yang rapi.', 'Jurnal SOLMA (2024)'],
-    ['Template mengurangi beban berpikir pemula: susunannya sudah jadi, jadi perhatianmu bisa fokus ke isi. Ini sejalan dengan teori beban kognitif.', 'Sweller (1988)'],
-    ['Canva juga dipakai di perkuliahan pengembangan portofolio karena hasilnya bisa langsung disimpan dan dibagikan.', 'Journal ASDKVI (2025)'],
+    ['Pemula pun bisa. Dalam pelatihan di SMA Negeri 1 Gowa, 92,3% dari 26 peserta bisa memahami cara memakai Canva untuk berbagai kebutuhan, termasuk portofolio.', 'Suryani dkk. (2024)'],
+    ['Template membuatmu tidak perlu memikirkan susunan dan isi sekaligus. Ini sejalan dengan teori beban kognitif: makin sedikit yang harus dipikirkan bersamaan, makin mudah belajarnya.', 'Sweller (1988)'],
+    ['Canva juga sudah dipakai di perkuliahan, misalnya di mata kuliah Pengembangan Portofolio di ITB STIKOM Bali.', 'Setiasih (2025)'],
   ],
   [
     ['Desain yang rapi berdiri di atas empat prinsip: <b>kontras, pengulangan, perataan, dan kedekatan</b>. Layout dan konsistensi di materi ini memakai prinsip tersebut.', 'Williams (2015)'],
-    ['Hierarki tulisan dibuat lewat beda ukuran dan ketebalan, bukan dengan menambah banyak jenis huruf.', 'Lupton (2010)'],
-    ['Teks biasa butuh kontras minimal <b>4,5 : 1</b> dengan latarnya supaya tetap terbaca, termasuk oleh orang yang penglihatannya kurang.', 'W3C, WCAG 2.1 (2018)'],
+    ['Hierarki tulisan bisa dibuat lewat ukuran, ketebalan, warna, dan jarak. Jadi kamu tidak perlu menambah banyak jenis huruf.', 'Lupton (2010)'],
+    ['Teks biasa butuh kontras minimal <b>4,5 : 1</b> dengan latarnya, teks besar minimal 3 : 1, supaya tetap terbaca oleh orang yang penglihatannya kurang.', 'W3C, WCAG 2.1 (2018)'],
   ],
   [
-    ['Orang lebih mudah paham kalau gambar dan penjelasannya ditaruh berdekatan (prinsip kedekatan ruang). Taruh keterangan tepat di samping atau di bawah karyanya.', 'Mayer (2009)'],
-    ['Pola masalah, peran, dan hasil mirip metode STAR (Situation, Task, Action, Result) yang biasa dipakai perekrut saat wawancara. Keteranganmu sekaligus jadi bahan jawaban wawancara.', 'Metode STAR'],
-    ['Halaman pertama yang sudah rapi jadi patokan gaya halaman berikutnya. Mengulang gaya yang sama membuat semua halaman terasa satu kesatuan.', 'Williams (2015)'],
+    ['Orang lebih mudah paham kalau gambar dan penjelasannya ditaruh berdekatan (prinsip kedekatan ruang). Taruh keterangan tepat di samping atau di bawah karyanya.', 'Mayer (2020)'],
+    ['Pola masalah, peran, dan hasil mirip metode STAR (Situation, Task, Action, Result) yang dipakai saat wawancara kerja. Jadi keterangan karyamu sekaligus jadi bahan jawaban wawancara.', 'DDI (t.t.)'],
+    ['Mengulang gaya yang sama (prinsip pengulangan) membuat semua halaman terasa satu kesatuan. Makanya rapikan satu halaman dulu, lalu jadikan patokan.', 'Williams (2015)'],
   ],
   [
     ['PDF dibuat supaya tampilan dokumen sama di perangkat apa pun. Itu sebabnya PDF dipilih untuk lamaran lewat email.', 'ISO 32000-1 (2008)'],
     ['Tautan Canva bisa diatur jadi hanya lihat, bisa komentar, atau bisa edit. Untuk perekrut, pakai hanya lihat supaya desainmu tidak bisa diubah orang lain.', 'Pusat Bantuan Canva'],
-    ['Umpan balik dari orang lain membantu kita melihat jarak antara hasil sekarang dan target. Makanya minta teman membaca sebelum dikirim.', 'Hattie & Timperley (2007)'],
+    ['Data yang bisa mengenali seseorang, termasuk nama dan nomor telepon, dilindungi undang-undang. Makanya samarkan data orang lain sebelum karyamu ditampilkan.', 'UU No. 27 Tahun 2022'],
   ],
   [
     ['Rubrik dengan skala yang jelas membuat penilaian lebih adil dan membantu pemilik karya tahu bagian mana yang perlu diperbaiki.', 'Brookhart (2013)'],
@@ -5863,24 +6928,29 @@ const LD = [
     ['Refleksi adalah inti portofolio. Dengan merenungkan karyanya, pemilik jadi paham kekuatan dan kekurangannya sendiri.', 'Zubizarreta (2009)'],
   ],
 ];
-/* daftar pustaka landasan teori (APA) */
+/* daftar pustaka landasan teori (APA): [rujukan, tautan kalau ada] */
 const REFT = [
-  'Barrett, H. C. (2007). Researching electronic portfolios and learner engagement: The REFLECT initiative. <i>Journal of Adolescent &amp; Adult Literacy, 50</i>(6), 436–449.',
-  'Barrett, H. C. (2010). Balancing the two faces of ePortfolios. <i>Educação, Formação &amp; Tecnologias, 3</i>(1), 6–14.',
-  'Brookhart, S. M. (2013). <i>How to create and use rubrics for formative assessment and grading</i>. ASCD.',
-  'Canva. (t.t.). Membagikan desain. Pusat Bantuan Canva.',
-  'Hattie, J., &amp; Timperley, H. (2007). The power of feedback. <i>Review of Educational Research, 77</i>(1), 81–112.',
-  'International Organization for Standardization. (2008). <i>ISO 32000-1: Document management — Portable document format — Part 1: PDF 1.7</i>.',
-  'Ladders, Inc. (2018). <i>Eye-tracking study</i>.',
-  'Lupton, E. (2010). <i>Thinking with type</i> (2nd ed.). Princeton Architectural Press.',
-  'Mayer, R. E. (2009). <i>Multimedia learning</i> (2nd ed.). Cambridge University Press.',
-  'National Association of Colleges and Employers. (2021). <i>Competencies for a career-ready workforce</i>.',
-  'Nielsen, J. (2006). <i>F-shaped pattern for reading web content</i>. Nielsen Norman Group.',
-  'Paulson, F. L., Paulson, P. R., &amp; Meyer, C. A. (1991). What makes a portfolio a portfolio? <i>Educational Leadership, 48</i>(5), 60–63.',
-  'Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. <i>Cognitive Science, 12</i>(2), 257–285.',
-  'W3C. (2018). <i>Web Content Accessibility Guidelines (WCAG) 2.1</i>.',
-  'Williams, R. (2015). <i>The non-designer\'s design book</i> (4th ed.). Peachpit Press.',
-  'Zubizarreta, J. (2009). <i>The learning portfolio: Reflective practice for improving student learning</i> (2nd ed.). Jossey-Bass.',
+  ['Barrett, H. C. (2007). Researching electronic portfolios and learner engagement: The REFLECT initiative. <i>Journal of Adolescent &amp; Adult Literacy, 50</i>(6), 436–449.', 'https://doi.org/10.1598/JAAL.50.6.2'],
+  ['Barrett, H. C. (2010). Balancing the two faces of ePortfolios. <i>Educação, Formação &amp; Tecnologias, 3</i>(1), 6–14.'],
+  ['Brookhart, S. M. (2013). <i>How to create and use rubrics for formative assessment and grading</i>. ASCD.', 'https://www.ascd.org/books/how-to-create-and-use-rubrics-for-formative-assessment-and-grading'],
+  ['Canva. (t.t.). Membagikan desain. Pusat Bantuan Canva.', 'https://www.canva.com/id_id/help/share-via-link-or-email/'],
+  ['Development Dimensions International. (t.t.). <i>STAR method</i>.', 'https://www.ddi.com/solutions/behavioral-interviewing/star-method'],
+  ['Hake, R. R. (1998). Interactive-engagement versus traditional methods. <i>American Journal of Physics, 66</i>(1), 64–74. (Rumus N-gain di rapor.)', 'https://doi.org/10.1119/1.18809'],
+  ['Hattie, J., &amp; Timperley, H. (2007). The power of feedback. <i>Review of Educational Research, 77</i>(1), 81–112.', 'https://doi.org/10.3102/003465430298487'],
+  ['International Organization for Standardization. (2008). <i>ISO 32000-1: Document management — Portable document format — Part 1: PDF 1.7</i>.'],
+  ['Krause, R. (2019). <i>5 steps to creating a UX-design portfolio</i>. Nielsen Norman Group.', 'https://www.nngroup.com/articles/ux-design-portfolios/'],
+  ['Ladders, Inc. (2018). <i>Eye-tracking study</i>.'],
+  ['Lupton, E. (2010). <i>Thinking with type</i> (2nd ed.). Princeton Architectural Press.'],
+  ['Mayer, R. E. (2020). <i>Multimedia learning</i> (3rd ed.). Cambridge University Press.', 'https://doi.org/10.1017/9781316941355'],
+  ['National Association of Colleges and Employers. (2024). <i>What are employers looking for when reviewing college students’ resumes?</i>', 'https://www.naceweb.org/talent-acquisition/candidate-selection/what-are-employers-looking-for-when-reviewing-college-students-resumes'],
+  ['Nielsen, J. (2006). <i>F-shaped pattern for reading web content</i>. Nielsen Norman Group.', 'https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content-discovered/'],
+  ['Paulson, F. L., Paulson, P. R., &amp; Meyer, C. A. (1991). What makes a portfolio a portfolio? <i>Educational Leadership, 48</i>(5), 60–63.'],
+  ['Richland, L. E., Kornell, N., &amp; Kao, L. S. (2009). The pretesting effect: Do unsuccessful retrieval attempts enhance learning? <i>Journal of Experimental Psychology: Applied, 15</i>(3), 243–257. (Alasan ada pre-test.)', 'https://doi.org/10.1037/a0016496'],
+  ['Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. <i>Cognitive Science, 12</i>(2), 257–285.', 'https://doi.org/10.1207/s15516709cog1202_4'],
+  ['Undang-Undang Republik Indonesia Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.', 'https://jdih.komdigi.go.id/produk_hukum/view/id/832/t/undangundang+nomor+27+tahun+2022'],
+  ['W3C. (2018). <i>Web Content Accessibility Guidelines (WCAG) 2.1</i>.', 'https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum'],
+  ['Williams, R. (2015). <i>The non-designer\'s design book</i> (4th ed.). Peachpit Press.'],
+  ['Zubizarreta, J. (2009). <i>The learning portfolio: Reflective practice for improving student learning</i> (2nd ed.). Jossey-Bass.'],
 ];
 /* landasan teori tiap materi: kotak isi + sumber */
 const ldH = (i) =>
@@ -5890,23 +6960,23 @@ const CQ = [
   [
     'Apa bedanya CV dan portofolio?',
     [
-      'CV berisi bukti karya, portofolio cuma daftar',
+      'CV berisi contoh karya, portofolio berisi daftar riwayat hidup',
       'CV menyebut kemampuan, portofolio menunjukkan buktinya',
-      'Keduanya sama persis',
+      'Keduanya sama, hanya beda nama',
     ],
     1,
   ],
-  ['Bagian mana yang paling banyak dilihat perekrut?', ['Profil diri', 'Proyek atau karya', 'Kontak'], 1],
+  ['Bagian mana yang paling kuat membuktikan kemampuanmu?', ['Profil diri', 'Proyek atau karya', 'Kontak'], 1],
   [
-    'Berapa jumlah karya yang disarankan?',
-    ['Satu karya saja', 'Tiga sampai enam karya terbaik', 'Semua karya yang pernah dibuat'],
-    1,
+    'Sinta belum pernah bekerja. Mana yang bisa ia jadikan karya?',
+    ['Laporan kegiatan organisasi yang ia susun sendiri', 'Karya temannya, asal izin dulu', 'Belum ada, jadi ia harus menunggu sampai diterima kerja'],
+    0,
   ],
   ['Di Canva, karyamu sendiri dimasukkan lewat menu...', ['Elemen', 'Unggahan', 'Teks'], 1],
   ['Berapa jenis huruf maksimal yang disarankan?', ['Dua', 'Empat', 'Bebas, makin banyak makin bagus'], 0],
   [
     'Keterangan karya yang baik berisi...',
-    ['Masalah, peran, dan hasil', 'Tanggal dan ukuran file', 'Nama aplikasinya saja'],
+    ['Masalah, peran, dan hasil', 'Tanggal, ukuran file, dan nama aplikasinya', 'Judulnya saja, biar ringkas'],
     0,
   ],
   ['Akses tautan Canva yang tepat untuk perekrut adalah...', ['Bisa edit', 'Hanya lihat', 'Bisa komentar'], 1],
@@ -5920,8 +6990,8 @@ const CQ = [
    soal 1 = CQ[i]. Format [soal, pilihan, kunci, penjelasan]. S.fq[i][j]: 1 = benar di percobaan pertama, 2 = benar setelah mencoba lagi. */
 const CQW = [
   'CV menyebut kemampuan, portofolio memperlihatkan bukti karyanya. Keduanya saling melengkapi.',
-  'Karya adalah bukti langsung kemampuanmu, makanya bagian ini paling lama diperhatikan.',
-  'Tiga sampai enam karya terbaik cukup untuk meyakinkan tanpa bikin perekrut capek.',
+  'Karya adalah bukti langsung kemampuanmu, makanya bagian ini perlu perhatian paling besar.',
+  'Tugas kuliah, organisasi, dan proyek latihan bisa jadi karya, asal peran dan hasilnya jelas.',
   'Karya sendiri masuk lewat menu Unggahan, lalu tinggal diseret ke halaman.',
   'Dua jenis huruf (satu judul, satu isi) bikin halaman rapi. Bedakan lewat ukuran dan ketebalan.',
   'Masalah, peran, dan hasil menjelaskan apa yang kamu kerjakan dan dampaknya.',
@@ -5931,35 +7001,35 @@ const CQW = [
 const FQX = [
   [
     ['Menurut Paulson dkk. (1991), karya di portofolio sebaiknya...', ['Dimasukkan semuanya biar kelihatan banyak', 'Dipilih dengan sengaja sesuai tujuan', 'Diurutkan dari yang paling lama'], 1, 'Portofolio adalah kumpulan yang dipilih, bukan gudang semua file.'],
-    ['Rani melamar jadi desainer dan cuma menulis "mahir Canva" di CV. Apa yang paling membantu dia?', ['Mengganti tulisannya jadi "sangat mahir"', 'Memperbesar huruf di CV', 'Melampirkan portofolio berisi 3 desain dengan keterangan'], 2, 'Perekrut lebih percaya bukti daripada klaim.'],
+    ['Rani melamar jadi desainer dan cuma menulis "mahir Canva" di CV. Apa yang paling membantu dia?', ['Mengganti tulisannya jadi "sangat mahir Canva dan cepat belajar"', 'Memperbesar huruf di CV', 'Melampirkan portofolio berisi 3 desain dengan keterangan'], 2, 'Perekrut lebih percaya bukti daripada klaim.'],
   ],
   [
     ['Menurut pola baca huruf F (Nielsen, 2006), informasi terpenting sebaiknya ditaruh di...', ['Bagian atas dan kiri', 'Pojok kanan bawah', 'Tengah halaman paling bawah'], 0, 'Baris atas dan sisi kiri paling banyak dilihat saat orang memindai halaman.'],
-    ['Berapa skill yang disarankan di bagian Skill?', ['Cukup dua', 'Sebanyak mungkin', '5 sampai 8, dikelompokkan'], 2, 'Terlalu sedikit kurang meyakinkan, terlalu banyak susah dibaca.'],
+    ['Berapa skill yang disarankan di bagian Skill?', ['Cukup dua', 'Sebanyak mungkin supaya terlihat serba bisa', '5 sampai 8, dikelompokkan'], 2, 'Terlalu sedikit kurang meyakinkan, terlalu banyak susah dibaca.'],
   ],
   [
     ['Mana yang <b>bukan</b> termasuk tiga saringan karya?', ['Relevan dengan posisi', 'Jumlah like di media sosial', 'Peran dan hasilnya jelas'], 1, 'Saringannya relevan, berkualitas, dan terbukti. Jumlah like tidak menunjukkan kemampuan kerja.'],
-    ['Dimas melamar staf administrasi. Karya mana yang paling tepat ia tonjolkan?', ['Laporan kegiatan organisasi yang ia susun rapi', 'Foto liburan ke pantai', 'Sketsa iseng di buku catatan'], 0, 'Laporan yang rapi membuktikan ketelitian dan kemampuan administrasi.'],
+    ['Dimas melamar staf administrasi. Karya mana yang paling tepat ia tonjolkan?', ['Laporan kegiatan organisasi yang ia susun rapi', 'Foto liburan ke pantai yang hasilnya paling bagus', 'Sketsa iseng di buku catatan'], 0, 'Laporan yang rapi membuktikan ketelitian dan kemampuan administrasi.'],
   ],
   [
-    ['Ukuran desain yang cocok untuk portofolio di Canva adalah...', ['Story Instagram', 'Presentasi (16:9)', 'Kartu nama'], 1, 'Presentasi 16:9 lega untuk karya dan enak dibuka di laptop maupun HP.'],
+    ['Ukuran desain yang cocok untuk portofolio di Canva adalah...', ['Story Instagram (9:16)', 'Presentasi (16:9)', 'Kartu nama'], 1, 'Presentasi 16:9 lega untuk karya dan enak dibuka di laptop maupun HP.'],
     ['Kamu tidak sengaja menghapus elemen di Canva. Cara tercepat mengembalikannya?', ['Membuat desain baru', 'Menutup Canva lalu membuka lagi', 'Menekan Ctrl+Z'], 2, 'Ctrl+Z (Cmd+Z di Mac) membatalkan langkah terakhir.'],
   ],
   [
     ['Menurut WCAG 2.1, teks biasa sebaiknya punya kontras dengan latarnya minimal...', ['4,5 : 1', '1,5 : 1', 'Bebas, asal warnanya bagus'], 0, 'Kontras 4,5 : 1 membuat teks tetap terbaca, termasuk oleh orang yang penglihatannya kurang.'],
-    ['Judul halaman 2 di kiri atas, halaman 3 di tengah, halaman 4 di kanan. Prinsip apa yang dilanggar?', ['Warna', 'Konsistensi (pengulangan)', 'Ruang kosong'], 1, 'Posisi judul yang sama di tiap halaman membuat portofolio terasa satu kesatuan.'],
+    ['Halaman karyamu penuh teks dan gambar sampai ke tepi. Perbaikan pertama yang paling pas?', ['Mengecilkan semua huruf supaya teks dan gambarnya tetap muat', 'Menambah warna di tiap kotak', 'Memberi jarak tepi dan membuang isi yang tidak penting'], 2, 'Ruang kosong dan jarak tepi bikin karya utamanya langsung kelihatan.'],
   ],
   [
-    ['Urutan halaman yang disarankan adalah...', ['Kontak, karya, sampul, skill', 'Karya saja, tanpa profil', 'Sampul, profil, pendidikan, skill, karya, kontak'], 2, 'Urutan ini mengenalkan dirimu dulu, lalu membuktikan lewat karya, dan ditutup dengan cara menghubungimu.'],
-    ['Menurut prinsip kedekatan ruang (Mayer, 2009), keterangan karya sebaiknya ditaruh...', ['Tepat di dekat karyanya', 'Di halaman terakhir', 'Di file terpisah'], 0, 'Gambar dan penjelasan yang berdekatan lebih cepat dipahami.'],
+    ['Urutan halaman yang disarankan adalah...', ['Kontak, karya, sampul, skill, pendidikan, profil', 'Karya, kontak, profil, skill, sampul, pendidikan', 'Sampul, profil, pendidikan, skill, karya, kontak'], 2, 'Urutan ini mengenalkan dirimu dulu, lalu membuktikan lewat karya, dan ditutup dengan cara menghubungimu.'],
+    ['Menurut prinsip kedekatan ruang (Mayer, 2020), keterangan karya sebaiknya ditaruh...', ['Tepat di dekat karyanya', 'Di halaman terakhir', 'Di file terpisah'], 0, 'Gambar dan penjelasan yang berdekatan lebih cepat dipahami.'],
   ],
   [
     ['Format file yang paling tepat untuk lampiran email lamaran adalah...', ['Screenshot layar', 'PDF', 'Tautan edit Canva'], 1, 'PDF tampil sama di perangkat apa pun.'],
-    ['Nama file mana yang paling jelas?', ['final_fix_banget2.pdf', 'Untitled design.pdf', 'NamaLengkap_Portofolio_Posisi.pdf'], 2, 'Perekrut langsung tahu file itu milik siapa dan untuk posisi apa.'],
+    ['Kamu mau menampilkan daftar hadir peserta seminar yang kamu kelola. Sebaiknya bagaimana?', ['Ditampilkan apa adanya biar kelihatan asli', 'Gambarnya diperbesar supaya datanya terbaca', 'Nama dan nomor telepon pesertanya disamarkan dulu'], 2, 'Nama dan nomor telepon orang lain termasuk data pribadi. Setelah disamarkan, kemampuanmu tetap kelihatan.'],
   ],
   [
     ['Di rubrik 1 sampai 4, target minimal tiap poin adalah...', ['3', '1', 'Harus 4 semua'], 0, 'Nilai 3 berarti sudah baik. Poin di bawah 3 yang diperbaiki duluan.'],
-    ['Tiga pertanyaan umpan balik menurut Hattie & Timperley (2007) adalah...', ['Siapa, kapan, di mana', 'Targetku apa, sejauh mana aku sekarang, langkah berikutnya apa', 'Berapa halaman, berapa warna, berapa huruf'], 1, 'Tiga pertanyaan ini membantu kamu tahu posisi sekarang dan langkah berikutnya.'],
+    ['Tiga pertanyaan umpan balik menurut Hattie & Timperley (2007) adalah...', ['Siapa, kapan, di mana', 'Targetku apa, sejauh mana aku sekarang, langkah berikutnya apa', 'Berapa jumlah halamannya, berapa warnanya, dan berapa jenis hurufnya'], 1, 'Tiga pertanyaan ini membantu kamu tahu posisi sekarang dan langkah berikutnya.'],
   ],
 ];
 const fqs = (i) => [[...CQ[i], CQW[i]], ...FQX[i]];
@@ -6026,7 +7096,7 @@ const BD = [
   ['akt', 'Pemecah soal', 'Selesai 7 aktivitas', 'task', () => aN() == 7],
   ['sim', 'Perancang', 'Simulasi lolos semua cek', 'spark', () => S.simOk],
   ['desainer', 'Desainer', 'Selesai praktik di Canva', 'lap', () => prN() == 4],
-  ['juara', 'Juara', 'Nilai evaluasi 85+', 'star', () => S.ev.best >= 85],
+  ['juara', 'Juara', 'Nilai post-test 85+', 'star', () => S.ev.best >= 85],
   ['refleksi', 'Kenal diri', 'Mengisi refleksi', 'ref', () => S.rf.done],
 ];
 const bdN = () => BD.filter((b) => S.bd && S.bd[b[0]]).length;
@@ -6057,6 +7127,7 @@ function bdShow() {
   const el = document.getElementById('bdp');
   el.innerHTML = `<span class="md">${I(b[3])}</span><div><small>Lencana baru</small><b>${b[1]}</b></div>`;
   setTimeout(() => {
+    popY();
     el.classList.add('on');
     sfx('up');
   }, 300);
@@ -6068,26 +7139,21 @@ function bdShow() {
 
 /* ===== simulasi portofolio ===== */
 const SIMC = ['#1e4fb0', '#0f766e', '#7c3aed', '#be123c'],
-  SIMK = [
-    ['Poster acara kampus', 1],
-    ['Logo UMKM', 1],
-    ['Feed Instagram organisasi', 1],
-    ['Foto liburan', 0],
-  ];
-const simD = () => S.sim || (S.sim = { nm: S.name || '', pos: 'Desainer Grafis', c: 0, f: 0, l: 0, k: [0, 1] });
+  simW = () => [...bidD().k.map((x) => [x, 1]), ['Foto liburan', 0]]; // [karya, relevan]
+const simD = () => S.sim || (S.sim = { nm: S.name || '', pos: kmTr('pos') || bidD().pos, c: 0, f: 0, l: 0, k: [0, 1] });
 function pmSeg() {
   const m = R.pm || 'steps';
   return `<div class="seg2" role="tablist"><button role="tab" aria-selected="${m == 'steps'}" class="${m == 'steps' ? 'on' : ''}" onclick="R.pm='steps';go('praktik',0,'b')">${I('task')} Langkah di Canva</button><button role="tab" aria-selected="${m == 'sim'}" class="${m == 'sim' ? 'on' : ''}" onclick="R.pm='sim';go('praktik',0,'f')">${I('spark')} Coba simulasi</button></div>`;
 }
 function simH() {
   const d = simD();
-  return `<div class="sim"><div class="simc">
+  return `${bidL()}<div class="sim"><div class="simc">
 <label>Nama<input class="inp" maxlength="28" value="${esc(d.nm)}" oninput="simD().nm=this.value;save();simU()"></label>
 <label>Posisi yang dilamar<input class="inp" maxlength="34" value="${esc(d.pos)}" oninput="simD().pos=this.value;save();simU()"></label>
 <span class="lb">Warna utama</span><div class="sw">${SIMC.map((c, j) => `<button style="--c:${c}" class="${d.c == j ? 'on' : ''}" aria-label="Warna ${j + 1}" onclick="simD().c=${j};save();only(this,'button');simU()"></button>`).join('')}</div>
 <span class="lb">Gaya huruf</span><div class="chips">${['Modern', 'Klasik'].map((x, j) => `<button class="chip ${d.f == j ? 'on' : ''}" onclick="simD().f=${j};save();only(this,'.chip');simU()">${x}</button>`).join('')}</div>
 <span class="lb">Tata letak</span><div class="chips">${['Kolom samping', 'Pita atas'].map((x, j) => `<button class="chip ${d.l == j ? 'on' : ''}" onclick="simD().l=${j};save();only(this,'.chip');simU()">${x}</button>`).join('')}</div>
-<span class="lb">Karya yang ditampilkan</span><div class="chips">${SIMK.map((k, j) => `<button class="chip ${d.k.includes(j) ? 'on' : ''}" onclick="simK(${j},this)">${k[0]}</button>`).join('')}</div>
+<span class="lb">Karya yang ditampilkan</span><div class="chips">${simW().map((k, j) => `<button class="chip ${d.k.includes(j) ? 'on' : ''}" onclick="simK(${j},this)">${k[0]}</button>`).join('')}</div>
 </div><div><div id="simv"></div><ul class="ckl" id="simf"></ul></div></div>`;
 }
 function simK(j, b) {
@@ -6106,7 +7172,7 @@ function simU() {
   if (!v) return;
   const d = simD(),
     ff = d.f ? "Georgia,'Times New Roman',serif" : 'Poppins,sans-serif',
-    ks = d.k.map((i) => SIMK[i]);
+    ks = d.k.map((i) => simW()[i]).filter(Boolean);
   v.innerHTML = `<div class="pvw l${d.l}" style="--tc:${SIMC[d.c]};font-family:${ff}"><div class="pvh"><span class="pva">${esc((d.nm || '?').trim()[0] || '?').toUpperCase()}</span><div><b>${esc(d.nm || 'Namamu')}</b><small>${esc(d.pos || 'Posisi yang kamu lamar')}</small></div></div><div class="pvb"><span class="pvt">Karya pilihan</span><div class="pvk">${ks.map((k) => `<div class="${k[1] ? '' : 'bad'}"><i></i><span>${k[0]}</span></div>`).join('') || '<span class="small">Belum ada karya dipilih.</span>'}</div><div class="pvc">email@contoh.com · linkedin.com/in/namamu</div></div></div>`;
   const good = ks.filter((k) => k[1]).length,
     bad = ks.some((k) => !k[1]);
@@ -6159,7 +7225,7 @@ new MutationObserver(() => document.querySelectorAll('[data-type]:not([data-type
 const AD = [
   'Pilih satu jawaban yang paling pas soal fungsi portofolio.',
   'Susun lima bagian portofolio dari awal sampai akhir.',
-  'Kamu pelamar desainer. Singkirkan dua berkas yang tidak nyambung.',
+  'Ada lima berkas. Singkirkan dua yang tidak nyambung dengan posisinya.',
   'Bandingkan dua desain, pilih yang lebih enak dibaca.',
   'Pasangkan lima istilah dengan pengertiannya.',
   'Lima pernyataan. Tebak benar atau salah.',
@@ -6951,15 +8017,22 @@ function cvData() {
   const d = S.st || {};
   const k = d.kontak || {};
   const li = (a) => (a || []).filter((x) => x && x.t && x.t.trim());
+  // yang masih kosong di Studio diisi dari tugas materi (S.km)
+  const sk = (d.skill || []).filter((x) => x && String(x).trim()),
+    ky = (d.karya || []).filter((x) => x && (x.t || x.p || x.img)),
+    kk = [0, 1, 2]
+      .map(kmK)
+      .filter((o) => o.t.trim())
+      .map((o) => ({ t: o.t.trim(), p: [o.p, o.h].map((x) => x.trim()).filter(Boolean).map((x) => kmDot(up1(x))).join(' ') }));
   return {
-    nm: (d.nm || S.name || '').trim(),
-    pos: (d.pos || '').trim(),
-    bio: (d.bio || '').trim(),
+    nm: (d.nm || kmNl() || '').trim(),
+    pos: (d.pos || kmTr('pos') || '').trim(),
+    bio: (d.bio || kmBio() || '').trim(),
     foto: d.foto || '',
     edu: li(d.edu),
     exp: li(d.exp),
-    skill: (d.skill || []).slice(0, 8),
-    karya: (d.karya || []).slice(0, 6),
+    skill: (sk.length ? sk : kmSk()).slice(0, 8),
+    karya: (ky.length ? ky : kk).slice(0, 6),
     kontak: [['Email', k.em], ['WhatsApp', k.hp], ['LinkedIn', k.li], ['Web', k.web]].filter((r) => r[1] && r[1].trim()),
   };
 }
@@ -7117,8 +8190,10 @@ function cvMake(key, tp) {
       const x = 90 + (j % cols) * (bw + gx),
         y = top + Math.floor(j / cols) * (bh + 100);
       el.push(cvI(x, y, bw, bh, k.img || '', { rad: tp == 2 ? 6 : 18 }));
-      el.push(cvT(x, y + bh + 14, bw, k.t || 'Judul karya', 20, Object.assign({}, H, { lh: 1.25 }, ph(k.t))));
-      el.push(cvT(x, y + bh + 44, bw, k.p || 'Peranmu dan hasilnya', 16, Object.assign({}, B, ph(k.p))));
+      const tt = cvT(x, y + bh + 14, bw, k.t || 'Judul karya', 20, Object.assign({}, H, { lh: 1.25 }, ph(k.t)));
+      el.push(tt);
+      // judul yang jadi dua baris mendorong keterangannya ke bawah
+      el.push(cvT(x, y + bh + 19 + Math.max(25, cvEst(tt)), bw, k.p || 'Peranmu dan hasilnya', 16, Object.assign({}, B, ph(k.p))));
     });
   }
   if (key == 'kontak') {
@@ -7167,15 +8242,15 @@ function imgPut(url) {
   );
 }
 // semua tempat foto di data Studio (baru dan lama)
-function imgRefs(fn) {
-  const d = S.cv;
+function imgRefs(fn, s = S) {
+  const d = s.cv;
   if (d) {
     (d.up || []).forEach((u) => u && fn(u, 's'));
     (d.pg || []).forEach((p) => (p.el || []).forEach((e) => e && e.t == 'img' && fn(e, 'src')));
   }
-  if (S.st) {
-    if (S.st.foto) fn(S.st, 'foto');
-    (S.st.karya || []).forEach((k) => k && k.img && fn(k, 'img'));
+  if (s.st) {
+    if (s.st.foto) fn(s.st, 'foto');
+    (s.st.karya || []).forEach((k) => k && k.img && fn(k, 'img'));
   }
 }
 // pindahkan foto yang masih tersimpan langsung (data:) ke IndexedDB; yang sama cukup disimpan sekali
@@ -8052,7 +9127,7 @@ function cvPan() {
     H = `<p class="cedlb">Gaya template</p><div class="cedtpl">${CVTP.map((x, j) => {
       const p = cvMake('sampul', j);
       return `<button class="${d.tp == j ? 'on' : ''}" onclick="cvTpl(${j})"><span class="cedthi">${cvPgH(p)}</span><b>${x.n}</b><small>${x.d}</small></button>`;
-    }).join('')}</div><p class="cedhint">Ganti template mengganti semua halaman. Isi dari Studio lama dan namamu dipakai otomatis.</p>
+    }).join('')}</div><p class="cedhint">Ganti template mengganti semua halaman. Nama, profil, skill, dan karya diisi dari tugas yang kamu tulis di materi.</p>
 <p class="cedlb">Tambah halaman jadi</p><div class="cedpgl">${CVPG.map((p) => `<button onclick="cvPgAdd('${p[0]}')"><span class="cedthi">${p[0] == 'kosong' ? `<div class="cvpg" style="background:${T.bg}"></div>` : cvPgH(cvMake(p[0], d.tp))}</span><small>${p[1]}</small></button>`).join('')}</div>`;
   }
   if (t == 'el')
@@ -8253,7 +9328,7 @@ const CRX = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|rgba?\(\s*[\d.]+[\s,]+
 const THSH = ['background', 'border', 'border-color', 'border-top', 'border-right', 'border-bottom', 'border-left', 'outline', 'text-decoration', 'mask'];
 const THTX = /^(color|caret-color|-webkit-text-fill-color|text-decoration-color|text-emphasis-color|--ink|--mute|--pd)$/;
 // dokumen (halaman Studio, buku contoh portofolio) tetap putih seperti kertas
-const THKEEP = /\.(stpg|stin|std[12]|pg[a-z0-9]*|iv[a-z0-9]*|cvp[a-z0-9]*)\b/;
+const THKEEP = /\.(stpg|stin|std[12]|pg[a-z0-9]*|iv[a-z0-9]*|cvp[a-z0-9]*|cmp|e7[a-z]|vm[AB]|pv[whabtkc])\b/;
 const THFILE = location.protocol == 'file:'; // stylesheet dari file lokal tidak bisa dibaca CSSOM
 const MQD = matchMedia('(prefers-color-scheme: dark)');
 let THK = 0, // 0 terang, 1 gelap (yang sedang dipakai)
@@ -8367,6 +9442,7 @@ function thScan() {
         const p = r.style[i],
           v = r.style.getPropertyValue(p);
         CRX.lastIndex = 0;
+        if (p == '--on') continue; // teks di atas tombol biru tetap putih
         if (keepTx && THTX.test(p)) continue;
         if (v && (CRX.test(v) || (THTX.test(p) && THVAR.test(v)))) THO.push([r.style, p, v, r.style.getPropertyPriority(p)]);
       }
@@ -8404,7 +9480,7 @@ function thEl(el, on) {
 }
 function thTree(root, on) {
   if (root.nodeType != 1) return;
-  const ok = (e) => !(e instanceof SVGElement) && !e.closest('.stpg,.pg,.ivs,.cvpg,.cedcol,.cedbgs,.cedlys');
+  const ok = (e) => !(e instanceof SVGElement) && !e.closest('.stpg,.pg,.ivs,.cvpg,.cedcol,.cedbgs,.cedlys,.tugpv,.cmp,.e7m,.vmA,.vmB,.pvw');
   if (root.hasAttribute('style') && ok(root)) thEl(root, on);
   root.querySelectorAll('[style]').forEach((e) => ok(e) && thEl(e, on));
 }
@@ -9137,10 +10213,10 @@ function radSheet() {
   const r = cur.r;
   const L = [
     ['home', 'Beranda', r == 'home', "go('home')", 0],
-    ['book', 'Materi', r == 'materi', "go('materi',firstM())", 0],
+    preOk() ? ['book', 'Materi', r == 'materi', "go('materi',firstM())", 0] : ['bulb', 'Pre-test', r == 'pre', "go('pre')", 0],
     ['task', 'Aktivitas', r == 'akt' || /^a\d$/.test(r), "go('akt')", lock('akt')],
     ['lap', 'Praktik', r == 'praktik', "go('praktik')", lock('praktik')],
-    ['flag', 'Evaluasi', r == 'evaluasi', "go('evaluasi')", lock('evaluasi')],
+    ['flag', 'Post-test', r == 'evaluasi', "go('evaluasi')", lock('evaluasi')],
     ['ref', 'Refleksi', r == 'refleksi', "go('refleksi')", lock('refleksi')],
     ['star', 'Rapor', r == 'rapor', "go('rapor')", 0],
     ['spark', 'Studio', r == 'studio', "go('studio')", 0],

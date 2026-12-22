@@ -21,9 +21,13 @@ step='turBeranda';await p.waitForTimeout(1800);if(await p.locator('#tour').count
 if(await p.evaluate(()=>document.getElementById('sh').classList.contains('on'))){await shot('intro_sheet');await p.evaluate(()=>closeSh());await idle()}
 if(await p.locator('#view button',{hasText:'Tonton intro'}).count()){await tap('#view button','Tonton intro');await p.waitForTimeout(800);await shot('intro_dari_beranda');await p.evaluate(()=>closeSh());await idle();await p.evaluate(()=>go('home'));await idle()}
 if(await p.evaluate(()=>cur.r!='materi'&&cur.r!='pre'))await tap('#view button','Mulai belajar');
-step='tesAwal';await expect(()=>cur.r=='pre','harusnya masuk Tes awal');await shot('pre_intro');await tap('#view .pf .btn','Mulai tes awal');
-for(let j=0;j<8;j++){await tap(`#view .op >> nth=${j%4}`);if(j==0)await shot('pre_q');await tap('#view .pf .btn',/Soal berikutnya|Selesai/)}
-for(let k=0;k<30;k++){if(await p.evaluate(()=>S.pre.done))break;await p.waitForTimeout(150)}await idle();await shot('pre_hasil');await expect(()=>S.pre.done&&S.pre.sc!=null,'nilai tes awal tidak tersimpan');
+step='tesAwal';await expect(()=>cur.r=='pre','harusnya masuk Pre-test');await shot('pre_intro');await tap('#view .pf .btn','Mulai pre-test');
+const NQ=await p.evaluate(()=>QZ.length);
+for(let j=0;j<NQ;j++){await tap(`#view .op >> nth=${j%4}`);if(j==0)await shot('pre_q');
+ // keluar di tengah jalan: jawaban harus tersimpan dan bisa dilanjutkan
+ if(j==4){await tap('#view .pf .btn',/Soal berikutnya/);await p.reload();await p.waitForTimeout(800);for(let k=0;k<80;k++){if(!await p.evaluate(()=>!!document.getElementById('splash')))break;await p.waitForTimeout(150)}await idle();await p.evaluate(()=>go('pre'));await idle();await expect(()=>/soal 6/.test(document.querySelector('#view .pf .btn').textContent),'pre-test tidak bisa dilanjutkan dari soal terakhir');await tap('#view .pf .btn','Lanjut dari soal');continue}
+ await tap('#view .pf .btn',/Soal berikutnya|Selesai/)}
+for(let k=0;k<30;k++){if(await p.evaluate(()=>S.pre.done))break;await p.waitForTimeout(150)}await idle();await shot('pre_hasil');await expect(()=>S.pre.done&&S.pre.sc!=null&&S.pre.a.length==QZ.length&&S.pre.sc==qPct(S.pre.a),'nilai pre-test tidak tersimpan');
 await tap('#view .pf .btn','Mulai Materi 1');
 await expect(()=>cur.r=='materi'&&cur.i==0,'harusnya masuk Materi 1');
 step='turMateri';await p.waitForTimeout(1800);if(await p.locator('#tour').count()){let k=0;while(await p.locator('#tour').count()&&k<10){await shot('tur_materi_'+k);await tap('#tour .tnx');k++;await p.waitForTimeout(300)}}else fail.push('tur materi tidak muncul');
@@ -49,7 +53,7 @@ if(await p.evaluate(()=>cur.r!='akt'))await p.evaluate(()=>go('akt'));await idle
 const actv=async k=>{await p.evaluate(k=>go(k),k);await idle();step=k;await shot(k+'_awal')};
 await actv('a1');await tap('#view .op >> nth=1');await shot('a1_salah');await tap('#view .op >> nth=0');await expect(()=>S.a.a1,'a1 belum selesai');await shot('a1_benar');
 await actv('a2');for(const x of [0,1,2,3,4]){const t=await p.evaluate(x=>A2O[x],x);await tap('#view .kc',t)}await expect(()=>S.a.a2,'a2 belum selesai');await shot('a2_benar');
-await actv('a3');await tap('#view .kc, #view .cards button','Piagam');await tap('#view .kc, #view .cards button','Surat keterangan');await shot('a3_pilih');
+await actv('a3');await tap('#view .kc, #view .cards button','Piagam');await tap('#view .kc, #view .cards button','Album foto');await shot('a3_pilih');
  const cek=p.locator('#view button',{hasText:/Cek|Periksa/});if(await cek.count())await tap('#view button',/Cek|Periksa/);await expect(()=>S.a.a3,'a3 belum selesai');await shot('a3_benar');
 await actv('a4');await tap('#view .vm >> nth=0');await tap('#view .vm >> nth=1');await expect(()=>S.a.a4,'a4 belum selesai');await shot('a4_benar');
 await actv('a5');for(let j=0;j<5;j++){const [l,r]=await p.evaluate(j=>M5[j],j);await tap('#view .mt > div:first-child button',l);await tap('#view .mt > div:last-child button',r)}await expect(()=>S.a.a5,'a5 belum selesai');await shot('a5_benar');
@@ -59,9 +63,9 @@ step='praktik';await p.evaluate(()=>go('praktik'));await idle();await shot('prak
 for(let j=0;j<4;j++){await tap(`#view .steps button >> nth=${j}`);const cb=p.locator('#view label, #view .chk, #view button',{hasText:/Tandai/}).first();await cb.click();await idle();await shot('praktik_'+j)}
 await expect(()=>prN()==4,'praktik belum 4 langkah');
 step='simulasi';await tap('#view button','Coba simulasi');await shot('simulasi');await tap('#view button','Langkah di Canva');
-step='evaluasi';await p.evaluate(()=>go('evaluasi'));await idle();await shot('evaluasi');
-for(let j=0;j<8;j++){const a=await p.evaluate(j=>QZ[j][2],j);await tap(`#view .op >> nth=${a}`);if(j<2)await shot('ev_'+j);await tap('#view .pf button, #view button',/berikutnya|Lihat hasil|Selesai/i)}
-for(let k=0;k<40;k++){if(await p.evaluate(()=>S.ev.tries>0))break;await p.waitForTimeout(150)}await idle();await p.waitForTimeout(1500);await shot('evaluasi_hasil');await expect(()=>S.ev.best==100,'nilai evaluasi bukan 100 padahal semua benar');await expect(()=>!!document.querySelector('.cmpx'),'perbandingan tes awal tidak muncul');
+step='evaluasi';await p.evaluate(()=>go('evaluasi'));await idle();await shot('evaluasi');await tap('#view .pf .btn','Mulai post-test');
+for(let j=0;j<NQ;j++){const a=await p.evaluate(()=>{const e=R.ev,q=evJ(e);return e.x[q].indexOf(QZ[q][2])});await tap(`#view .op >> nth=${a}`);if(j<2)await shot('ev_'+j);await tap('#view .pf button, #view button',/berikutnya|Lihat hasil|Selesai/i)}
+for(let k=0;k<40;k++){if(await p.evaluate(()=>S.ev.tries>0))break;await p.waitForTimeout(150)}await idle();await p.waitForTimeout(1500);await shot('evaluasi_hasil');await expect(()=>S.ev.best==100,'nilai post-test bukan 100 padahal semua benar');await expect(()=>!!document.querySelector('.cmpx'),'perbandingan pre-test tidak muncul');
 step='refleksi';await p.evaluate(()=>go('refleksi'));await idle();
 const tas=p.locator('#view textarea');for(let j=0;j<await tas.count();j++)await tas.nth(j).fill('Saya jadi paham cara menyusun portofolio yang rapi.');
 await p.evaluate(()=>{document.querySelectorAll('#view .rg, #view [data-r]').length});

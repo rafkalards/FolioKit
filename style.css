@@ -11416,9 +11416,12 @@ canvas#cf.on {
     overflow: visible;
   }
   .pside .btn {
-    flex: 1;
-    padding: 10px;
-    font-size: 14px;
+    flex: 1 1 auto;
+    width: auto;
+    padding: 10px 8px;
+    font-size: 13px;
+    gap: 6px;
+    white-space: nowrap;
   }
   .pside .btn:nth-of-type(n + 3) {
     display: none;
@@ -11582,7 +11585,7 @@ canvas#cf.on {
 }
 
 /* ===== Pembuka tes awal: latar gradasi + ilustrasi 3D kartu soal ===== */
-.scr[data-r='pre'] .pane > .pb:has(.pre3d) {
+.scr:is([data-r='pre'], [data-r='evaluasi']) .pane > .pb:has(.pre3d) {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -14581,7 +14584,7 @@ html.lite .js .ji::after {
   width: 6em;
   height: 13em;
   z-index: 3;
-  transform: translate(56em, 3.8em);
+  transform: translate(55.5em, -1.2em);
   animation: ivPath 6.6s 0.6s linear both;
 }
 .ivw4 .ivrk {
@@ -14590,34 +14593,41 @@ html.lite .js .ji::after {
 }
 @keyframes ivPath {
   0% {
-    transform: translate(3em, 7.8em);
+    transform: translate(2.5em, 7.8em);
   }
-  11% {
-    transform: translate(9.9em, 2.8em);
+  10% {
+    transform: translate(7.75em, 2.8em);
   }
-  23%,
-  27% {
-    transform: translate(16em, -2.2em);
+  20%,
+  23% {
+    transform: translate(13em, -2.2em);
   }
-  38% {
-    transform: translate(22.6em, 2.8em);
+  30.5% {
+    transform: translate(18.25em, 2.8em);
   }
-  50%,
-  54% {
-    transform: translate(30em, 7.8em);
+  38%,
+  41% {
+    transform: translate(23.5em, 7.8em);
   }
-  65% {
-    transform: translate(37em, 1.8em);
+  49% {
+    transform: translate(29em, 2.3em);
+  }
+  57%,
+  61% {
+    transform: translate(34.5em, -3.2em);
+  }
+  69% {
+    transform: translate(39.75em, 1.8em);
   }
   77%,
   81% {
-    transform: translate(44em, -4.2em);
+    transform: translate(45em, 6.8em);
   }
-  90% {
-    transform: translate(51.5em, 0.2em);
+  90.5% {
+    transform: translate(50.25em, 2.8em);
   }
   100% {
-    transform: translate(56em, 3.8em);
+    transform: translate(55.5em, -1.2em);
   }
 }
 /* --- adegan 5: dipanggil interview --- */
@@ -16074,4 +16084,539 @@ html.lite .js .ji::after {
 #nmI[aria-invalid='true'] {
   border-color: #dc2626;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+/* ===== Isi materi: kotak langkah, daftar, dan perbandingan ===== */
+.pbx {
+  margin-top: 14px;
+}
+.s-txt .pbx {
+  max-width: 660px;
+}
+.s-box ol {
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pbx li,
+.pbx p,
+.s-txt .pbx p {
+  font-size: 15px;
+  line-height: 1.55;
+  max-width: none;
+}
+.pbx ol li::marker {
+  font-weight: 700;
+  color: var(--p);
+}
+
+/* ===== Bidang kerja yang diincar ===== */
+.bidl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 12px;
+  background: var(--pl);
+  color: var(--pd);
+  font-size: 13px;
+}
+.bidl svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.bidl span {
+  flex: 1;
+  min-width: 0;
+}
+.bidl .link {
+  min-height: 32px;
+  padding: 4px 8px;
+}
+.bidg button[aria-pressed='true'] {
+  border-color: var(--p);
+  background: var(--pl);
+}
+.nmb {
+  flex: 1 1 100%;
+}
+.nmb .chip {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+/* ===== Tugas portofolio tiap materi ===== */
+.tug {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tugt {
+  font: 600 17px Poppins;
+  color: var(--pd);
+}
+.tugd {
+  margin: -6px 0 2px;
+}
+.tugl {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.tugl .inp {
+  font-weight: 400;
+}
+.tug textarea.inp {
+  min-height: 0;
+  line-height: 1.45;
+}
+.tug .inp:placeholder-shown {
+  text-overflow: ellipsis;
+}
+.tug2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tugw {
+  padding: 10px 12px 12px;
+  border-radius: 14px;
+  background: var(--card2);
+  border: 1px solid var(--line);
+}
+.tugo {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.tugo .fb,
+.tugo .pbx {
+  margin-top: 0;
+  animation: none;
+}
+.tugb h4 span {
+  flex: 1;
+  min-width: 0;
+}
+.tugb h4 .link {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 6px;
+  font: 600 13px Inter;
+}
+.tugb h4 .link svg {
+  width: 15px;
+  height: 15px;
+}
+.tugb p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.tugcs {
+  gap: 20px;
+}
+.tugcl {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tugpv {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid #d6e4f7;
+}
+.tugpv b {
+  font: 700 20px Poppins;
+}
+.tugpv span {
+  font-size: 15px;
+}
+.bhn {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+@media (max-width: 760px) {
+  .tug2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== Pre-test, post-test, dan rapor ===== */
+/* alur belajar di halaman awal: enam tahap */
+.jrn {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+@media (max-width: 760px) {
+  .js b {
+    font-size: 11px;
+  }
+  .js small {
+    font-size: 10.5px;
+  }
+}
+.cmpt {
+  flex: 1 1 100%;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+.rpt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.rpt th,
+.rpt td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  vertical-align: middle;
+}
+.rpt thead th {
+  font: 600 12px Inter, sans-serif;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.rpt th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.rpt .link {
+  padding: 2px 0;
+  text-align: left;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.rpt td {
+  width: 5.4em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rpt td.ok {
+  color: #15803d;
+}
+.rpt td.lo {
+  color: #b91c1c;
+}
+.rpt td.nil {
+  color: var(--mute);
+  font-weight: 400;
+}
+.rvl {
+  display: grid;
+  gap: 8px;
+}
+.rvq {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.rvq summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.rvq summary::-webkit-details-marker {
+  display: none;
+}
+.rvq summary span {
+  flex: 1;
+  min-width: 0;
+}
+.rvq summary svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--mute);
+  transition: transform 0.2s;
+}
+.rvq[open] summary svg {
+  transform: rotate(180deg);
+}
+.rvq > div {
+  display: grid;
+  gap: 8px;
+  padding: 0 14px 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.rvn,
+.rvy {
+  display: flex;
+  gap: 8px;
+}
+.rvn svg,
+.rvy svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin-top: 3px;
+}
+.rvn svg {
+  color: var(--no);
+}
+.rvy svg {
+  color: var(--ok);
+}
+@media (max-width: 760px) {
+  .rpt {
+    font-size: 13px;
+  }
+  .rpt th,
+  .rpt td {
+    padding: 7px 4px;
+  }
+  .rpt td {
+    width: 4.4em;
+  }
+  .rpt thead th {
+    font-size: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .pside .btn svg {
+    display: none;
+  }
+}
+/* HP pendek: gambar hiasan pembuka tes dilewati supaya keterangannya langsung kebaca */
+@media (max-width: 760px) and (max-height: 700px) {
+  .pre3d {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .mprog .hide-m {
+    display: none;
+  }
+}
+/* kartu bolak-balik setinggi isinya, supaya penjelasan yang panjang tidak terpotong */
+.flip {
+  height: auto;
+}
+.fi {
+  display: grid;
+  min-height: 150px;
+}
+.ff,
+.fbk {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.fbk {
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+/* keterangan rubrik di bawah baris penilaian 1-4 */
+.rbd {
+  grid-column: 1 / -1;
+  margin: -4px 0 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--card2);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+.rbd b {
+  color: var(--p);
+}
+.rbd span {
+  display: block;
+  padding-left: 16px;
+  text-indent: -16px;
+}
+#rfb {
+  flex: none;
+}
+.exw .rbd {
+  background: var(--card);
+}
+
+/* ===== Kotak contoh di HP: tingginya ikut isi supaya tulisan panjang tidak terpotong ===== */
+@media (max-width: 760px) {
+  .cmp {
+    display: grid;
+    aspect-ratio: auto;
+    min-height: 190px;
+  }
+  .cmp > div {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .pvw {
+    aspect-ratio: auto;
+    min-height: 220px;
+  }
+  .e7p {
+    aspect-ratio: auto;
+    min-height: 74px;
+  }
+  .pvw.l0 .pvh {
+    padding: 14px 8px;
+  }
+  .pvh b {
+    font-size: 13.5px;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+}
+.vph .pl {
+  flex: none;
+}
+.vmA b {
+  width: fit-content;
+  margin-bottom: 6px;
+}
+@media (max-width: 760px) {
+  .vph {
+    gap: 8px;
+    padding: 10px;
+  }
+  .vph .pl {
+    width: 44px;
+    height: 44px;
+  }
+  .vph b {
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+}
+.vord em {
+  flex: none;
+}
+@media (max-width: 340px) {
+  .vord {
+    left: 56%;
+    width: 42%;
+    gap: 5px;
+  }
+  .vol {
+    left: 56% !important;
+    font-size: 11px !important;
+  }
+  .pf .btn {
+    padding-inline: 10px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .vph b {
+    font-size: 12.5px;
+  }
+  .vph small {
+    display: none;
+  }
+}
+html.dark :is(input, textarea)::placeholder {
+  color: rgba(214, 226, 255, 0.62);
+}
+html.dark .tick {
+  border-color: rgba(168, 190, 245, 0.3);
+}
+html.dark .tick:not(.on) .bx {
+  border-color: rgba(168, 190, 245, 0.6);
+}
+html.dark .tick.on {
+  border-color: var(--ok);
+}
+
+/* ===== Pesan singkat dan lencana baru: di atas baris tombol (posisinya dihitung popY() di script.js) ===== */
+.toast {
+  left: 16px;
+  right: 16px;
+  bottom: max(var(--popy, 20px), env(safe-area-inset-bottom));
+  width: -moz-fit-content;
+  width: fit-content;
+  margin: 0 auto;
+  transform: translateY(20px);
+}
+.toast.on {
+  transform: none;
+}
+#bdp {
+  bottom: max(var(--popy, 20px), env(safe-area-inset-bottom));
+}
+@media (max-width: 1100px) {
+  #bdp {
+    bottom: calc(max(var(--popy, 20px), env(safe-area-inset-bottom)) + var(--toh, 0px));
+  }
+}
+
+/* ===== Peta konsep: tombol panel kanan tetap satu baris ===== */
+.kpan .pf {
+  gap: 8px;
+}
+.kpan .pf .row {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+@media (min-width: 761px) {
+  .kpan .pf {
+    flex-wrap: wrap;
+  }
+  .kpan .pf .btn {
+    padding: 10px 15px;
+    font-size: 14px;
+  }
+  .kpan .pf .btn.sm {
+    padding: 9px 12px;
+  }
+}
+/* Pintasan di tablet dan laptop kecil: label tidak terpotong */
+@media (min-width: 900px) and (max-width: 1240px) {
+  .hqk .qk {
+    gap: 5px;
+  }
+  .hqk .qki {
+    padding-left: 1px;
+    padding-right: 1px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1000px) {
+  .home2 .hqk .qki .qtx b {
+    font-size: 10px;
+    letter-spacing: -0.02em;
+  }
+  .home2 .hqk .qki .qic {
+    width: 36px;
+    height: 36px;
+  }
+}
+/* Pembuka pre-test dan post-test di tema gelap: cahaya latar diredupkan supaya tulisan kecil tetap terbaca */
+html.dark .scr:is([data-r='pre'], [data-r='evaluasi']) .pane > .pb:has(.pre3d) {
+  background:
+    radial-gradient(60% 70% at 88% 12%, rgba(124, 58, 237, 0.16), transparent 70%),
+    radial-gradient(60% 70% at 10% 92%, rgba(59, 130, 246, 0.14), transparent 70%);
+}
+html.dark .prei > div {
+  background: rgba(20, 30, 62, 0.42);
+  box-shadow: inset 0 0 0 1.5px rgba(168, 190, 245, 0.22);
+}
+html.dark .prei small,
+html.dark .pretip {
+  color: #cdd8f2;
 }
