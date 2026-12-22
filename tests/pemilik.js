@@ -1,6 +1,6 @@
-// Akun pemilik: kata sandi yang benar membuka semua bagian, yang salah tetap terkunci, dan data pengguna di perangkat yang sama
-// (progres dan foto Studio) tidak ikut berubah. Kata sandinya dibuat acak di sini lalu dipasang lewat tests/sandi.js ke salinan
-// script.js, jadi script.js yang asli tidak tersentuh. Dijalankan di HP dan laptop sekaligus. Di mesin Safari: tambahkan webkit.
+// Akun pemilik: PIN yang benar membuka semua bagian, yang salah tetap terkunci, dan data pengguna di perangkat yang sama
+// (progres dan foto Studio) tidak ikut berubah. PIN tes di bawah dipasang lewat tests/sandi.js ke salinan script.js,
+// jadi script.js yang asli tidak tersentuh. Dijalankan di HP dan laptop sekaligus. Di mesin Safari: tambahkan webkit.
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
@@ -11,38 +11,37 @@ const mesin = require('playwright')[process.argv[2] || 'chromium'];
 const ROOT = path.resolve(__dirname, '..');
 const TMP = path.join(__dirname, 'out', 'pemilik-' + process.pid);
 const VP = { hp: [390, 844, true], lap: [1366, 768, false] };
-const acak = () => 'Uji ' + crypto.randomBytes(9).toString('base64');
-const KATA = acak();
+const PIN = '480613'; // hanya untuk salinan di tes ini
 const TIPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png' };
 let U = '';
 
-// tiga salinan script.js: /a/ dengan kata sandi, /b/ setelah kata sandinya diganti, /kosong/ belum ada kata sandi
+// tiga salinan script.js: /a/ dengan PIN, /b/ setelah PIN-nya diganti, /kosong/ belum ada PIN
 function siapkan() {
   fs.mkdirSync(TMP, { recursive: true });
   const alat = path.join(ROOT, 'tests', 'sandi.js');
-  for (const [n, arg, isi] of [['a', 'pasang', `${KATA}\n${KATA}\n`], ['b', 'pasang', 'kata sandi baru\nkata sandi baru\n'], ['kosong', 'hapus', '']]) {
+  for (const [n, arg, isi] of [['a', 'pasang', `${PIN}\n${PIN}\n`], ['b', 'pasang', '123456\n123456\n'], ['kosong', 'hapus', '']]) {
     const f = path.join(TMP, n + '.js');
     fs.copyFileSync(path.join(ROOT, 'script.js'), f);
     execFileSync(process.execPath, [alat, arg, f], { input: isi });
   }
   const a = fs.readFileSync(path.join(TMP, 'a.js'), 'utf8');
-  if (a.includes(KATA)) throw new Error('kata sandi tertulis apa adanya di script.js');
-  // kata sandi yang dibuatkan alat harus sama dengan yang dipasang
+  if (a.includes(PIN)) throw new Error('PIN tertulis apa adanya di script.js');
+  // PIN yang dibuatkan alat harus sama dengan yang dipasang
   {
     const f = path.join(TMP, 'acak.js');
     fs.copyFileSync(path.join(ROOT, 'script.js'), f);
     const v = (/^ {4}(\S+)$/m.exec(execFileSync(process.execPath, [alat, 'acak', f], { encoding: 'utf8' })) || [])[1] || '',
       [, g, n, h] = /const SANDI = \{ g: '(\w+)', n: (\d+), h: '(\w+)' \};/.exec(fs.readFileSync(f, 'utf8'));
-    if (!/^[a-z]+-[a-z]+-[a-z]+-\d\d$/.test(v) || crypto.pbkdf2Sync(v, g, +n, 32, 'sha256').toString('hex') != h) throw new Error('kata sandi acak tidak cocok dengan yang dipasang');
+    if (!/^\d{6}$/.test(v) || crypto.pbkdf2Sync(v, g, +n, 32, 'sha256').toString('hex') != h) throw new Error('PIN acak tidak cocok dengan yang dipasang');
   }
-  for (const isi of ['pendek\npendek\n', 'kata sandi satu\nkata sandi dua\n']) {
+  for (const isi of ['48061\n48061\n', '48o613\n48o613\n', '480613\n480614\n', '\n\n']) {
     let gagal = false;
     try {
       execFileSync(process.execPath, [alat, 'pasang', path.join(TMP, 'a.js')], { input: isi });
     } catch (e) {
       gagal = true;
     }
-    if (!gagal || fs.readFileSync(path.join(TMP, 'a.js'), 'utf8') !== a) throw new Error('alat kata sandi menerima isian yang salah');
+    if (!gagal || fs.readFileSync(path.join(TMP, 'a.js'), 'utf8') !== a) throw new Error('alat PIN menerima isian yang salah: ' + JSON.stringify(isi));
   }
 }
 
@@ -102,42 +101,48 @@ async function langkah(c, m, gagal) {
       return S.cv.up[S.cv.up.length - 1].s;
     });
 
-  // 1. belum ada kata sandi: menunya tidak tampil sama sekali
+  // 1. belum ada PIN: menunya tidak tampil sama sekali
   let p = await buka(c, U + 'kosong/', false);
   await p.evaluate(() => (Object.assign(S, { started: 1, name: 'Dina', iv: 1, tour: { home: 1, materi: 1 }, pre: { done: 1, sc: 50, skip: 0 }, md: { 0: 1, 1: 1 } }), save(), go('home')));
   if (m) await p.click('.tmenu');
-  cek('tanpa kata sandi: menu tidak tampil', !(await p.evaluate(() => document.querySelector('[data-k=owner]') || document.querySelector('#sh').textContent.includes('Akun pemilik'))));
+  cek('tanpa PIN: menu tidak tampil', !(await p.evaluate(() => document.querySelector('[data-k=owner]') || document.querySelector('#sh').textContent.includes('Akun pemilik'))));
   await p.close();
 
   // 2. pengguna biasa dengan progres dan satu foto Studio, juga lewat alamat ?pemilik
   p = await buka(c, U + 'a/?pemilik', false);
   cek('pengguna harus terkunci', await p.evaluate(() => !ROLE.owner && !prv() && !!lock('akt') && !!lock('materi', 3)));
-  cek('pengguna tanpa tanda pemilik', !(await ada(p, '#owt, #pvt, .phint, .stag')));
+  cek('pengguna tanpa tanda pemilik', !(await ada(p, '#owt, .stag')));
   const foto = await fotoBaru(p);
   const asli = await p.evaluate(() => localStorage.getItem('pdc_v10:guest'));
   cek('foto pengguna masuk IndexedDB', /^idb:/.test(foto));
 
-  // 3. form kata sandi: kosong, salah, lalu benar (spasi di ujung diabaikan, dikirim dengan Enter)
+  // 3. form PIN: kosong, kurang, salah, lalu benar (dikirim dengan Enter)
   await p.evaluate(() => go('home'));
   await menu(p, 'Akun pemilik');
   await p.click('#sh [type=submit]');
   cek('isian kosong ditolak', /belum diisi/.test(await p.textContent('#pmkH')));
-  await p.fill('#pmkI', 'kata sandi ngawur');
+  cek('papan angka di HP', (await p.getAttribute('#pmkI', 'inputmode')) == 'numeric');
+  await p.locator('#pmkI').pressSequentially('9a5 1');
+  cek('selain angka diabaikan', (await p.inputValue('#pmkI')) == '951');
+  await p.click('#sh [type=submit]');
+  cek('PIN kurang ditolak', /kurang 3 lagi/.test(await p.textContent('#pmkH')));
+  await p.fill('#pmkI', '951 37456');
+  cek('paling banyak 6 angka', (await p.inputValue('#pmkI')) == '951374');
   cek('pesan hilang saat mengetik lagi', (await p.textContent('#pmkH')) == '');
   await p.click('#sh [type=submit]');
   await p.waitForFunction(() => /salah/.test(document.getElementById('pmkH').textContent), null, { timeout: 15000 });
-  cek('salah kata sandi: tetap terkunci', await p.evaluate(() => !PMK && !!lock('akt') && !localStorage.getItem('pdc_pmk') && document.activeElement.id == 'pmkI'));
+  cek('salah PIN: tetap terkunci', await p.evaluate(() => !PMK && !!lock('akt') && !localStorage.getItem('pdc_pmk') && document.activeElement.id == 'pmkI'));
   await p.click('.pmkw .ib');
-  cek('tombol lihat kata sandi', (await p.getAttribute('#pmkI', 'type')) == 'text');
+  cek('tombol lihat PIN', (await p.getAttribute('#pmkI', 'type')) == 'text');
   await p.click('.pmkw .ib');
-  cek('tombol sembunyikan kata sandi', (await p.getAttribute('#pmkI', 'type')) == 'password');
-  await p.fill('#pmkI', KATA + ' ');
+  cek('tombol sembunyikan PIN', (await p.getAttribute('#pmkI', 'type')) == 'password');
+  await p.fill('#pmkI', PIN);
   await p.press('#pmkI', 'Enter');
   await siap(p, true);
   await p.waitForFunction(() => cur.r == 'home' && document.getElementById('toast').classList.contains('on'), null, { timeout: 8000 });
   cek('kabar setelah masuk', /masuk sebagai pemilik/.test(await p.textContent('#toast')));
   cek('masuk: semua terbuka, data terpisah', await p.evaluate(() => UID == 'pemilik' && prv() && !lock('refleksi') && !lock('materi', 7) && mN() == 0 && S.name == 'Pemilik'));
-  cek('kata sandi tidak tersimpan', await p.evaluate((k) => !JSON.stringify([{ ...localStorage }, { ...sessionStorage }]).includes(k), KATA));
+  cek('PIN tidak tersimpan', await p.evaluate((k) => !JSON.stringify([{ ...localStorage }, { ...sessionStorage }]).includes(k), PIN));
   cek('kalimat di Beranda', (await p.textContent('.hello .lead')) == 'Akun pemilik, semua bagian udah kebuka.');
   cek('tanda Pemilik', await ada(p, m ? '#owt' : '.stag'));
   cek('Beranda tanpa gembok', !(await ada(p, '.stg.lock, .sit.lk')));
@@ -180,9 +185,9 @@ async function langkah(c, m, gagal) {
   await p.reload({ waitUntil: 'load' });
   await siap(p, true).catch(() => gagal.push('keluar sendiri setelah dimuat ulang'));
 
-  // 9. kata sandi diganti: yang masuk dengan kata sandi lama otomatis keluar
+  // 9. PIN diganti: yang masuk dengan PIN lama otomatis keluar
   const p2 = await buka(c, U + 'b/');
-  cek('ganti kata sandi: otomatis keluar', await p2.evaluate(() => !PMK && UID == 'guest' && !!lock('akt')));
+  cek('ganti PIN: otomatis keluar', await p2.evaluate(() => !PMK && UID == 'guest' && !!lock('akt')));
   await p2.close();
 
   // 10. keluar lewat tanda Pemilik: kembali ke pengguna, progres, kunci, dan foto masih sama persis

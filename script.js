@@ -1420,12 +1420,12 @@ const save = () => {
     }, 300);
   }
 };
-/* Akun pemilik: masuk dengan kata sandi lewat menu Lainnya, lalu semua bagian terbuka. Kata sandinya tidak pernah ditulis di sini,
-   cuma hasil acaknya (PBKDF2-SHA256), dipasang lewat `node tests/sandi.js`. null = belum ada kata sandi, jadi menunya tidak tampil.
+/* Akun pemilik: masuk dengan PIN 6 angka lewat menu Lainnya, lalu semua bagian terbuka. PIN-nya tidak pernah ditulis di sini,
+   cuma hasil acaknya (PBKDF2-SHA256), dipasang lewat `node tests/sandi.js`. null = belum ada PIN, jadi menunya tidak tampil.
    Datanya terpisah dari pengguna di perangkat yang sama: progres di pdc_v10:pemilik, foto Studio di IndexedDB pdc_img_pemilik.
-   Web ini tanpa server, jadi kata sandi menahan pengguna biasa, bukan orang yang paham kode. */
-const SANDI = null;
-const PMK = !!SANDI && ls.g('pdc_pmk') === SANDI.h; // sedang masuk sebagai pemilik (keluar sendiri kalau kata sandinya diganti)
+   Web ini tanpa server, jadi PIN menahan pengguna biasa, bukan orang yang paham kode. */
+const SANDI = { g: '87f37bc669b92e2a8a552cc0eb3bae0a', n: 600000, h: '1799063699f1a8b587a5ed50caca011c99e0fb56b98b8c351fc9d08840201a80' };
+const PMK = !!SANDI && ls.g('pdc_pmk') === SANDI.h; // sedang masuk sebagai pemilik (keluar sendiri kalau PIN-nya diganti)
 const ROLE = { owner: PMK };
 const prv = () => ROLE.owner; // semua bagian terbuka
 if (ls.g(KEY) && !ls.g(KEY + ':guest')) {
@@ -2893,7 +2893,7 @@ function sheet(k) {
           mi('star', 'Beri penilaian', "sheet('survey')", S.sv && S.sv.at ? 'Terkirim' : '1 menit') +
           mi('gear', 'Pengaturan', "sheet('set')", 'Teks, animasi, suara') +
           mi('target', 'Tentang', "sheet('about')", '') +
-          (SANDI && !ROLE.owner ? mi('crown', 'Akun pemilik', "sheet('owner')", 'Pakai kata sandi') : '') +
+          (SANDI && !ROLE.owner ? mi('crown', 'Akun pemilik', "sheet('owner')", 'Pakai PIN') : '') +
           mi('rst', 'Mulai dari awal', "sheet('reset')", '');
         return (
           `<label class="msr">${I('search')}<input id="msq" type="search" placeholder="Cari materi atau pertanyaan..." autocomplete="off" oninput="mSearch(this.value)" aria-label="Cari"></label><div id="msres" hidden></div><div id="mlist0">` +
@@ -3289,7 +3289,7 @@ function svCopy() {
 }
 
 /* ---------- akun pemilik ---------- */
-/* Belum masuk: form kata sandi. Sudah masuk: tombol Keluar. Masuk dan keluar memuat ulang halaman supaya progres dan foto
+/* Belum masuk: form PIN. Sudah masuk: tombol Keluar. Masuk dan keluar memuat ulang halaman supaya progres dan foto
    berganti dengan bersih. */
 function pmkSheet() {
   if (!SANDI) return `<p>Akun pemilik belum dipasang.</p>`;
@@ -3299,7 +3299,7 @@ function pmkSheet() {
     const i = document.getElementById('pmkI');
     if (i && matchMedia('(hover: hover)').matches) i.focus({ preventScroll: true }); // di HP tidak otomatis, supaya keyboard tidak langsung menutupi
   }, 90);
-  return `<p>Khusus pemilik course ini. Setelah masuk, semua bagian langsung kebuka.</p><form class="accf" style="margin-top:14px" onsubmit="event.preventDefault();pmkIn(this)"><input type="text" name="username" autocomplete="username" value="pemilik" hidden><label class="small" style="font-weight:600" for="pmkI">Kata sandi</label><span class="pmkw"><input class="inp" id="pmkI" name="password" type="password" maxlength="128" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="pmkH" oninput="pmkErr('')"><button class="ib" type="button" aria-label="Lihat kata sandi" aria-pressed="false" onclick="pmkEye(this)">${I('eye')}</button></span><p class="small" id="pmkH" role="alert"></p><div class="row owa"><button class="btn" type="submit">${I('lock')} <span>Masuk</span></button></div></form>`;
+  return `<p>Khusus pemilik course ini. Setelah masuk, semua bagian langsung kebuka.</p><form class="accf" style="margin-top:14px" onsubmit="event.preventDefault();pmkIn(this)"><input type="text" name="username" autocomplete="username" value="pemilik" hidden><label class="small" style="font-weight:600" for="pmkI">PIN 6 angka</label><span class="pmkw"><input class="inp" id="pmkI" name="password" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" aria-describedby="pmkH" oninput="pmkTik(this)"><button class="ib" type="button" aria-label="Lihat PIN" aria-pressed="false" onclick="pmkEye(this)">${I('eye')}</button></span><p class="small" id="pmkH" role="alert"></p><div class="row owa"><button class="btn" type="submit">${I('lock')} <span>Masuk</span></button></div></form>`;
 }
 function pmkEye(b) {
   const i = document.getElementById('pmkI'),
@@ -3307,6 +3307,12 @@ function pmkEye(b) {
   i.type = on ? 'text' : 'password';
   b.setAttribute('aria-pressed', on);
   i.focus();
+}
+// hanya angka, paling banyak 6 (tempelan seperti "123 456" tetap terbaca)
+function pmkTik(i) {
+  const v = i.value.replace(/\D/g, '').slice(0, 6);
+  if (v != i.value) i.value = v;
+  pmkErr('');
 }
 function pmkErr(m) {
   const i = document.getElementById('pmkI'),
@@ -3321,7 +3327,7 @@ function pmkErr(m) {
 }
 async function pmkHash(t) {
   const e = new TextEncoder(),
-    k = await crypto.subtle.importKey('raw', e.encode(t.normalize('NFC').trim()), 'PBKDF2', false, ['deriveBits']),
+    k = await crypto.subtle.importKey('raw', e.encode(t), 'PBKDF2', false, ['deriveBits']),
     b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode(SANDI.g), iterations: SANDI.n }, k, 256);
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
@@ -3330,7 +3336,8 @@ async function pmkIn(f) {
     b = f.querySelector('[type=submit]'),
     t = b.querySelector('span');
   if (b.disabled) return;
-  if (!v.trim()) return pmkErr('Kata sandinya belum diisi.');
+  if (!v) return pmkErr('PIN-nya belum diisi.');
+  if (v.length < 6) return pmkErr(`PIN-nya 6 angka, kurang ${6 - v.length} lagi.`);
   b.disabled = true;
   t.textContent = 'Memeriksa...';
   let h = null;
@@ -3339,8 +3346,8 @@ async function pmkIn(f) {
   } catch (e) {}
   b.disabled = false;
   t.textContent = 'Masuk';
-  if (!h) return pmkErr('Browser ini belum bisa memeriksa kata sandi. Coba pakai Chrome atau Safari terbaru.');
-  if (h !== SANDI.h) return pmkErr('Kata sandinya salah. Coba lagi ya.');
+  if (!h) return pmkErr('Browser ini belum bisa memeriksa PIN. Coba pakai Chrome atau Safari terbaru.');
+  if (h !== SANDI.h) return pmkErr('PIN-nya salah. Coba lagi ya.');
   if (!ls.s('pdc_pmk', h)) return pmkErr('Browser ini nggak mengizinkan penyimpanan, jadi belum bisa masuk.');
   pmkMuat('Kamu masuk sebagai pemilik.');
 }

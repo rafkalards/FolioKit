@@ -1,6 +1,8 @@
-// Pasang atau ganti kata sandi Akun pemilik. Jalankan di Terminal:  node tests/sandi.js
-// Bisa pilih salah satu dari tiga kata sandi acak yang ditawarkan, atau ketik sendiri.
-// Kata sandinya tidak disimpan di mana pun. Yang ditulis ke script.js cuma hasil acaknya (PBKDF2-SHA256).
+// Pasang atau ganti PIN Akun pemilik (6 angka). Jalankan di Terminal:  node tests/sandi.js
+// Bisa pilih salah satu dari tiga PIN acak yang ditawarkan, atau ketik sendiri.
+// PIN-nya tidak disimpan di mana pun. Yang ditulis ke script.js cuma hasil acaknya (PBKDF2-SHA256).
+// script.js bisa dilihat siapa saja dan PIN cuma 6 angka, jadi orang yang paham kode bisa menebaknya. Jangan pakai PIN ATM, HP,
+// atau dompet digital.
 // Langsung dibuatkan satu tanpa memilih:  node tests/sandi.js acak
 // Mematikan akun pemilik (menunya hilang lagi):  node tests/sandi.js hapus
 // Argumen kedua (opsional): file script.js lain, dipakai tests/pemilik.js.
@@ -12,118 +14,118 @@ const hapus = process.argv[2] == 'hapus';
 const FILE = process.argv[3] || path.resolve(__dirname, '..', 'script.js');
 const PUTARAN = 600000;
 const BARIS = /^const SANDI = .*;$/m;
-// kata yang gampang diingat dan diketik di HP, dipakai untuk kata sandi acak
-const KATA =
-  'awan bambu batik bintang buku bunga cangkir cermin danau daun delima embun gajah galah gelas gitar gula gunung hujan hutan jagung jahe jambu jendela jeruk kabut kacang kancil kapal kapas kebun kelapa kelinci kemeja kereta kertas kolam kopi kota kuda kunci kuning kursi lampu langit laut layang lemari lilin lonceng madu mangga matahari meja melati menara merah merpati mobil musik nanas naga nasi ombak padi pagar pagi panda pantai papan pasir payung pelangi pena pepaya perahu perak permen pintu piring pisang pohon pulau radio rakit rambutan rantai roti rumah rumput rusa salak salju sawah selimut semangka semut senja sepatu sepeda siput sungai surat taman tangga tebing telaga tenda terong timun tinta tomat topi udang wajan wortel zebra'.split(' ');
-const acak = () => {
-  const p = new Set();
-  while (p.size < 3) p.add(KATA[crypto.randomInt(KATA.length)]);
-  return [...p, crypto.randomInt(10, 100)].join('-');
-};
+
+// PIN apa pun boleh asal 6 angka (permintaan pemilik)
+const cek = (p) => (/^\d{6}$/.test(p) ? '' : 'PIN-nya harus 6 angka.');
+const acak = () => String(crypto.randomInt(1000000)).padStart(6, '0');
 
 function berhenti(m) {
   console.log(m);
   process.exit(1);
 }
+function baca() {
+  const s = fs.readFileSync(FILE, 'utf8');
+  if ((s.match(new RegExp(BARIS, 'gm')) || []).length != 1) berhenti('Baris "const SANDI" tidak ketemu di script.js.');
+  return s;
+}
 
-// ketikan diganti bintang supaya kata sandinya tidak kelihatan di layar
-function tanya(teks) {
+// membaca tombol dari Terminal; f mengembalikan true kalau sudah selesai
+function tombol(f) {
   return new Promise((ok) => {
     const i = process.stdin;
-    let v = '';
-    process.stdout.write(teks);
     i.setRawMode(true);
     i.setEncoding('utf8');
     i.resume();
-    const f = (d) => {
-      if (d[0] == '\u001b') return; // tombol panah dan sejenisnya
-      for (const c of d) {
-        if (c == '\r' || c == '\n') {
-          i.off('data', f);
-          i.setRawMode(false);
-          i.pause();
-          process.stdout.write('\n');
-          return ok(v);
-        }
-        if (c == '\u0003') {
-          process.stdout.write('\n');
-          berhenti('Dibatalkan. Tidak ada yang berubah.');
-        } else if (c == '\b' || c == '\u007f') {
-          if (v) {
-            v = [...v].slice(0, -1).join('');
-            process.stdout.write('\b \b');
-          }
-        } else if (c >= ' ') {
-          v += c;
-          process.stdout.write('*');
-        }
-      }
+    const terima = (d) => {
+      const batal = d.includes('\u0003');
+      if (!batal && (d[0] == '\u001b' || !f(d))) return; // tombol panah dan sejenisnya diabaikan
+      i.off('data', terima);
+      i.setRawMode(false);
+      i.pause();
+      process.stdout.write('\n');
+      if (batal) berhenti('Dibatalkan. Tidak ada yang berubah.');
+      ok();
     };
-    i.on('data', f);
+    i.on('data', terima);
   });
 }
 
-// menunggu satu tombol yang ada di daftar
-function tombol(daftar) {
-  return new Promise((ok) => {
-    const i = process.stdin;
-    i.setRawMode(true);
-    i.setEncoding('utf8');
-    i.resume();
-    const f = (d) => {
-      const c = d.toLowerCase();
-      if (c != '\u0003' && !daftar.includes(c)) return;
-      i.off('data', f);
-      i.setRawMode(false);
-      i.pause();
-      process.stdout.write(c == '\u0003' ? '\n' : c + '\n');
-      if (c == '\u0003') berhenti('Dibatalkan. Tidak ada yang berubah.');
-      ok(c);
-    };
-    i.on('data', f);
+// angka yang diketik diganti bintang supaya tidak kelihatan di layar
+async function tanya(teks) {
+  let v = '';
+  process.stdout.write(teks);
+  await tombol((d) => {
+    for (const c of d) {
+      if (c == '\r' || c == '\n') return true;
+      if (c == '\b' || c == '\u007f') {
+        if (v) process.stdout.write('\b \b');
+        v = v.slice(0, -1);
+      } else if (/\d/.test(c) && v.length < 6) {
+        v += c;
+        process.stdout.write('*');
+      }
+    }
   });
+  return v;
 }
 
 // tiga pilihan acak; kosong berarti mau ketik sendiri
 async function pilih() {
   for (;;) {
     const p = [acak(), acak(), acak()];
+    let t = '';
     console.log(p.map((x, k) => `  ${k + 1}  ${x}`).join('\n') + '\n  4  Ketik sendiri\n  R  Acak lagi\n');
     process.stdout.write('Pilih 1, 2, 3, 4, atau R: ');
-    const t = await tombol(['1', '2', '3', '4', 'r']);
+    await tombol((d) => {
+      t = d.toLowerCase();
+      if (!['1', '2', '3', '4', 'r'].includes(t)) return false;
+      process.stdout.write(t);
+      return true;
+    });
     console.log('');
     if (t != 'r') return p[t - 1] || '';
   }
 }
 
+async function ketik() {
+  console.log('Jangan pakai PIN ATM, HP, atau dompet digital, soalnya PIN ini bisa ditebak orang yang paham kode.\n');
+  for (;;) {
+    const a = await tanya('PIN baru, 6 angka: '),
+      m = cek(a);
+    if (m) console.log(m + '\n');
+    else if ((await tanya('Ketik sekali lagi: ')) === a) return a;
+    else console.log('Dua ketikan tadi tidak sama, ulangi ya.\n');
+  }
+}
+
 (async () => {
-  const s = fs.readFileSync(FILE, 'utf8');
-  if ((s.match(new RegExp(BARIS, 'gm')) || []).length != 1) berhenti('Baris "const SANDI" tidak ketemu di script.js.');
+  baca();
   if (hapus) {
-    fs.writeFileSync(FILE, s.replace(BARIS, 'const SANDI = null;'));
-    console.log('Kata sandi dihapus. Akun pemilik mati dan menunya tidak tampil lagi.');
+    fs.writeFileSync(FILE, baca().replace(BARIS, 'const SANDI = null;'));
+    console.log('PIN dihapus. Akun pemilik mati dan menunya tidak tampil lagi.');
     return;
   }
-  let a, b;
-  const tty = process.stdin.isTTY;
-  if (process.argv[2] == 'acak') a = b = acak();
-  else if (tty) {
-    console.log('\nKata sandi Akun pemilik FolioKit\n');
-    a = b = await pilih();
+  let pin,
+    tampil = true;
+  if (process.argv[2] == 'acak') pin = acak();
+  else if (process.stdin.isTTY) {
+    console.log('\nPIN Akun pemilik FolioKit\n');
+    pin = await pilih();
+    if (!pin) {
+      tampil = false;
+      pin = await ketik();
+    }
+  } else {
+    const [a = '', b = ''] = fs.readFileSync(0, 'utf8').split(/\r?\n/);
+    if (cek(a)) berhenti(cek(a) + ' Tidak ada yang berubah.');
+    if (a !== b) berhenti('Dua ketikan tadi tidak sama. Tidak ada yang berubah.');
+    tampil = false;
+    pin = a;
   }
-  const dibuatkan = !!a;
-  if (!dibuatkan && tty) {
-    console.log('Minimal 8 karakter. Jangan pakai kata sandi akun lain, karena script.js bisa dilihat siapa saja di GitHub.\n');
-    a = await tanya('Kata sandi baru : ');
-    b = await tanya('Ketik sekali lagi: ');
-  } else if (!dibuatkan) [a = '', b = ''] = fs.readFileSync(0, 'utf8').split(/\r?\n/);
-  a = a.normalize('NFC').trim();
-  if ([...a].length < 8) berhenti('Kata sandinya kurang panjang, minimal 8 karakter. Tidak ada yang berubah.');
-  if (a.length > 128) berhenti('Kata sandinya kepanjangan, maksimal 128 karakter. Tidak ada yang berubah.');
-  if (a !== b.normalize('NFC').trim()) berhenti('Dua ketikan tadi tidak sama. Tidak ada yang berubah.');
   const g = crypto.randomBytes(16).toString('hex');
-  const h = crypto.pbkdf2Sync(a, g, PUTARAN, 32, 'sha256').toString('hex');
-  fs.writeFileSync(FILE, s.replace(BARIS, `const SANDI = { g: '${g}', n: ${PUTARAN}, h: '${h}' };`));
-  if (dibuatkan) console.log(`Kata sandimu:\n\n    ${a}\n\nSimpan sekarang, soalnya cuma muncul sekali ini. Kalau lupa, jalankan lagi alat ini buat bikin yang baru.`);
-  console.log('\nKata sandi terpasang. Aktif di situs setelah perubahannya di-push ke GitHub.');
+  const h = crypto.pbkdf2Sync(pin, g, PUTARAN, 32, 'sha256').toString('hex');
+  // dibaca ulang tepat sebelum ditulis, supaya perubahan lain di script.js selagi menunggu tidak tertimpa
+  fs.writeFileSync(FILE, baca().replace(BARIS, `const SANDI = { g: '${g}', n: ${PUTARAN}, h: '${h}' };`));
+  if (tampil) console.log(`PIN-mu:\n\n    ${pin}\n\nSimpan sekarang, soalnya cuma muncul sekali ini. Kalau lupa, jalankan lagi alat ini buat bikin yang baru.`);
+  console.log('\nPIN terpasang. Aktif di situs setelah perubahannya di-push ke GitHub.');
 })();
