@@ -31,10 +31,10 @@ const CHECK=()=>{const iss=[];const de=document.documentElement;
 for(const [vn,o] of Object.entries(VPS)){if(only&&!only.split(',').includes(vn))continue;
  const ctx=await b.newContext(o);const p=await ctx.newPage();const errs=[];let step='awal';p.on('pageerror',e=>errs.push('PAGEERR ['+step+'] '+e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' ')));p.on('console',m=>{if(m.type()=='error'&&!/ERR_TUNNEL|Failed to load resource/.test(m.text()))errs.push('CONSOLE '+m.text())});
  await p.goto(PAGE);await p.waitForTimeout(1200);
- await p.evaluate(()=>{window.txGo=f=>f();localStorage.clear();S.started=1;S.name='Rafli';S.iv=1;S.prev=1;ROLE.edit=1;S.tour={home:1,materi:1};S.ev={best:88,tries:1};S.pre={done:1,sc:25,skip:0};save();document.getElementById('splash')?.remove()});
+ await p.evaluate(()=>{window.txGo=f=>f();localStorage.clear();S.started=1;S.name='Rafli';S.iv=1;ROLE.owner=true;S.tour={home:1,materi:1};S.ev={best:88,tries:1};S.pre={done:1,sc:25,skip:0};save();document.getElementById('splash')?.remove()});
  const out=[];let n=0;
- const snap=async(tag,wait=500)=>{step=tag;await p.waitForTimeout(wait);const iss=await p.evaluate(CHECK);if(iss.length)out.push(tag+': '+iss.join(' | '));await p.screenshot({path:`qa/${vn}_${String(n++).padStart(3,'0')}_${tag.replace(/[^a-z0-9]/gi,'_')}.png`})};
- const clickAll=async(tag,sel)=>{const cnt=await p.evaluate(sel=>{const bs=[...document.querySelectorAll(sel)].filter(b=>b.offsetParent&&!b.disabled&&!/go\(|sheet\('reset|resetAll|closeSh|prevOff|setMode|location|window.open/.test(b.getAttribute('onclick')||'')&&!b.closest('.pf,.top,.mapr,.mseg'));bs.forEach((b,i)=>b.dataset.qa=i);return bs.length},sel);
+ const snap=async(tag,wait=500)=>{step=tag;await p.waitForTimeout(wait);const iss=await p.evaluate(CHECK);if(iss.length)out.push(tag+': '+iss.join(' | '));const f=`qa/${vn}_${String(n++).padStart(3,'0')}_${tag.replace(/[^a-z0-9]/gi,'_')}.png`;if(iss.length||process.env.FOTO)await p.screenshot({path:f})};
+ const clickAll=async(tag,sel)=>{const cnt=await p.evaluate(sel=>{const bs=[...document.querySelectorAll(sel)].filter(b=>b.offsetParent&&!b.disabled&&!/go\(|sheet\('reset|resetAll|closeSh|setMode|location|window.open/.test(b.getAttribute('onclick')||'')&&!b.closest('.pf,.top,.mapr,.mseg'));bs.forEach((b,i)=>b.dataset.qa=i);return bs.length},sel);
    step=tag+'_clicks';for(let i=0;i<Math.min(cnt,40);i++){await p.evaluate(i=>{const b=document.querySelector(`[data-qa="${i}"]`);if(b&&b.offsetParent)b.click()},i);await p.waitForTimeout(120)}
    await p.evaluate(()=>{try{closeSh()}catch(e){}});await p.waitForTimeout(250);return cnt};
  // layar utama
@@ -49,7 +49,7 @@ for(const [vn,o] of Object.entries(VPS)){if(only&&!only.split(',').includes(vn))
  await p.evaluate(()=>{R.pm='sim';go('praktik')});await snap('praktik_sim',800);await clickAll('sim','#view button');await snap('praktik_sim_clicked',400);await p.evaluate(()=>{R.pm=null});
  // sheets
  await p.evaluate(()=>{S.pre={done:0,sc:null,skip:0};R.pre=null;go('pre')});await snap('pre_intro',700);await p.evaluate(()=>{R.pre.st=1;go('pre')});await snap('pre_q',600);await p.evaluate(()=>{for(let i=0;i<QZ.length;i++){preA(i%4);preN()}});await snap('pre_done',700);
- for(const k of ['ai','cert','tpl','menu','mlist','goal','how','about','intro','book','badges','acc','nama','owner','prev','survey']){const ok=await p.evaluate(k=>{try{sheet(k);return true}catch(e){return 'ERR '+e.message}},k);if(ok!==true){out.push('sheet '+k+': '+ok);continue}await snap('sheet_'+k,700);
+ for(const k of ['ai','cert','tpl','menu','mlist','goal','how','about','intro','book','badges','acc','nama','owner','survey']){const ok=await p.evaluate(k=>{try{sheet(k);return true}catch(e){return 'ERR '+e.message}},k);if(ok!==true){out.push('sheet '+k+': '+ok);continue}await snap('sheet_'+k,700);
   if(k=='book'){for(let j=0;j<8;j++){for(const v of ['g','b']){await p.evaluate(v=>bkVer(v),v);await p.evaluate(()=>document.querySelectorAll('.bk2c .hsp').forEach(h=>h.click()));await snap('book_p'+j+v,350)}await p.evaluate(()=>bkGo(1));await p.waitForTimeout(600)}await p.evaluate(()=>bkFull());await snap('book_full',500);await p.evaluate(()=>bkFsClose())}
   await p.evaluate(()=>closeSh());await p.waitForTimeout(300)}
  // kamus istilah

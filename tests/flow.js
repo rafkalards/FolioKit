@@ -1,10 +1,10 @@
 const __P=require('path'),__fs=require('fs');const PAGE='file://'+__P.resolve(__dirname,'..','index.html');const OUT=__P.join(__dirname,'out');__fs.mkdirSync(OUT,{recursive:true});process.chdir(OUT);
-// Alur pengguna baru, klik sungguhan, transisi asli, tanpa mode pratinjau
+// Alur pengguna baru, klik sungguhan, transisi asli, tanpa akun pemilik
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();process.on('unhandledRejection',e=>{console.log('CRASH di',step,':',e.message.split('\n')[0]);console.log('gagal:',fail);console.log('error:',errs);process.exit(1)});const vn=process.argv[2]||'hp';
 const o=vn=='hp'?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1366,height:768}};
 const ctx=await b.newContext(o);const p=await ctx.newPage();const errs=[];let step='load';p.on('pageerror',e=>errs.push(`[${step}] ${e.message}`));
-let n=0;const shot=async t=>{await p.screenshot({path:`fl/${vn}_${String(n++).padStart(3,'0')}_${t}.png`})};
+let n=0;const shot=async t=>{const f=`fl/${vn}_${String(n++).padStart(3,'0')}_${t}.png`;if(process.env.FOTO||t.startsWith('GAGAL'))await p.screenshot({path:f})};
 const idle=async()=>{for(let k=0;k<40;k++){const busy=await p.evaluate(()=>typeof txBusy!='undefined'&&txBusy);if(!busy)break;await p.waitForTimeout(100)}await p.waitForTimeout(450)};
 const tap=async(sel,txt)=>{const loc=txt?p.locator(sel,{hasText:txt}).first():p.locator(sel).first();await loc.waitFor({state:'visible',timeout:6000});await loc.scrollIntoViewIfNeeded();if(vn=='hp')await loc.tap();else await loc.click();await idle()};
 const fail=[];const expect=async(cond,msg,arg)=>{const ok=await p.evaluate(cond,arg);if(!ok){fail.push(step+': '+msg);await shot('GAGAL_'+step)}};
@@ -78,4 +78,4 @@ await tap('#rfb');await p.waitForTimeout(2500);await idle();step='rapor';await s
 step='sertifikat';await tap('#view .rpb','Sertifikat');await p.waitForTimeout(1500);await shot('sertifikat');await expect(()=>{const i=document.getElementById('crti');return i&&i.naturalWidth==1600},'gambar sertifikat tidak terbentuk');await p.evaluate(()=>closeSh());await idle();
 await p.evaluate(()=>go('home'));await idle();await shot('beranda_akhir');
 await p.evaluate(()=>sheet('badges'));await idle();await shot('lencana_akhir');
-console.log(vn,'langkah gagal:',fail.length?fail:'tidak ada');console.log('error:',errs.length?errs:'tidak ada');console.log('screenshot:',n);await b.close()})();
+console.log(vn,'langkah gagal:',fail.length?fail:'tidak ada');console.log('error:',errs.length?errs:'tidak ada');console.log('langkah dicek:',n);await b.close()})();

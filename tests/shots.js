@@ -9,7 +9,7 @@ const ONLY=(process.argv[3]||'').split(',').filter(Boolean);for(const [vn,vp] of
  await ctx.addInitScript(()=>{const R=Date,T=new R('2026-11-24T10:00:00+07:00').getTime();window.Date=class extends R{constructor(...a){if(a.length)super(...a);else super(T)}static now(){return T}};Math.random=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})()});
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(file);await p.waitForTimeout(900);await p.addStyleTag({content:FREEZE});
- await p.evaluate(()=>{window.txGo=f=>f();localStorage.clear();S.started=1;S.name='Rafli';S.iv=1;S.prev=1;ROLE.edit=1;S.tour={home:1,materi:1};S.ev={best:88,tries:1};S.pre={done:1,sc:25};S.md={0:1,1:1};S.a={a1:1};save();document.getElementById('splash')?.remove()});
+ await p.evaluate(()=>{window.txGo=f=>f();localStorage.clear();S.started=1;S.name='Rafli';S.iv=1;ROLE.owner=true;S.tour={home:1,materi:1};S.ev={best:88,tries:1};S.pre={done:1,sc:25};S.md={0:1,1:1};S.a={a1:1};save();document.getElementById('splash')?.remove()});
  const snap=async(tag)=>{await p.waitForTimeout(260);await p.evaluate(()=>{try{document.activeElement&&document.activeElement.blur()}catch(e){}});await p.evaluate(()=>{document.querySelectorAll('.typing,[data-type]').forEach(e=>e.classList.add('done'))});await p.screenshot({path:`${out}/${vn}_${tag}.png`});n++};
  const R=[['welcome'],['home'],['konsep'],['akt'],['a1'],['a2'],['a3'],['a4'],['a5'],['a6'],['a7'],['praktik'],['evaluasi'],['refleksi'],['rapor']];
  for(const r of R){await p.evaluate(r=>{R.pre=null;go(r[0],r[1])},r);await snap(r.join(''))}
@@ -18,7 +18,7 @@ const ONLY=(process.argv[3]||'').split(',').filter(Boolean);for(const [vn,vp] of
   await p.evaluate(()=>setMode('list'));await snap(`m${i}_list`);await p.evaluate(()=>{document.querySelectorAll('#pb .ah')[1].click()});await snap(`m${i}_list_open`);await p.evaluate(()=>setMode('story'))}
  await p.evaluate(()=>{R.pm='sim';go('praktik')});await snap('sim');await p.evaluate(()=>{R.pm=null});
  await p.evaluate(()=>{R.ev={i:QZ.length,a:QZ.map(q=>q[2])};go('evaluasi')});await snap('ev_res');await p.evaluate(()=>{R.ev={i:2,a:[1,0]};go('evaluasi')});await snap('ev_q');
- for(const k of ['menu','mlist','goal','how','about','badges','acc','nama','prev','survey','ai','tpl','reset']){await p.evaluate(k=>sheet(k),k);await snap('sh_'+k);await p.evaluate(()=>closeSh())}
+ for(const k of ['menu','mlist','goal','how','about','badges','acc','nama','survey','ai','tpl','reset']){await p.evaluate(k=>sheet(k),k);await snap('sh_'+k);await p.evaluate(()=>closeSh())}
  await p.evaluate(()=>sheet('book'));for(const [k,v] of [[0,'g'],[0,'b'],[4,'g'],[6,'b']]){await p.evaluate(([k,v])=>{BK=k;BKV=v;BKS=0;bkUpd()},[k,v]);await snap(`book${k}${v}`)}await p.evaluate(()=>closeSh());
  await p.evaluate(()=>{sheet('menu')});await p.fill('#msq','huruf');await snap('search');await p.evaluate(()=>closeSh());
  if(errs.length)console.log(vn,'errors',errs);await ctx.close()}

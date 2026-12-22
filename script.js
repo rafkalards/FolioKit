@@ -1343,7 +1343,6 @@ const def = () => ({
   sr: {},
   mk: null,
   iv: 0,
-  prev: 0,
   sv: null,
   name: '',
   started: 0,
@@ -1380,6 +1379,8 @@ function loadUser(uid) {
       stFix();
     }
   } catch (e) {}
+  // akun pemilik langsung siap dipakai, tanpa isi nama dan tur dulu (namanya bisa diganti di Profil)
+  if (PMK && !S.started) Object.assign(S, { started: 1, name: S.name || 'Pemilik', tour: { home: 1, materi: 1 } });
 }
 // data tersimpan yang rusak sebagian (diubah manual, cadangan lama, atau versi lain) tidak boleh membuat layar gagal:
 // setiap isian yang jenisnya tidak cocok dengan bawaan diganti nilai bawaan
@@ -1418,16 +1419,20 @@ const save = () => {
       } catch (e) {}
     }, 300);
   }
-  try {
-    pushLater();
-  } catch (e) {}
 };
-const ROLE = { owner: false, edit: false, ready: false };
+/* Akun pemilik: masuk dengan kata sandi lewat menu Lainnya, lalu semua bagian terbuka. Kata sandinya tidak pernah ditulis di sini,
+   cuma hasil acaknya (PBKDF2-SHA256), dipasang lewat `node tests/sandi.js`. null = belum ada kata sandi, jadi menunya tidak tampil.
+   Datanya terpisah dari pengguna di perangkat yang sama: progres di pdc_v10:pemilik, foto Studio di IndexedDB pdc_img_pemilik.
+   Web ini tanpa server, jadi kata sandi menahan pengguna biasa, bukan orang yang paham kode. */
+const SANDI = null;
+const PMK = !!SANDI && ls.g('pdc_pmk') === SANDI.h; // sedang masuk sebagai pemilik (keluar sendiri kalau kata sandinya diganti)
+const ROLE = { owner: PMK };
+const prv = () => ROLE.owner; // semua bagian terbuka
 if (ls.g(KEY) && !ls.g(KEY + ':guest')) {
   ls.s(KEY + ':guest', ls.g(KEY));
   ls.r(KEY);
 }
-loadUser('guest');
+loadUser(PMK ? 'pemilik' : 'guest');
 const R = {};
 let cur = { r: '', i: 0 };
 
@@ -1440,7 +1445,7 @@ const LKH = 19; // langkah belajar: pre-test, 8 materi, 7 aktivitas, praktik, po
 const lkN = () => (preOk() ? 1 : 0) + mN() + aN() + (prN() == 4 ? 1 : 0) + (S.ev.tries ? 1 : 0) + (S.rf.done ? 1 : 0);
 const pct = () => Math.round((lkN() / LKH) * 100);
 function lock(r, i) {
-  if (S.prev && ROLE.edit) return '';
+  if (prv()) return '';
   if (r == 'materi' && !preOk()) return `Kerjakan pre-test dulu ya, ${QZ.length} soal singkat.`;
   if (r == 'materi' && i > 0 && !S.md[i - 1]) return `Selesaikan Materi ${i} dulu ya, biar urut.`;
   if (r == 'konsep' && mN() < 8) return 'Peta konsep terbuka setelah 8 materi selesai.';
@@ -1545,8 +1550,6 @@ function hdr() {
   };
   document.documentElement.dataset.r = cur.r;
   {
-    const pv = document.getElementById('pvt');
-    if (pv) pv.hidden = !(S.prev && ROLE.edit) || cur.r == 'welcome';
     const ow = document.getElementById('owt');
     if (ow) ow.hidden = !ROLE.owner;
   }
@@ -1595,25 +1598,22 @@ function sideR() {
     it('rapor', 'star', 'Rapor', r == 'rapor', "go('rapor')"),
   ].join('');
   // semua menu ada di sidebar (permintaan pemilik: seperti LMS). Jendela "menu" tetap ada untuk pencarian dan laci di HP.
-  const ai = typeof SMP != 'undefined' && SMP,
-    aicek = ai && typeof SMPI != 'undefined' && SMPI;
   const help =
     it('ai', 'ai', 'Tanya Kak Folio', 0, "sheet('ai')") +
     it('book', 'doc', 'Contoh portofolio', 0, "sheet('book')") +
     it('tpl', 'grid', 'Gaya template', 0, "sheet('tpl')") +
-    (S.ev.best >= 70 ? it('cert', 'award', 'Sertifikat', 0, "sheet('cert')") : '') +
+    (S.ev.best >= 70 || prv() ? it('cert', 'award', 'Sertifikat', 0, "sheet('cert')") : '') +
     it('src', 'doc', 'Sumber materi', 0, "sheet('src')");
   const etc =
     it('tur', 'info', 'Ulangi tur', 0, "tourStart(cur.r=='materi'?'materi':'home',1)") +
     it('survey', 'star', 'Beri penilaian', 0, "sheet('survey')") +
-    (ROLE.edit ? it('prev', 'eye', 'Mode pratinjau', 0, "sheet('prev')") : '') +
     it('set', 'gear', 'Pengaturan', 0, "sheet('set')") +
     it('about', 'target', 'Tentang', 0, "sheet('about')") +
+    (SANDI || ROLE.owner ? it('owner', 'crown', 'Akun pemilik', 0, "sheet('owner')") : '') +
     it('reset', 'rst', 'Mulai dari awal', 0, "sheet('reset')");
   const rail = document.documentElement.classList.contains('srail');
   const tags =
-    (ROLE.owner ? `<button class="stag" onclick="sheet('owner')">Pemilik</button>` : '') +
-    (S.prev && ROLE.edit ? `<button class="stag pv" onclick="sheet('prev')">Mode pratinjau</button>` : '');
+    ROLE.owner ? `<button class="stag" onclick="sheet('owner')">Pemilik</button>` : '';
   sd.innerHTML = `<div class="sbrow"><button class="sbrand" onclick="go('welcome',0,'b')" aria-label="Ke halaman awal" title="Halaman awal"><span class="logo"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M7 9h4M7 13h7"/></svg></span><span class="sbt"><b>FolioKit</b><small>Belajar portofolio</small></span></button><button class="stog" onclick="sideTog()" aria-label="${rail ? 'Lebarkan menu' : 'Ciutkan menu'}" title="${rail ? 'Lebarkan menu' : 'Ciutkan menu'}" aria-expanded="${!rail}">${I(rail ? 'arr' : 'bk')}</button></div>
 <div class="snav">${it('cari', 'search', 'Cari', 0, 'mCari()')}<p class="slab">Belajar</p>${learn}<p class="slab">Studio</p>${it('studio', 'spark', 'Bikin portofolio', r == 'studio', "go('studio')")}${it('bahan', 'copy', 'Bahan portofolio', 0, "sheet('bahan')")}<p class="slab">Bantuan</p>${help}<p class="slab">Lainnya</p>${etc}</div>
 <div class="sfoot">${tags ? `<div class="stags">${tags}</div>` : ''}<div class="sprog" title="Progres belajar ${p}%"><div class="spt"><span>Progres</span><b>${p}%</b></div><div class="spb"><i style="width:${p}%"></i></div></div><button class="sacc" onclick="sheet('acc')" title="Profil"><span class="sav">${ac.pic ? `<img src="${esc(ac.pic)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc((S.name || 'T')[0].toUpperCase())}</b>`}</span><span class="stx"><b>${esc(S.name || 'Tamu')}</b><small>Profil</small></span></button></div>`;
@@ -1736,6 +1736,13 @@ function go(r, i = 0, dir) {
     }
     document.documentElement.dataset.dir = dir;
     closeSh();
+    if (!same) {
+      // menu ⋯ Studio dan arti istilah ikut tertutup saat pindah halaman
+      const cp = document.getElementById('cedpop'),
+        gp = document.getElementById('gpop');
+      if (cp) cp.remove();
+      if (gp) gp.classList.remove('on');
+    }
     const V = document.getElementById('view'),
       keep = same ? (V.querySelector('.pb.scroll') || {}).scrollTop || 0 : 0;
     cur = { r, i };
@@ -1911,11 +1918,13 @@ SCR.home = () => {
   const durN = p >= 100 ? 0 : lanjut ? Math.max(1, Math.round(estM(n.r, n.i) * (1 - ke / dari))) : estM(n.r, n.i);
   const sisa = sisaM();
   const msg =
-    p == 0
-      ? 'Mulai dari dasar, satu per satu.'
-      : p >= 100
-        ? 'Semua bagian sudah beres. Kamu bisa buka lagi bagian mana pun, atau lihat rapormu.'
-        : 'Lanjut dari yang terakhir, yuk.';
+    p >= 100
+      ? 'Semua bagian udah beres. Bebas kamu buka lagi.'
+      : PMK
+        ? 'Akun pemilik, semua bagian udah kebuka.'
+        : p == 0
+          ? 'Mulai dari dasar, satu per satu.'
+          : 'Lanjut dari yang terakhir, yuk.';
   const st = [
     ['Pre-test', 'bulb', 'pre', preOk() ? 1 : preNx() / QZ.length, S.pre.done ? `Nilai ${S.pre.sc}` : preOk() ? 'Belum dikerjakan' : `${QZ.length} soal singkat`],
     ['Materi', 'book', 'materi', mN() / 8, `${mN()} dari 8 materi`],
@@ -1929,7 +1938,7 @@ SCR.home = () => {
  <div class="nextc glowb"><span class="ic">${I(n.ic)}</span><div style="flex:1;min-width:0"><small>${lanjut ? 'Lanjut dari terakhir' : p == 0 ? 'Mulai dari' : p >= 100 ? 'Sudah selesai' : 'Berikutnya'}</small><b>${n.l}</b>${lanjut || durN ? `<span class="nxs">${lanjut ? `${n.r == 'materi' ? 'Slide' : 'Soal'} ${ke + 1} dari ${dari}` : ''}${lanjut && durN ? ', ' : ''}${durN ? `sekitar ${durN} menit${lanjut ? ' lagi' : ''}` : ''}</span>` : ''}</div></div>
  <div class="row" style="margin-top:6px">${!S.iv && mN() == 0 ? `<button class="btn big shim" onclick="sheet('intro')">${I('play')} Tonton intro, lalu mulai</button>` : ''}<button class="btn big shim" ${!S.iv && mN() == 0 ? 'hidden' : ''} onclick="go('${n.r}',${n.i})">${p >= 100 ? 'Buka rapor' : p == 0 && !lanjut ? 'Mulai belajar' : 'Lanjut belajar'} ${I('arr')}</button></div></div><div class="hring" title="Progres belajar ${p}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bgc" cx="18" cy="18" r="15"/><circle class="fgc" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="${(94.25 * (1 - p / 100)).toFixed(2)}"/></svg><b>${p}%</b><small>progres</small></div></div>
  <div class="hgrid">
- <div class="card path">${ROLE.edit && !S.prev && !S.phint ? `<div class="phint"><span class="ic">${I('eye')}</span><div><b>Lagi menguji course ini?</b><small>Nyalakan Mode pratinjau biar semua bagian kebuka tanpa ngerjain dari awal.</small></div><button class="btn sm" onclick="sheet('prev')">Buka</button><button class="x" aria-label="Tutup petunjuk" onclick="S.phint=1;save();this.closest('.phint').remove()">${I('x')}</button></div>` : ''}<div class="pathh"><h3>Alur belajarmu</h3><span class="pathm">${doneN()} dari ${LKH} langkah${sisa ? `, sekitar ${sisa} menit lagi` : ', semua udah beres'}</span></div><div class="tln">${st
+ <div class="card path"><div class="pathh"><h3>Alur belajarmu</h3><span class="pathm">${doneN()} dari ${LKH} langkah${sisa ? `, sekitar ${sisa} menit lagi` : ', semua udah beres'}</span></div><div class="tln">${st
    .map((s, k) => {
      const lk = lock(s[2]),
        dn = s[3] >= 1;
@@ -2057,7 +2066,7 @@ function exH(i) {
         ['16%', '85%', '84%', '15%'],
       ],
     ];
-    return `<p>Ini gambaran sederhana editor Canva. Klik angka untuk tahu fungsinya.</p><div class="cvs"><div style="position:absolute;inset:0 0 auto 0;height:13%;background:#7c3aed"></div><div style="position:absolute;left:0;top:13%;bottom:0;width:16%;background:#18191b"></div><div style="position:absolute;left:16%;right:0;top:13%;height:10%;background:#fff;border-bottom:1px solid #e5e7eb"></div><div style="position:absolute;left:16%;right:0;top:23%;bottom:15%;background:#ebecf0"></div><div style="position:absolute;left:30%;right:14%;top:30%;bottom:22%;background:#fff;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.1)"><div style="margin:10% 8% 0;height:12%;width:50%;background:#1e4fb0;border-radius:3px"></div><div style="margin:4% 8%;height:6%;width:34%;background:#cbd5e1;border-radius:3px"></div></div><div style="position:absolute;left:16%;right:0;bottom:0;height:15%;background:#fff;border-top:1px solid #e5e7eb"></div>${H.map((h, j) => `<div class="z" style="left:${h[4][0]};top:${h[4][1]};width:${h[4][2]};height:${h[4][3]}"></div><button class="hs" style="left:calc(${h[0]} - 13px);top:calc(${h[1]} - 13px)" onclick="ex3(${j},this)" data-t="${h[2]}" data-d="${h[3]}" aria-label="${h[2]}">${j + 1}</button>`).join('')}</div><div id="ex3s"></div>`;
+    return `<p>Ini gambaran sederhana editor Canva. Klik angka untuk tahu fungsinya.</p><div class="cvs"><div style="position:absolute;inset:0 0 auto 0;height:13%;background:#7c3aed"></div><div style="position:absolute;left:0;top:13%;bottom:0;width:16%;background:#18191b"></div><div style="position:absolute;left:16%;right:0;top:13%;height:10%;background:#fff;border-bottom:1px solid #e5e7eb"></div><div style="position:absolute;left:16%;right:0;top:23%;bottom:15%;background:#ebecf0"></div><div style="position:absolute;left:30%;right:14%;top:30%;bottom:22%;background:#fff;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.1)"><div style="margin:10% 8% 0;height:12%;width:50%;background:#1e4fb0;border-radius:3px"></div><div style="margin:4% 8%;height:6%;width:34%;background:#cbd5e1;border-radius:3px"></div></div><div style="position:absolute;left:16%;right:0;bottom:0;height:15%;background:#fff;border-top:1px solid #e5e7eb"></div>${H.map((h, j) => `<div class="z" style="left:${h[4][0]};top:${h[4][1]};width:${h[4][2]};height:${h[4][3]}"></div><button class="hs" style="left:calc(${h[0]} - 13px);top:calc(${h[1]} - 13px);top:min(calc(${h[1]} - 13px),calc(100% - 31px))" onclick="ex3(${j},this)" data-t="${h[2]}" data-d="${h[3]}" aria-label="${h[2]}">${j + 1}</button>`).join('')}</div><div id="ex3s"></div>`;
   }
   if (i == 4)
     return `<p>Geser pembatas di gambar untuk membandingkan desain yang ramai dengan yang rapi.</p><div class="cmp" id="cmp"><div class="bad"><b>PORTOFOLIO SAYA!!!</b><span>Saya orangnya rajin ✦✦✦ dan ${b.kl}</span><span>Karya: ${krg()[0]}, ${krg()[1]}, dll dll</span></div><div class="good"><small style="color:#64748b">${b.pos}</small><b>${b.nm}</b><span style="font-size:13px">${b.tg}</span><div style="display:flex;gap:6px;margin-top:4px"><i style="flex:1;height:44px;border-radius:6px;background:#dbeafe"></i><i style="flex:1;height:44px;border-radius:6px;background:#e0e7ff"></i><i style="flex:1;height:44px;border-radius:6px;background:#dbeafe"></i></div></div><span class="bar"></span><input type="range" min="0" max="100" value="50" aria-label="Geser perbandingan desain" oninput="document.getElementById('cmp').style.setProperty('--x',this.value+'%')"></div><p class="small">Kiri: banyak warna, tiga jenis huruf, tanpa jarak. Kanan: dua warna, satu jenis huruf, jaraknya lega.</p>`;
@@ -2307,7 +2316,7 @@ SCR.akt = () => {
 };
 function shell(k, q, body) {
   const j = +k[1];
-  return `<article class="card pane"><div class="ph"><div class="row" style="justify-content:space-between"><span class="tag">Aktivitas ${j} dari 7 · ${AK[j - 1].m}</span><button class="btn sm g" onclick="go('akt',0,'b')">${I('task')} Semua aktivitas</button></div><h2>${AK[j - 1].t}</h2><p>${q}</p></div><div class="pb scroll">${body}</div><div class="pf"><button class="btn g" onclick="reAct('${k}')">${I('rst')}<span class="lbl">Ulangi</span></button><button class="btn" id="anx" ${S.a[k] ? '' : 'disabled'} onclick="nextAct('${k}')">${j < 7 ? 'Aktivitas berikutnya' : 'Ke praktik'} ${I('arr')}</button></div></article>`;
+  return `<article class="card pane"><div class="ph"><div class="row" style="justify-content:space-between"><span class="tag">Aktivitas ${j} dari 7 · ${AK[j - 1].m}</span><button class="btn sm g" onclick="go('akt',0,'b')">${I('task')} Semua aktivitas</button></div><h2>${AK[j - 1].t}</h2><p>${q}</p></div><div class="pb scroll">${body}</div><div class="pf"><button class="btn g" onclick="reAct('${k}')">${I('rst')}<span class="lbl">Ulangi</span></button><button class="btn" id="anx" ${S.a[k] || prv() ? '' : 'disabled'} onclick="nextAct('${k}')">${j < 7 ? 'Aktivitas berikutnya' : 'Ke praktik'} ${I('arr')}</button></div></article>`;
 }
 function reAct(k) {
   delete R[k];
@@ -2809,7 +2818,7 @@ SCR.rapor = () => {
    .map((x) => `<div class="st ${x[2] ? 'ok' : ''}"><b>${x[1]}</b><small>${x[0]}</small></div>`)
    .join('')}</div>
  ${/^https?:\/\//.test(S.link) ? `<p style="margin-top:14px" class="small">Tautan portofoliomu: <a href="${esc(S.link)}" target="_blank" rel="noopener">${esc(S.link)}</a></p>` : ''}
- ${cmpH()}${rpT()}${S.rf.t1 ? `<div class="say" style="margin-top:14px"><b>Rencana perbaikanmu:</b> ${esc(S.rf.t1)}</div>` : ''}<div class="rpx"><button class="rpb" onclick="sheet('cert')">${I('award')}<b>Sertifikat</b><small>${S.ev.best >= 70 ? 'Siap diunduh' : 'Nilai post-test min. 70'}</small></button><button class="rpb" onclick="go('konsep')">${I('net')}<b>Peta konsep</b><small>Rangkuman 8 materi</small></button><button class="rpb" onclick="sheet('book')">${I('doc')}<b>Contoh portofolio</b><small>Bandingkan sama punyamu</small></button></div><p style="font-weight:600;margin:16px 0 8px">Lencana (${bdN()} dari ${BD.length})</p>${bdGrid()}</div>
+ ${cmpH()}${rpT()}${S.rf.t1 ? `<div class="say" style="margin-top:14px"><b>Rencana perbaikanmu:</b> ${esc(S.rf.t1)}</div>` : ''}<div class="rpx"><button class="rpb" onclick="sheet('cert')">${I('award')}<b>Sertifikat</b><small>${S.ev.best >= 70 ? 'Siap diunduh' : prv() ? 'Lihat contohnya' : 'Nilai post-test min. 70'}</small></button><button class="rpb" onclick="go('konsep')">${I('net')}<b>Peta konsep</b><small>Rangkuman 8 materi</small></button><button class="rpb" onclick="sheet('book')">${I('doc')}<b>Contoh portofolio</b><small>Bandingkan sama punyamu</small></button></div><p style="font-weight:600;margin:16px 0 8px">Lencana (${bdN()} dari ${BD.length})</p>${bdGrid()}</div>
  <div class="pf"><button class="btn g" onclick="sheet('reset')">${I('rst')}<span class="lbl">Mulai dari awal</span></button><div class="row"><button class="btn g" onclick="sheet('survey')">${I('star')}<span class="lbl">Beri penilaian</span></button><button class="btn g" onclick="loadBtn(this,copyR,'Menyalin...',1)">${I('copy')}<span class="lbl">Salin ringkasan</span></button><button class="btn" onclick="go('home',0,'b')">${I('home')} Beranda</button></div></div></article>`;
 };
 /* hasil per materi: pre-test dan post-test 2 soal, formatif 3 soal (dihitung yang benar di percobaan pertama) */
@@ -2840,17 +2849,13 @@ function sheet(k) {
   sh.classList.toggle('mid', k != 'menu' && k != 'mlist' && k != 'acc');
   sh.classList.toggle(
     'xwide',
-    k == 'nama' || k == 'owner' || k == 'intro' || k == 'book' || k == 'cert' || k == 'tpl' || k == 'aicek',
+    k == 'nama' || k == 'intro' || k == 'book' || k == 'cert' || k == 'tpl',
   );
   sh.classList.toggle('aish', k == 'ai');
   // jendela menu tampil sebagai laci yang geser dari kiri (menu utama di HP, pencarian di laptop)
   // menu, profil, dan daftar materi tampil sebagai laci dari kiri supaya nyambung dengan sidebar kiri
   sh.classList.toggle('drawer', k == 'menu' || k == 'acc' || k == 'mlist');
   sh.classList.toggle('radial', k == 'radial');
-  if (k != 'owner' && OWU) {
-    OWU();
-    OWU = null;
-  }
   sh.classList.toggle('wide', k == 'badges');
   const SH = {
     menu: [
@@ -2875,7 +2880,7 @@ function sheet(k) {
           mi('doc', 'Contoh portofolio jadi', "sheet('book')", '8 halaman') +
           mi('grid', 'Gaya template Canva', "sheet('tpl')", '3 gaya') +
           (lock('konsep') ? '' : mi('net', 'Peta konsep', "go('konsep')", 'Rangkuman')) +
-          (S.ev.best >= 70 ? mi('award', 'Sertifikat', "sheet('cert')", 'Siap diunduh') : '') +
+          (S.ev.best >= 70 || prv() ? mi('award', 'Sertifikat', "sheet('cert')", S.ev.best >= 70 ? 'Siap diunduh' : 'Contoh') : '') +
           mi('doc', 'Sumber materi', "sheet('src')", REFS.length + VIDS().length + ' rujukan');
         const etc =
           mi('out', 'Halaman awal', "go('welcome',0,'b')", '') +
@@ -2886,14 +2891,14 @@ function sheet(k) {
             '',
           ) +
           mi('star', 'Beri penilaian', "sheet('survey')", S.sv && S.sv.at ? 'Terkirim' : '1 menit') +
-          (ROLE.edit ? mi('eye', 'Mode pratinjau', "sheet('prev')", S.prev ? 'Aktif' : 'Untuk penguji') : '') +
           mi('gear', 'Pengaturan', "sheet('set')", 'Teks, animasi, suara') +
           mi('target', 'Tentang', "sheet('about')", '') +
+          (SANDI && !ROLE.owner ? mi('crown', 'Akun pemilik', "sheet('owner')", 'Pakai kata sandi') : '') +
           mi('rst', 'Mulai dari awal', "sheet('reset')", '');
         return (
           `<label class="msr">${I('search')}<input id="msq" type="search" placeholder="Cari materi atau pertanyaan..." autocomplete="off" oninput="mSearch(this.value)" aria-label="Cari"></label><div id="msres" hidden></div><div id="mlist0">` +
           (ROLE.owner
-            ? `<button class="mi own" onclick="sheet('owner')"><span class="ic">${I('crown')}</span><b>Panel pemilik</b><small>Khusus kamu</small></button>`
+            ? `<button class="mi own" onclick="sheet('owner')"><span class="ic">${I('crown')}</span><b>Akun pemilik</b><small>Lagi masuk</small></button>`
             : '') +
           `<p class="mgh">Belajar</p>${nav}<p class="mgh">Studio</p>${mi('spark', 'Bikin portofolio sendiri', "go('studio')", 'Studio')}${mi('copy', 'Bahan portofoliomu', "sheet('bahan')", 'Dari tugas')}<p class="mgh">Bantuan</p>${help}<p class="mgh">Lainnya</p><div class="mgo">${etc}</div></div>`
         );
@@ -2907,13 +2912,8 @@ function sheet(k) {
     cert: ['Sertifikat', certSheet],
     tpl: ['Gaya template Canva', tplSheet],
     intro: ['Video intro', introSheet],
-    owner: ['Panel pemilik', ownSheet],
+    owner: ['Akun pemilik', pmkSheet],
     survey: ['Beri penilaian', svSheet],
-    prev: [
-      'Mode pratinjau',
-      () =>
-        `<p>${S.prev ? 'Mode pratinjau sedang aktif. Semua bagian terbuka tanpa harus menyelesaikan materi dulu.' : 'Mode ini membuka semua bagian sekaligus, cocok untuk dosen atau penguji yang ingin melihat isi course dengan cepat.'}</p><p class="small" style="margin-top:8px">Progres belajar tidak berubah. Kunci akan kembali seperti biasa setelah mode ini dimatikan.</p><div class="row" style="margin-top:16px;justify-content:flex-end">${S.prev ? `<button class="btn g" onclick="closeSh()">Tutup</button><button class="btn" onclick="prevOff()">Matikan pratinjau</button>` : `<button class="btn g" onclick="closeSh()">Batal</button><button class="btn" onclick="prevOn(1)">${I('eye')} Buka semua bagian</button>`}</div>`,
-    ],
     badges: [
       'Lencana',
       () => `<p class="small" style="margin-bottom:10px">${bdN()} dari ${BD.length} lencana terbuka.</p>${bdGrid()}`,
@@ -2948,7 +2948,7 @@ function sheet(k) {
     about: [
       'Tentang',
       () =>
-        `<div class="team">${TEAM.map((x) => `<div><span class="av">${x[0][0]}</span><b>${x[0]}</b>${x[1]}</div>`).join('')}</div><div class="kv"><b>Judul</b><span>Pembelajaran Pembuatan Portofolio Digital Menggunakan Canva bagi Fresh Graduate</span><b>Jenis</b><span>Multimedia pembelajaran interaktif</span><b>Mata kuliah</b><span>Pengembangan Multimedia Pembelajaran</span><b>Prodi</b><span>Teknologi Pendidikan, Universitas Negeri Jakarta</span><b>Model</b><span>Hannafin and Peck</span></div><p style="font-weight:600;font-size:14px;margin-bottom:4px">Rujukan</p><div class="refs">${REFS.map((r) => `<a href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a>`).join('')}</div>${ROLE.edit ? `<div class="sep"></div><button class="mi" onclick="sheet('prev')"><span class="ic">${I('eye')}</span><b>Mode pratinjau</b><small>${S.prev ? 'Aktif' : 'Mati'}</small></button>` : ''}`,
+        `<div class="team">${TEAM.map((x) => `<div><span class="av">${x[0][0]}</span><b>${x[0]}</b>${x[1]}</div>`).join('')}</div><div class="kv"><b>Judul</b><span>Pembelajaran Pembuatan Portofolio Digital Menggunakan Canva bagi Fresh Graduate</span><b>Jenis</b><span>Multimedia pembelajaran interaktif</span><b>Mata kuliah</b><span>Pengembangan Multimedia Pembelajaran</span><b>Prodi</b><span>Teknologi Pendidikan, Universitas Negeri Jakarta</span><b>Model</b><span>Hannafin and Peck</span></div><p style="font-weight:600;font-size:14px;margin-bottom:4px">Rujukan</p><div class="refs">${REFS.map((r) => `<a href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a>`).join('')}</div>`,
     ],
     vid: [
       'Tutorial membuat portofolio',
@@ -2993,17 +2993,13 @@ function closeSh() {
     IV = null;
     ivaStop();
   }
-  if (OWU) {
-    OWU();
-    OWU = null;
-  }
   unload(sh);
   sh.classList.remove('on');
   document.getElementById('ov').classList.remove('on');
 }
 function doReset() {
   ls.r(KEY + ':' + UID);
-  loadUser('guest');
+  loadUser(UID);
   Object.keys(R).forEach((k) => delete R[k]);
   Object.assign(CV, { sel: null, edit: null, hist: [], fut: [] });
   closeSh();
@@ -3243,36 +3239,6 @@ function loadBtn(b, cb, txt, restore) {
   }, 950);
 }
 
-/* ===== mode pratinjau ===== */
-function prevOn(direct) {
-  if (!ROLE.edit) {
-    toast('Mode pratinjau cuma buat pemilik.', 'lock');
-    return;
-  }
-  if (!direct && !S.prev) {
-    sheet('prev');
-    return;
-  }
-  S.prev = 1;
-  if (!S.started) S.started = 1;
-  save();
-  closeSh();
-  toast('Mode pratinjau aktif. Semua bagian terbuka.', 'eye');
-  go(cur.r == 'welcome' ? 'home' : cur.r, cur.i, 'f');
-  hdr();
-}
-function prevOff() {
-  S.prev = 0;
-  save();
-  closeSh();
-  toast('Mode pratinjau dimatikan.', 'info');
-  const L = lock(cur.r);
-  if (L) go('home', 0, 'b');
-  else {
-    go(cur.r, cur.i);
-    hdr();
-  }
-}
 /* ===== kuesioner uji coba ===== */
 const SVQ = [
   'Tampilan course ini menarik dan nyaman dilihat.',
@@ -3322,204 +3288,84 @@ function svCopy() {
   }
 }
 
-/* ===== Akses pemilik vs pengguna (panel pemilik) ===== */
-let ADB = null,
-  VID = null,
-  OWU = null,
-  pushT = null,
-  lastPush = '',
-  canPush = true;
-(async () => {
+/* ---------- akun pemilik ---------- */
+/* Belum masuk: form kata sandi. Sudah masuk: tombol Keluar. Masuk dan keluar memuat ulang halaman supaya progres dan foto
+   berganti dengan bersih. */
+function pmkSheet() {
+  if (!SANDI) return `<p>Akun pemilik belum dipasang.</p>`;
+  if (PMK)
+    return `<p>Kamu masuk sebagai pemilik, jadi semua bagian kebuka tanpa harus dikerjain dulu.</p><p class="small" style="margin-top:6px">Progres di akun ini terpisah dari progres pengguna.</p><div class="row owa"><button class="btn g" onclick="pmkOut()">${I('out')} Keluar</button></div>`;
+  setTimeout(() => {
+    const i = document.getElementById('pmkI');
+    if (i && matchMedia('(hover: hover)').matches) i.focus({ preventScroll: true }); // di HP tidak otomatis, supaya keyboard tidak langsung menutupi
+  }, 90);
+  return `<p>Khusus pemilik course ini. Setelah masuk, semua bagian langsung kebuka.</p><form class="accf" style="margin-top:14px" onsubmit="event.preventDefault();pmkIn(this)"><input type="text" name="username" autocomplete="username" value="pemilik" hidden><label class="small" style="font-weight:600" for="pmkI">Kata sandi</label><span class="pmkw"><input class="inp" id="pmkI" name="password" type="password" maxlength="128" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="pmkH" oninput="pmkErr('')"><button class="ib" type="button" aria-label="Lihat kata sandi" aria-pressed="false" onclick="pmkEye(this)">${I('eye')}</button></span><p class="small" id="pmkH" role="alert"></p><div class="row owa"><button class="btn" type="submit">${I('lock')} <span>Masuk</span></button></div></form>`;
+}
+function pmkEye(b) {
+  const i = document.getElementById('pmkI'),
+    on = i.type == 'password';
+  i.type = on ? 'text' : 'password';
+  b.setAttribute('aria-pressed', on);
+  i.focus();
+}
+function pmkErr(m) {
+  const i = document.getElementById('pmkI'),
+    h = document.getElementById('pmkH');
+  if (!i || !h) return;
+  h.textContent = m;
+  if (!m) return i.removeAttribute('aria-invalid');
+  i.setAttribute('aria-invalid', 'true');
+  i.focus();
+  i.select();
+  sfx('no');
+}
+async function pmkHash(t) {
+  const e = new TextEncoder(),
+    k = await crypto.subtle.importKey('raw', e.encode(t.normalize('NFC').trim()), 'PBKDF2', false, ['deriveBits']),
+    b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode(SANDI.g), iterations: SANDI.n }, k, 256);
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+async function pmkIn(f) {
+  const v = document.getElementById('pmkI').value,
+    b = f.querySelector('[type=submit]'),
+    t = b.querySelector('span');
+  if (b.disabled) return;
+  if (!v.trim()) return pmkErr('Kata sandinya belum diisi.');
+  b.disabled = true;
+  t.textContent = 'Memeriksa...';
+  let h = null;
   try {
-    if (window.claude && claude.use) {
-      const u = await claude.use('user');
-      if (u) {
-        ROLE.owner = !!(await u.isOwner());
-        ROLE.edit = ROLE.owner || !!(await u.canEdit());
-        VID = await u.id();
-      }
-      ADB = await claude.use('db');
-    }
+    h = await pmkHash(v);
   } catch (e) {}
-  ROLE.ready = true;
-  hdr();
-  if (cur.r == 'welcome' && !document.getElementById('sh').classList.contains('on')) go('welcome');
-  pushLater(true);
-})();
-function progDoc() {
-  const v = S.sv && S.sv.at ? { r: S.sv.r, t: S.sv.t || '' } : null;
-  return {
-    nm: (S.name || '').slice(0, 24),
-    p: pct(),
-    m: mN(),
-    a: aN(),
-    pr: prN(),
-    ev: S.ev.best,
-    pre: S.pre.sc,
-    rf: S.rf.done ? 1 : 0,
-    sv: v,
-  };
+  b.disabled = false;
+  t.textContent = 'Masuk';
+  if (!h) return pmkErr('Browser ini belum bisa memeriksa kata sandi. Coba pakai Chrome atau Safari terbaru.');
+  if (h !== SANDI.h) return pmkErr('Kata sandinya salah. Coba lagi ya.');
+  if (!ls.s('pdc_pmk', h)) return pmkErr('Browser ini nggak mengizinkan penyimpanan, jadi belum bisa masuk.');
+  pmkMuat('Kamu masuk sebagai pemilik.');
 }
-function pushLater(now) {
-  if (!ADB || !VID || !canPush || !S.started) return;
-  clearTimeout(pushT);
-  pushT = setTimeout(pushNow, now ? 300 : 2500);
+function pmkOut() {
+  ls.r('pdc_pmk');
+  pmkMuat('Kamu udah keluar dari akun pemilik.');
 }
-async function pushNow() {
-  const d = progDoc(),
-    k = JSON.stringify(d);
-  if (k === lastPush) return;
+function pmkMuat(m) {
   try {
-    d.t = Date.now();
-    await ADB.doc('progress/' + VID).set(d);
-    lastPush = k;
-  } catch (e) {
-    if (
-      e &&
-      (e.code == 'invalid_argument' ||
-        e.code == 'not_granted' ||
-        e.code == 'revoked' ||
-        e.code == 'capability_disabled')
-    )
-      canPush = false;
-  }
+    sessionStorage.setItem('pdc_akun', m);
+  } catch (e) {}
+  location.reload();
 }
-function ownSheet() {
-  if (!ROLE.owner) return `<p class="owe">Panel ini khusus pemilik.</p>`;
-  if (!ADB) return `<p class="owe">Data peserta tidak bisa dibaca di tampilan ini.</p>`;
-  setTimeout(ownSub, 0);
-  return `<div id="owv"><div class="owe"><span class="dots3"><i></i><i></i><i></i></span><p style="margin-top:10px">Memuat data peserta...</p></div></div>`;
-}
-let OWD = [],
-  OWTAB = 'p';
-function ownSub() {
-  if (OWU) OWU();
-  const tm = setTimeout(() => {
-    const v = document.getElementById('owv');
-    if (v && !OWD.length) v.innerHTML = '<p class="owe">Data belum bisa dimuat. Coba buka lagi sebentar lagi.</p>';
-  }, 10000);
-  OWU = ADB.collection('progress').onSnapshot(
-    (sn) => {
-      clearTimeout(tm);
-      OWD = sn.docs.filter((d) => d.exists).map((d) => Object.assign({ id: d.id }, d.data()));
-      ownRender();
-    },
-    (e) => {
-      clearTimeout(tm);
-      const v = document.getElementById('owv');
-      if (v) v.innerHTML = '<p class="owe">Data peserta tidak bisa dibaca.</p>';
-    },
-  );
-}
-function ago(t) {
-  if (!t) return '-';
-  const m = Math.round((Date.now() - t) / 60000);
-  return m < 1
-    ? 'baru saja'
-    : m < 60
-      ? m + ' menit lalu'
-      : m < 1440
-        ? Math.round(m / 60) + ' jam lalu'
-        : Math.round(m / 1440) + ' hari lalu';
-}
-function ownRender() {
-  const v = document.getElementById('owv');
-  if (!v) return;
-  const L = OWD.slice().sort((a, b) => (b.t || 0) - (a.t || 0)),
-    n = L.length,
-    avgP = n ? Math.round(L.reduce((a, x) => a + (x.p || 0), 0) / n) : 0,
-    evs = L.filter((x) => x.ev != null),
-    avgE = evs.length ? Math.round(evs.reduce((a, x) => a + x.ev, 0) / evs.length) : '-',
-    svs = L.filter((x) => x.sv && x.sv.r),
-    both = L.filter((x) => x.pre != null && x.ev != null),
-    gain = both.length ? Math.round(both.reduce((a, x) => a + (x.ev - x.pre), 0) / both.length) : '-';
-  const tabs = `<div class="seg2"><button class="${OWTAB == 'p' ? 'on' : ''}" onclick="OWTAB='p';ownRender()">${I('task')} Peserta</button><button class="${OWTAB == 's' ? 'on' : ''}" onclick="OWTAB='s';ownRender()">${I('star')} Penilaian (${svs.length})</button></div>`;
-  const stats = `<div class="ows"><div><b>${n}</b><small>Peserta</small></div><div><b>${avgP}%</b><small>Rata-rata progres</small></div><div><b>${avgE}</b><small>Rata-rata post-test</small></div><div><b>${gain == '-' ? '-' : (gain >= 0 ? '+' : '') + gain}</b><small>Rata-rata kenaikan</small></div><div><b>${svs.length}</b><small>Mengisi penilaian</small></div></div>`;
-  let body = '';
-  if (OWTAB == 'p')
-    body = n
-      ? `<div class="owl">${L.map((x) => `<div class="owr"><div><b class="ownm"></b><span class="small">Materi ${x.m || 0}/8 · Aktivitas ${x.a || 0}/7 · Praktik ${x.pr || 0}/4${x.pre != null ? ' · Pre-test ' + x.pre : ''} · ${ago(x.t)}</span></div><span class="owb"><i style="width:${x.p || 0}%"></i></span><span class="ownil">${x.ev != null ? x.ev : '-'}</span></div>`).join('')}</div>`
-      : '<p class="owe">Belum ada peserta. Data muncul setelah orang yang kamu undang mulai belajar.</p>';
-  else {
-    if (!svs.length) body = '<p class="owe">Belum ada yang mengisi penilaian.</p>';
-    else {
-      const av = SVQ.map((_, i) => svs.reduce((a, x) => a + (+x.sv.r[i] || 0), 0) / svs.length);
-      body =
-        SVQ.map(
-          (q, i) =>
-            `<div class="owq"><span>${i + 1}. ${q}</span><span class="owb"><i style="width:${(av[i] / 5) * 100}%"></i></span><b>${av[i].toFixed(1)}</b></div>`,
-        ).join('') +
-        `<p style="font-weight:600;margin:12px 0 4px">Saran</p>` +
-        (svs
-          .filter((x) => x.sv.t)
-          .map(
-            (x) =>
-              `<div class="ownote"><b class="ownm" style="display:block;font-size:12px;color:#53638a"></b><span class="owtx"></span></div>`,
-          )
-          .join('') || '<p class="small">Belum ada saran tertulis.</p>');
-    }
-  }
-  v.innerHTML =
-    stats +
-    `<div class="row" style="justify-content:space-between;margin-bottom:10px">${tabs}<button class="btn sm g" onclick="loadBtn(this,ownCSV,'Menyalin...',1)">${I('copy')} Salin data (CSV)</button></div>` +
-    body +
-    `<p class="small" style="margin-top:12px">Data tercatat dari orang yang kamu undang dengan akses Contributor atau Editor. Orang dengan akses Viewer tetap bisa belajar, tapi progresnya tidak tercatat di sini.</p>`;
-  /* nama peserta adalah ketikan orang lain: pasang dengan textContent */
-  if (OWTAB == 'p') {
-    const els = v.querySelectorAll('.owr .ownm');
-    L.forEach((x, i) => {
-      if (els[i]) els[i].textContent = x.nm || 'Tanpa nama';
-    });
-  } else {
-    const w = svs.filter((x) => x.sv.t),
-      els = v.querySelectorAll('.ownote');
-    w.forEach((x, i) => {
-      if (els[i]) {
-        els[i].querySelector('.ownm').textContent = x.nm || 'Tanpa nama';
-        els[i].querySelector('.owtx').textContent = x.sv.t;
-      }
-    });
-  }
-}
-function ownCSV() {
-  const q = (s) => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"',
-    h = [
-      'Nama',
-      'Progres %',
-      'Materi',
-      'Aktivitas',
-      'Praktik',
-      'Pre-test',
-      'Nilai post-test',
-      'Kenaikan',
-      'Refleksi',
-      ...SVQ.map((_, i) => 'P' + (i + 1)),
-      'Saran',
-      'Terakhir aktif',
-    ];
-  const rows = OWD.map((x) => [
-    x.nm || 'Tanpa nama',
-    x.p,
-    x.m,
-    x.a,
-    x.pr,
-    x.pre,
-    x.ev,
-    x.pre != null && x.ev != null ? x.ev - x.pre : '',
-    x.rf ? 'Ya' : 'Belum',
-    ...SVQ.map((_, i) => (x.sv && x.sv.r ? x.sv.r[i] : '')),
-    x.sv ? x.sv.t : '',
-    x.t ? new Date(x.t).toLocaleString('id-ID') : '',
-  ]);
-  const t = [h, ...rows].map((r) => r.map(q).join(',')).join('\n'),
-    f = () => toast('Browser ini nggak bisa nyalin otomatis. Salin manual aja ya.', 'x');
+// setelah dimuat ulang: pemilik langsung ke Beranda, lalu pesannya muncul begitu layar pembuka hilang
+setTimeout(() => {
+  let m = '';
   try {
-    navigator.clipboard.writeText(t).then(() => toast('Data disalin. Tempel di Excel atau Google Sheets.', 'chk'), f);
-  } catch (e) {
-    f();
-  }
-}
-
+    m = sessionStorage.getItem('pdc_akun') || '';
+    sessionStorage.removeItem('pdc_akun');
+  } catch (e) {}
+  if (!m) return;
+  if (PMK) go('home', 0, 'f');
+  const kabar = () => (document.getElementById('splash') ? setTimeout(kabar, 200) : toast(m, 'chk'));
+  kabar();
+}, 0);
 /* ===== Intro animasi (pengganti video intro) ===== */
 /* Cerita pendek tokoh Raka yang digambar langsung di halaman, tanpa file video (0 MB, selalu tajam, bisa dijeda).
    Cara kerja: adegan .ivn<k> tampil saat .ivs punya kelas .ivc<k>. Animasi CSS di dalamnya mulai dari awal tiap adegan tampil.
@@ -3656,7 +3502,6 @@ function ivShow(force) {
       void tx.offsetWidth;
       tx.textContent = cs[ci][1];
       tx.classList.add('in');
-      ivaSay(cs[ci][1]);
     }
   }
   r.parentNode.querySelectorAll('.ivprog i').forEach((e, j) => {
@@ -3683,8 +3528,6 @@ function ivToggle() {
   if (IV.end) return ivSeek(0);
   IV.auto = false;
   ivPause(!IV.paused);
-  const tx = document.getElementById('ivtx');
-  if (!IV.paused && tx) ivaSay(tx.textContent);
 }
 function ivSeek(k) {
   if (!IV) return;
@@ -3715,12 +3558,11 @@ function ivEnd() {
     b.focus({ preventScroll: true });
   }
 }
-/* ---------- Suara intro: musik, efek suara, dan narasi ----------
-   Semua dibuat langsung di browser (Web Audio + suara bawaan perangkat), tanpa file, jadi intro tetap 0 MB.
+/* ---------- Suara intro: musik dan efek suara ----------
+   Semua dibuat langsung di browser (Web Audio), tanpa file, jadi intro tetap 0 MB.
    Musik dan efek dijadwalkan mengikuti jam intro (IV.t), jadi tetap pas saat dijeda, dilompati, atau diputar ulang.
-   Narasi membacakan teks di bawah panggung pakai suara bahasa Indonesia bawaan perangkat (kalau ada).
    Tombol bisu di bilah kontrol (S.ivm). Musik latar course dipelankan selama intro berbunyi. */
-const IVA = { ev: null, at: 0, out: null, rv: null, nz: null, seg: null, mb: null, fb: null, spk: 0, tok: 0, nov: 0 };
+const IVA = { ev: null, at: 0, out: null, rv: null, nz: null, seg: null, mb: null, fb: null };
 function ivaSeg() {
   const ac = AC;
   if (!IVA.out) {
@@ -3750,7 +3592,6 @@ function ivaSeg() {
   IVA.seg.connect(IVA.out);
   IVA.seg.connect(IVA.rv);
   IVA.mb = ac.createGain();
-  IVA.mb.gain.value = IVA.spk ? 0.4 : 1;
   IVA.mb.connect(IVA.seg);
   IVA.fb = ac.createGain();
   IVA.fb.connect(IVA.seg);
@@ -3764,9 +3605,6 @@ function ivaStop() {
     setTimeout(() => g.disconnect(), 300);
     IVA.seg = IVA.mb = IVA.fb = null;
   }
-  IVA.tok++;
-  if (window.speechSynthesis) speechSynthesis.cancel();
-  IVA.spk = 0;
   IVA.at = IV ? IV.t : 0;
 }
 /* ---- alat musik kecil ---- */
@@ -4000,7 +3838,7 @@ function ivaRiserAt(at, t, d) {
 // dijalankan tiap detak jam intro: jadwalkan bunyi 0,4 detik ke depan
 function ivaRun() {
   if (!IV || IV.paused || S.ivm) return;
-  // browser tanpa Web Audio (lama / bawaan aplikasi): intro tetap jalan tanpa musik dan efek, narasi tetap
+  // browser tanpa Web Audio (lama / bawaan aplikasi): intro tetap jalan tanpa musik dan efek
   if (!(window.AudioContext || window.webkitAudioContext)) return;
   let ac;
   try {
@@ -4020,46 +3858,6 @@ function ivaRun() {
       } catch (x) {}
   IVA.at = until;
 }
-/* ---- narasi ---- */
-function ivaVoice() {
-  if (!window.speechSynthesis) return null;
-  const vs = speechSynthesis.getVoices().filter((v) => /^(id|in)[-_]/i.test(v.lang) || /indones/i.test(v.name));
-  const sc = (v) => (/natural|online|neural/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/gadis|damayanti|female|wanita/i.test(v.name) ? 1 : 0);
-  return vs.sort((a, b) => sc(b) - sc(a))[0] || null;
-}
-if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => {}); // memancing daftar suara dimuat lebih awal
-function ivaDuck(on) {
-  IVA.spk = on;
-  if (IVA.mb) IVA.mb.gain.setTargetAtTime(on ? 0.4 : 1, AC.currentTime, 0.15);
-}
-// kalimat berikutnya antre (tidak memotong yang sedang dibacakan); jeda, lompat, dan bisu menghentikannya lewat ivaStop()
-const IVSAY = false; // narasi suara dimatikan atas permintaan pemilik (terdengar seperti AI); teks tetap tampil, musik dan efek tetap
-function ivaSay(tx) {
-  if (!IVSAY) return;
-  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-  const tok = IVA.tok;
-  if (!IV || IV.paused || S.ivm) return;
-  const v = ivaVoice();
-  if (!v) {
-    if (!IVA.nov && speechSynthesis.getVoices().length) {
-      IVA.nov = 1;
-      toast('Perangkat ini belum punya suara bahasa Indonesia, jadi narasi tampil sebagai teks saja.', 'info');
-    }
-    return;
-  }
-  // jeda sedikit: beberapa browser membuang ucapan yang langsung menyusul cancel()
-  setTimeout(() => {
-    if (tok != IVA.tok || !IV || IV.paused || S.ivm) return;
-    const u = new SpeechSynthesisUtterance(tx.replace(/FolioKit/g, 'Folio Kit').replace(/\bCV\b/g, 'C V'));
-    u.voice = v;
-    u.lang = v.lang;
-    u.rate = 1.03;
-    u.pitch = 1.05;
-    u.onstart = () => tok == IVA.tok && ivaDuck(1);
-    u.onend = u.onerror = () => tok == IVA.tok && ivaDuck(0);
-    speechSynthesis.speak(u);
-  }, 80);
-}
 function ivMute() {
   S.ivm = S.ivm ? 0 : 1;
   save();
@@ -4069,11 +3867,7 @@ function ivMute() {
     b.setAttribute('aria-label', S.ivm ? 'Nyalakan suara' : 'Bisukan suara');
   }
   if (S.ivm) ivaStop();
-  else if (IV) {
-    IVA.at = IV.t;
-    const tx = document.getElementById('ivtx');
-    if (tx && !IV.paused) ivaSay(tx.textContent);
-  }
+  else if (IV) IVA.at = IV.t;
 }
 
 /* ===== homepage: judul muncul per kata & sorotan kursor ===== */
@@ -4488,7 +4282,7 @@ function slShow(k, dir) {
     i = cur.i;
   k = Math.max(0, Math.min(n - 1, k));
   const fqk = all.findIndex((x) => x.querySelector('.fqw'));
-  if (fqk >= 0 && k > fqk && !fqOk(i) && !(S.prev && ROLE.edit)) k = fqk;
+  if (fqk >= 0 && k > fqk && !fqOk(i) && !prv()) k = fqk;
   SL.k = k;
   R.sl = R.sl || {};
   R.sl[i] = k;
@@ -4523,7 +4317,7 @@ function slShow(k, dir) {
   if (nx) {
     const last = k == n - 1;
     nx.classList.remove('mph', 'ldb', 'done', 'run');
-    nx.disabled = k == fqk && !fqOk(i) && !(S.prev && ROLE.edit);
+    nx.disabled = k == fqk && !fqOk(i) && !prv();
     nx.style.width = nx.style.height = nx.style.minWidth = '';
     nx.innerHTML = last
       ? S.md[i]
@@ -4552,7 +4346,7 @@ function slStep(d) {
 }
 function slGo(k) {
   const i = cur.i;
-  if (!S.md[i] && k > ((S.sr && S.sr[i]) || 0) + 1 && !(S.prev && ROLE.edit)) {
+  if (!S.md[i] && k > ((S.sr && S.sr[i]) || 0) + 1 && !prv()) {
     toast('Ikuti urutannya ya, satu per satu.', 'info');
     return;
   }
@@ -4590,7 +4384,7 @@ function setMode(m) {
   go('materi', cur.i);
 }
 function listDone(b, i) {
-  if (!S.md[i]) {
+  if (!S.md[i] && !prv()) {
     const rows = [...document.querySelectorAll('#pb .acc')].filter((a) => a.querySelector('.ic.num, .ic.req'));
     const left = rows.filter((a) => !a.classList.contains('seen')).length;
     if (left) {
@@ -4641,7 +4435,9 @@ function mapH(i) {
   return `<h3><span>Peta materi</span><span style="color:#2d6fd6">${mN()}/8</span></h3><div class="mapb">${mapInner(i)}</div>`;
 }
 function mapAnim() {
-  const me = document.querySelector('.mapr .mme');
+  const me = document.querySelector('.mapr .mme'),
+    rl = document.querySelector('.mapr');
+  if (me && rl && rl.scrollHeight > rl.clientHeight + 4) rl.scrollTop = me.offsetTop - rl.clientHeight / 2;
   if (!me || RM.matches) return;
   const k = +me.dataset.k,
     from = S.mk != null ? S.mk : k;
@@ -5152,19 +4948,6 @@ function goNext() {
   const n = nxt();
   go(n.r, n.i);
 }
-var SMP = window.SMP || null,
-  SMPI = null,
-  DLS = null;
-/* Fitur AI (jawaban AI langsung dan cek portofolio pakai AI) sudah dihapus: hanya jalan di claude.ai, tidak di GitHub Pages.
-   Kak Folio tetap jalan dengan kumpulan jawaban bawaan (FAQ). */
-(async () => {
-  try {
-    if (window.claude && claude.use) DLS = await claude.use('downloads');
-  } catch (e) {
-    DLS = null;
-  }
-})();
-
 /* ---------- pre-test ---------- */
 // jawaban yang sudah diisi dipakai lagi, jadi pre-test bisa dilanjutkan setelah halaman ditutup
 function preW() {
@@ -5294,9 +5077,17 @@ const TOURS = {
     [
       '.card.path',
       'Alur belajar',
-      'Enam tahap ini kebuka berurutan. Yang kekunci bakal kebuka setelah tahap sebelumnya selesai.',
+      PMK
+        ? 'Buat pengguna, enam tahap ini kebuka berurutan. Di akun pemilik, semuanya langsung kebuka.'
+        : 'Enam tahap ini kebuka berurutan. Yang kekunci bakal kebuka setelah tahap sebelumnya selesai.',
     ],
-    ['.side .snav', 'Navigasi', 'Semua tahap belajar ada di sini. Yang bergembok kebuka setelah tahap sebelumnya selesai.'],
+    [
+      '.side .snav',
+      'Navigasi',
+      PMK
+        ? 'Semua tahap belajar ada di sini. Buat pengguna, tahap yang belum waktunya bergembok.'
+        : 'Semua tahap belajar ada di sini. Yang bergembok kebuka setelah tahap sebelumnya selesai.',
+    ],
     ['#aib:not([hidden]), .side [data-k="ai"]', 'Tanya Kak Folio', 'Bingung soal portofolio atau Canva? Tanya Kak Folio aja.'],
     [
       '.top .ib[aria-label="Buka menu"], .side [data-k="cari"]',
@@ -6310,45 +6101,6 @@ function mAsk(q) {
 }
 
 /* ---------- Asisten AI ---------- */
-function aiKB() {
-  return (
-    M.map(
-      (m, i) =>
-        `Materi ${i + 1}: ${m.t}. ${m.s}\n` +
-        m.p.map((x) => `- ${x[0]}: ${x[1]}`).join('\n') +
-        `\nKesalahan umum: ${m.h.join('; ')}\nTips: ${m.tip}`,
-    ).join('\n\n') +
-    `\n\nLangkah praktik di Canva:\n` +
-    PR.map((x, i) => `${i + 1}. ${x.t}: ${x.l.join(' ')}`).join('\n')
-  );
-}
-const AIR =
-  () => `Kamu adalah "Kak Folio", asisten belajar di media pembelajaran interaktif "Portofolio Digital Menggunakan Canva" untuk fresh graduate di Indonesia.
-Cara menjawab:
-- Bahasa Indonesia santai dan ramah, sapa pengguna dengan "kamu". Jangan kaku seperti robot.
-- Singkat dan jelas: maksimal sekitar 120 kata. Boleh pakai poin pendek yang diawali "- ".
-- Utamakan isi materi di bawah. Kalau cocok, sebutkan materi yang bisa dibaca ulang dengan format "Materi N".
-- Kalau pertanyaan di luar portofolio, Canva, atau melamar kerja, jawab singkat lalu ajak kembali ke topik.
-- Jangan mengarang fitur atau menu Canva yang tidak kamu yakini. Bilang terus terang kalau tidak yakin.
-- Jangan pakai heading atau tabel.
-Pengguna sedang membuka: ${aiWhere()}.${S.name ? ' Nama panggilannya: ' + S.name + '.' : ''}
-
-ISI MATERI:
-${aiKB()}`;
-function aiWhere() {
-  if (cur.r == 'materi') return 'Materi ' + (cur.i + 1) + ' (' + M[cur.i].t + ')';
-  const n = {
-    home: 'Beranda',
-    akt: 'daftar aktivitas',
-    praktik: 'praktik di Canva',
-    evaluasi: 'post-test',
-    refleksi: 'refleksi',
-    rapor: 'rapor',
-    konsep: 'peta konsep',
-    pre: 'pre-test',
-  }[cur.r];
-  return n || (/^a\d$/.test(cur.r) ? 'Aktivitas ' + cur.r[1] : 'halaman awal');
-}
 const AIQ = [
   'Bedanya CV sama portofolio apa?',
   'Fresh graduate belum punya karya, terus gimana?',
@@ -6456,11 +6208,13 @@ function aiStop() {
 }
 
 /* ---------- Sertifikat ---------- */
+/* belum lulus tapi semua bagian terbuka (akun pemilik): tampil sebagai contoh dengan tanda CONTOH, supaya tidak tertukar dengan yang asli */
+const certOk = () => S.ev.best >= 70;
 function certSheet() {
-  if (!(S.ev.best >= 70))
+  if (!certOk() && !prv())
     return `<div class="aino">${I('award')}<b>Sertifikat belum terbuka</b><p class="small">Sertifikat bisa diambil setelah nilai post-test-mu minimal 70. ${S.ev.best != null ? 'Nilai terbaikmu sekarang ' + S.ev.best + '.' : 'Kamu belum mengerjakan post-test.'}</p>${lock('evaluasi') ? '' : `<button class="btn sm" onclick="go('evaluasi')">${I('flag')} Ke post-test</button>`}</div>`;
   setTimeout(certDraw, 40);
-  return `<div class="crt"><div class="crtv"><img id="crti" alt="Pratinjau sertifikat"><span class="crtl" id="crtl"><span class="dots3"><i></i><i></i><i></i></span></span></div><div class="crtf"><label class="small" style="font-weight:600">Nama di sertifikat<input class="inp" id="crtn" style="margin-top:6px" maxlength="40" value="${esc(S.cname || S.name || '')}" placeholder="Tulis nama lengkapmu" oninput="S.cname=this.value;save();clearTimeout(window.crtT);window.crtT=setTimeout(certDraw,300)"></label><p class="small">Nilai post-test: <b>${S.ev.best}</b>${S.pre.sc != null && S.ev.best > S.pre.sc ? ` · naik ${S.ev.best - S.pre.sc} poin dari pre-test` : ''}</p><div class="row"><button class="btn" onclick="loadBtn(this,certSave,'Menyiapkan...')">${I('dl')} Unduh PNG</button><button class="btn g" onclick="certPdf()">${I('doc')} Simpan PDF</button></div><p class="small" id="crth">Nggak keunduh? Tekan lama gambarnya, lalu simpan.</p></div></div>`;
+  return `<div class="crt"><div class="crtv"><img id="crti" alt="Pratinjau sertifikat"><span class="crtl" id="crtl"><span class="dots3"><i></i><i></i><i></i></span></span></div><div class="crtf"><label class="small" style="font-weight:600">Nama di sertifikat<input class="inp" id="crtn" style="margin-top:6px" maxlength="40" value="${esc(S.cname || S.name || '')}" placeholder="Tulis nama lengkapmu" oninput="S.cname=this.value;save();clearTimeout(window.crtT);window.crtT=setTimeout(certDraw,300)"></label><p class="small">${certOk() ? `Nilai post-test: <b>${S.ev.best}</b>${S.pre.sc != null && S.ev.best > S.pre.sc ? ` · naik ${S.ev.best - S.pre.sc} poin dari pre-test` : ''}` : 'Ini contoh. Yang asli kebuka setelah nilai post-test minimal 70.'}</p><div class="row"><button class="btn" onclick="loadBtn(this,certSave,'Menyiapkan...')">${I('dl')} Unduh PNG</button><button class="btn g" onclick="certPdf()">${I('doc')} Simpan PDF</button></div><p class="small" id="crth">Nggak keunduh? Tekan lama gambarnya, lalu simpan.</p></div></div>`;
 }
 function certDraw() {
   const W = 1600,
@@ -6551,7 +6305,7 @@ function certDraw() {
       x.fillText(lbl, cx, t + 86);
     };
     const pre = S.pre.sc;
-    const items = [['Nilai post-test', String(S.ev.best)]];
+    const items = [['Nilai post-test', String(S.ev.best ?? '-')]];
     if (pre != null && S.ev.best > pre) items.push(['Kenaikan dari pre-test', '+' + (S.ev.best - pre)]);
     items.push(['Lencana', bdN() + '/' + BD.length]);
     const gap = 290,
@@ -6583,6 +6337,17 @@ function certDraw() {
       W / 2,
       1036,
     );
+    if (!certOk()) {
+      x.save();
+      x.translate(W / 2, H / 2);
+      x.rotate(-Math.PI / 7);
+      x.globalAlpha = 0.14;
+      x.fillStyle = '#1e4fb0';
+      x.font = '700 300px Poppins, sans-serif';
+      x.textBaseline = 'middle';
+      x.fillText('CONTOH', 0, 0);
+      x.restore();
+    }
     CERT = c;
     const im = document.getElementById('crti'),
       l = document.getElementById('crtl');
@@ -6630,33 +6395,22 @@ function certSave() {
     return;
   }
   const fn =
+    (certOk() ? '' : 'Contoh ') +
     'Sertifikat Portofolio Digital - ' +
     ((S.cname || S.name || 'Peserta')
       .trim()
       .replace(/[\\/:*?"<>|]/g, '')
       .slice(0, 40) || 'Peserta') +
     '.png';
-  CERT.toBlob(async (bl) => {
+  CERT.toBlob((bl) => {
     if (!bl) {
       toast('Gambarnya belum jadi, coba sekali lagi ya.', 'x');
       return;
     }
-    if (DLS) {
-      try {
-        await DLS.save({ filename: fn, data: bl });
-        toast('Sertifikat tersimpan.', 'chk');
-      } catch (e) {
-        const c = e && e.code;
-        if (c == 'declined') toast('Unduhan dibatalkan.', 'info');
-        else if (c == 'rate_limited') toast('Tunggu sebentar, lalu coba lagi.', 'info');
-        else {
-          certFallback(bl, fn);
-        }
-      }
-    } else certFallback(bl, fn);
+    certUnduh(bl, fn);
   }, 'image/png');
 }
-function certFallback(bl, fn) {
+function certUnduh(bl, fn) {
   try {
     const u = URL.createObjectURL(bl),
       a = document.createElement('a');
@@ -6743,32 +6497,19 @@ function bakSave() {
   const bl = new Blob([data], { type: 'application/json' });
   const fn = 'Progres Portofolio Canva - ' + ((S.name || 'saya').replace(/[\\/:*?"<>|]/g, '').slice(0, 30) || 'saya') + '.json';
   const h = document.getElementById('bakH');
-  const ok = () => {
+  try {
+    const u = URL.createObjectURL(bl),
+      a = document.createElement('a');
+    a.href = u;
+    a.download = fn;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
     if (h) h.innerHTML = I('chk') + ' Cadangan tersimpan.';
-  };
-  const fb = () => {
-    try {
-      const u = URL.createObjectURL(bl),
-        a = document.createElement('a');
-      a.href = u;
-      a.download = fn;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(u), 4000);
-      ok();
-    } catch (e) {
-      toast('Di sini belum bisa unduh langsung.', 'info');
-    }
-  };
-  if (DLS)
-    DLS.save({ filename: fn, data: bl }).then(ok, (e) => {
-      const c = e && e.code;
-      if (c == 'declined') toast('Unduhan dibatalkan.', 'info');
-      else if (c == 'rate_limited') toast('Tunggu sebentar, lalu coba lagi.', 'info');
-      else fb();
-    });
-  else fb();
+  } catch (e) {
+    toast('Di sini belum bisa unduh langsung.', 'info');
+  }
 }
 function bakLoad(inp) {
   const f = inp.files && inp.files[0];
@@ -6796,8 +6537,7 @@ function bakLoad(inp) {
       });
       // isi Studio tidak ada di def(); setelan tampilan dan suara tetap mengikuti perangkat ini
       ['st', 'cv'].forEach((k) => o.s[k] && (n[k] = o.s[k]));
-      const keep = { prev: S.prev };
-      if (S.set) keep.set = S.set;
+      const keep = S.set ? { set: S.set } : {};
       S = Object.assign(def(), n, keep);
       S.rf = Object.assign(def().rf, n.rf || {});
       S.ev = Object.assign(def().ev, n.ev || {});
@@ -7051,9 +6791,6 @@ function fqR(i) {
   if (!S.fq || !S.fq[i]) return `<div class="fb ok">${I('chk')}<span>Evaluasi formatif materi ini sudah tuntas.</span></div>`;
   const sc = fqSc(i);
   return `<div class="fb ok">${I('chk')}<span>Tuntas! Benar di percobaan pertama: ${sc} dari ${n}.${sc < n ? ' Coba baca lagi bagian yang tadi salah biar makin mantap.' : ' Mantap, kamu paham materi ini.'}</span></div>`;
-}
-function cqH(i) {
-  return fqH(i);
 }
 function cq(i, j, k, b) {
   const q = fqs(i)[j],
@@ -7334,7 +7071,7 @@ function morph(b, cb) {
 }
 /* materi belum boleh diselesaikan sebelum evaluasi formatif tuntas (kecuali Mode pratinjau) */
 function fqGate(i) {
-  if (S.md[i] || fqOk(i) || (S.prev && ROLE.edit)) return true;
+  if (S.md[i] || fqOk(i) || prv()) return true;
   const left = fqs(i).length - fqs(i).filter((_, j) => S.fq && S.fq[i] && S.fq[i][j]).length;
   toast(`Jawab benar dulu evaluasi formatifnya. Masih ${left} soal lagi.`, 'lock');
   sfx('no');
@@ -7895,12 +7632,11 @@ function w3dRun(T, c) {
 /* ===== Mode offline (PWA) ===== */
 /* sw.js menyimpan semua file web di browser, jadi setelah sekali dibuka pakai internet,
    web tetap bisa dibuka tanpa jaringan dan bisa di-install seperti aplikasi.
-   Hanya dipasang di hosting sendiri (misalnya GitHub Pages), tidak di dalam pratinjau Claude atau saat dibuka langsung dari file. */
+   Hanya dipasang di hosting (GitHub Pages), tidak saat dibuka langsung dari file. */
 if (
   'serviceWorker' in navigator &&
   /^https?:$/.test(location.protocol) &&
-  window.top === window &&
-  !/claude|anthropic/i.test(location.hostname)
+  window.top === window
 ) {
   // Didaftarkan setelah halaman tenang, supaya unduhan file offline (±4 MB) tidak berebut dengan halaman yang sedang dibuka.
   window.addEventListener('load', () => {
@@ -7968,7 +7704,6 @@ const CVF = [
   ['Mono', "'Courier New', monospace"],
   ['Tulisan tangan', "'Segoe Script', 'Bradley Hand', 'Brush Script MT', cursive"],
 ];
-const CVCOL = ['#0f172a', '#334155', '#64748b', '#ffffff', '#1e4fb0', '#2d6fd6', '#0ea5e9', '#0f766e', '#16a34a', '#f59e0b', '#ea580c', '#be123c', '#db2777', '#7c3aed', '#dbeafe', '#fef3c7', '#fce7f3', '#dcfce7', '#ede9fe', '#f1f5f9'];
 const CVBG = [
   '#ffffff', '#f8fafc', '#f1f5f9', '#eff6ff', '#fefce8', '#fdf2f8', '#f0fdf4', '#f5f3ff', '#0f172a', '#0f2b66', '#1e4fb0', '#7c3aed',
   'linear-gradient(135deg,#eff6ff,#ede9fe)', 'linear-gradient(135deg,#fdf2f8,#fef3c7)', 'linear-gradient(135deg,#ecfeff,#f0fdf4)', 'linear-gradient(160deg,#1e4fb0,#7c3aed)',
@@ -8270,7 +8005,7 @@ async function imgMove() {
 const IMGREADY = (async () => {
   try {
     if (!window.indexedDB) return;
-    const r = indexedDB.open('pdc_img', 1);
+    const r = indexedDB.open(PMK ? 'pdc_img_pemilik' : 'pdc_img', 1); // terpisah: foto yang tidak dipakai S yang sedang dimuat dibuang di bawah
     r.onupgradeneeded = () => r.result.createObjectStore('i');
     IMGDB = await Promise.race([idbReq(r), new Promise((_, no) => setTimeout(() => no('lama'), 4000))]);
     const st = idbSt('readonly'),
